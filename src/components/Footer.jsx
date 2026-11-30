@@ -1,5 +1,5 @@
 import useMotionPref, { setMotionOff, useMotionOff } from '../hooks/useMotionPref';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowUp, BehanceLogo, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
 import { GRAIN } from '../utils/grain';
 import Magnetic from './Magnetic';
@@ -13,20 +13,9 @@ const ROLE = 'Visual Designer';
 const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, Behance: BehanceLogo, GitHub: GithubLogo };
 
 export default function Footer() {
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
   const reduce = useMotionPref();
   const motionOff = useMotionOff();
   const link = 'group font-medium text-white';
-
-  const goWork = (e) => {
-    e.preventDefault();
-    if (pathname === '/') {
-      document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    } else {
-      navigate('/', { state: { scrollTo: 'work' } });
-    }
-  };
 
   const toTop = () => {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -38,14 +27,14 @@ export default function Footer() {
   };
 
   return (
-    <footer className="on-brand relative isolate overflow-hidden bg-[#D91616] px-6 pb-10 pt-20 text-white lg:px-12">
+    <footer className="on-brand relative isolate overflow-hidden bg-accent px-6 pb-10 pt-20 text-white lg:px-12">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-25 mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
       <div aria-hidden="true" className="pointer-events-none absolute -right-[10%] -top-[45%] aspect-square w-[48%] rounded-full border border-white/25" />
 
       <div className="relative mx-auto max-w-[1600px]">
         <div className="grid grid-cols-1 gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="mb-4 font-[Inter] text-[21px] font-bold lowercase text-white">
+            <p className="mb-4 font-sans text-[21px] font-bold lowercase text-white">
               {NAME.toLowerCase()}
             </p>
             <p className="text-base font-medium text-white">{ROLE}</p>
@@ -65,7 +54,7 @@ export default function Footer() {
             </h2>
             <ul className="flex flex-col gap-3 text-base lowercase text-white">
               <li><Link to="/" className={link}><RollText>home</RollText></Link></li>
-              <li><a href="#work" onClick={goWork} className={link}><RollText>projects</RollText></a></li>
+              <li><Link to="/#work" className={link}><RollText>projects</RollText></Link></li>
               <li><Link to="/bio" className={link}><RollText>about</RollText></Link></li>
               <li><Link to="/contact" className={link}><RollText>contact</RollText></Link></li>
             </ul>
@@ -87,8 +76,8 @@ export default function Footer() {
                       aria-label={`${name} (opens in a new tab)`}
                       className="group inline-flex items-center gap-3 font-medium text-white"
                     >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white transition-colors duration-300 group-hover:bg-white group-hover:text-[#C72E0E]">
-                        <Icon size={16} weight="bold" aria-hidden="true" />
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white transition-colors duration-300 group-hover:bg-white group-hover:text-accent">
+                        {Icon && <Icon size={16} weight="bold" aria-hidden="true" />}
                       </span>
                       <RollText>{name.toLowerCase()}</RollText>
                     </a>
@@ -127,7 +116,7 @@ export default function Footer() {
               type="button"
               onClick={toTop}
               aria-label="Back to top"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white text-white transition-colors duration-300 hover:bg-white hover:text-[#C72E0E]"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white text-white transition-colors duration-300 hover:bg-white hover:text-accent"
             >
               <ArrowUp size={18} weight="bold" aria-hidden="true" />
             </button>

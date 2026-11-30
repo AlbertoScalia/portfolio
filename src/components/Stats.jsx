@@ -5,8 +5,8 @@ import Reveal from './Reveal';
 import Guides from './Guides';
 
 const STATS = [
-  { value: 50, suffix: '+', label: 'BOOK PROJECTS DELIVERED', tag: 'Editorial' },
-  { value: 12, suffix: '+', label: 'PUBLISHERS AND BRANDS', tag: 'Identity' },
+  { value: 50, suffix: '+', label: 'BOOK PROJECTS DELIVERED' },
+  { value: 12, suffix: '+', label: 'PUBLISHERS AND BRANDS' },
 ];
 
 function CountUp({ to, suffix }) {
@@ -32,8 +32,8 @@ function CountUp({ to, suffix }) {
   return (
     <span ref={ref}>
       <span aria-hidden="true">
-        {n}
-        <span className="font-semibold text-[#D91616]">{suffix}</span>
+        {reduce ? to : n}
+        <span className="font-semibold text-accent">{suffix}</span>
       </span>
       <span className="sr-only">
         {to}
@@ -47,7 +47,7 @@ export default function Stats() {
   return (
     <section
       aria-labelledby="stats-title"
-      className="relative overflow-hidden border-y border-[#000000]/20 bg-[#0b0b0b] py-20 text-white md:py-20"
+      className="relative overflow-hidden border-y border-black/20 bg-[#0b0b0b] py-20 text-white"
     >
       <Guides />
       <div
@@ -56,13 +56,12 @@ export default function Stats() {
       />
 
       <div className="relative mx-auto max-w-[1600px] px-6 lg:px-12">
-
         <Reveal as="h2" id="stats-title" className="mt-8 max-w-4xl text-5xl leading-[1.02] text-white md:text-8xl">
           <span className="font-semibold">The work, in numbers</span>
         </Reveal>
 
         <ul className="mt-16 grid grid-cols-1 divide-y divide-white/15 border-y border-white/15 md:mt-24 md:grid-cols-2 md:divide-x md:divide-y-0">
-          {STATS.map(({ value, suffix, label, tag }, i) => (
+          {STATS.map(({ value, suffix, label }, i) => (
             <Reveal
               as="li"
               key={label}

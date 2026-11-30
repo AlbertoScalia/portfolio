@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import useMotionPref from '../hooks/useMotionPref';
 import { ArrowRight, ArrowUpRight, X } from '@phosphor-icons/react';
 import Reveal from './Reveal';
@@ -18,19 +19,20 @@ const keepWords = (text) =>
 
 function FadeImage({ src, alt, className = '', wrapperClassName = 'bg-[#F3F5FB]' }) {
   const [loaded, setLoaded] = useState(false);
+  const imageRef = useCallback((element) => {
+    if (element?.complete && element.naturalWidth > 0) setLoaded(true);
+  }, []);
   return (
     <div className={wrapperClassName}>
       <img
-        ref={(el) => {
-          if (el?.complete && el.naturalWidth > 0) setLoaded(true);
-        }}
+        ref={imageRef}
         src={src}
         alt={alt}
         loading="lazy"
         decoding="async"
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
-        className={`${className} transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`${className} motion-safe:transition-opacity motion-safe:duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
   );
@@ -171,7 +173,7 @@ My role, in collaboration with Giorgia Di Carlo, focused on designing the comple
         image: img('cover-project9.webp'),
         badges: ['Graphic Design', 'Branding'],
         details: {
-          roleDescription: `Developed for a Catania-based electronics company, this visual identity and packaging project unifies technical brochures, product boxes, and digital news sheets through a structured visual hierarchy tailored for installers and technical professionals.   
+          roleDescription: `Developed for a Catania-based electronics company, this visual identity and packaging project unifies technical brochures, product boxes, and digital news sheets through a structured visual hierarchy tailored for installers and technical professionals.
 Grounded in high-stakes information architecture, the system balances dense technical specifications, regulatory symbols, and spatial constraints with commercial clarity. A clean white-and-red palette pairs crisp sans-serif typography, structured specification tables, and technical icons across multi-fold catalogs, LED lighting packaging, and gas detector boxes.`,
           additionalImages: ['detail25.webp', 'detail26.webp'].map(img),
         },
@@ -183,7 +185,7 @@ Grounded in high-stakes information architecture, the system balances dense tech
         image: img('cover-project10.webp'),
         badges: ['Graphic Design', 'Branding'],
         details: {
-          roleDescription: `Developed as an academic project for a cultural exhibition, Evaporato in una nuvola rossa explores a cohesive visual identity across print and environmental touchpoints. The system pairs heavy geometric sans-serif lettering with lighter typographic weights and selective red accents against dark charcoal surfaces.   
+          roleDescription: `Developed as an academic project for a cultural exhibition, Evaporato in una nuvola rossa explores a cohesive visual identity across print and environmental touchpoints. The system pairs heavy geometric sans-serif lettering with lighter typographic weights and selective red accents against dark charcoal surfaces.
 
 A halftone portrait of a singer anchors the key visual, establishing an expressive editorial and musical mood. The identity system is applied across outdoor posters, roll-up banners, envelopes, and multi-colored event cards in charcoal, ochre, olive green, and blue.`,
           additionalImages: ['detail27.webp', 'detail28.webp', 'detail29.webp'].map(img),
@@ -195,7 +197,7 @@ A halftone portrait of a singer anchors the key visual, establishing an expressi
 
 function Description({ text }) {
   return (
-    <div className="max-w-[68ch] space-y-5 text-lg leading-relaxed text-[#000000]/85">
+    <div className="max-w-[68ch] space-y-5 text-lg leading-relaxed text-black/85">
       {text.split('\n\n').map((block, i) => {
         const lines = block.split('\n');
         const intro = lines.filter((l) => !l.startsWith('- ')).join(' ');
@@ -204,12 +206,12 @@ function Description({ text }) {
           <div key={i} className="space-y-3">
             {intro && <p>{intro}</p>}
             {items.length > 0 && (
-              <ul className="list-disc space-y-2 pl-5 marker:text-[#D91616]">
+              <ul className="list-disc space-y-2 pl-5 marker:text-accent">
                 {items.map((item, j) => {
                   const [head, ...rest] = item.split(': ');
                   return rest.length ? (
                     <li key={j}>
-                      <strong className="font-semibold text-[#000000]">{head}:</strong> {rest.join(': ')}
+                      <strong className="font-semibold text-black">{head}:</strong> {rest.join(': ')}
                     </li>
                   ) : (
                     <li key={j}>{item}</li>
@@ -232,8 +234,13 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
 
   useEffect(() => {
     const previous = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const background = Array.from(document.querySelectorAll('main, footer, header'))
+      .filter((element) => !overlay.current?.contains(element));
+    const previousInert = background.map((element) => element.hasAttribute('inert'));
+    background.forEach((element) => element.setAttribute('inert', ''));
     document.body.style.overflow = 'hidden';
-    closeBtn.current?.focus();
+    closeBtn.current?.focus({ preventScroll: true });
 
     const onKey = (e) => {
       if (e.key === 'Escape') return onClose();
@@ -242,7 +249,10 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (!panel.current.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -254,14 +264,17 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      previous?.focus?.();
+      background.forEach((element, index) => {
+        if (!previousInert[index]) element.removeAttribute('inert');
+      });
+      document.body.style.overflow = previousOverflow;
+      if (previous?.isConnected) previous.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
   useEffect(() => {
     overlay.current?.scrollTo?.({ top: 0 });
-    closeBtn.current?.focus();
+    closeBtn.current?.focus({ preventScroll: true });
   }, [project.title]);
 
   const { details } = project;
@@ -269,7 +282,7 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
   return (
     <motion.div
       ref={overlay}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
@@ -279,7 +292,7 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
       <motion.div
         key={project.title}
         ref={panel}
-        initial={{ opacity: 0, y: reduce ? 0 : 32 }}
+        initial={reduce ? false : { opacity: 0, y: 32 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: reduce ? 0 : 16 }}
         transition={{ duration: reduce ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -287,29 +300,26 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
         aria-modal="true"
         aria-labelledby="project-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative mx-auto my-6 w-[calc(100%-2rem)] max-w-4xl border border-[#000000]/15 bg-[#ffffff] p-6 text-[#000000] md:my-16 md:p-12"
+        className="relative mx-auto my-6 w-[calc(100%_-_2rem)] max-w-4xl border border-black/15 bg-white p-6 text-black md:my-16 md:p-12"
       >
         <button
           ref={closeBtn}
           type="button"
           onClick={onClose}
           aria-label="Close project details"
-          className="absolute right-4 top-4 p-2 text-[#000000]/80 transition-colors hover:text-[#000000]"
+          className="absolute right-4 top-4 p-2 text-black/80 transition-colors hover:text-black"
         >
           <X size={28} aria-hidden="true" />
         </button>
 
-        <div className="mb-3 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.14em] text-[#000000]/65">
-          <span>{project.code}</span>
-          <span>{project.year}</span>
-        </div>
+        <div aria-hidden="true" className="mb-3" />
 
-        <h2 id="project-modal-title" className="mb-5 pr-12 text-4xl font-semibold leading-tight md:text-6xl text-[#000000]">
+        <h2 id="project-modal-title" className="mb-5 pr-12 text-4xl font-semibold leading-tight md:text-6xl text-black">
           {keepWords(project.title)}
         </h2>
         <ul className="mb-8 flex flex-wrap gap-2">
           {project.badges.map((b) => (
-            <li key={b} className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#000000]/80">
+            <li key={b} className="font-mono text-[11px] uppercase tracking-[0.12em] text-black/80">
               {b}
             </li>
           ))}
@@ -328,30 +338,20 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
           ))}
         </div>
 
-        {details.externalUrl && (
-          <a
-            href={details.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-[#C72E0E] underline underline-offset-4"
-          >
-            View live project <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-        )}
 
         {nextProject && nextProject.title !== project.title && (
           <button
             type="button"
             onClick={onNext}
-            className="group mt-12 flex w-full items-center justify-between gap-6 border-t border-[#000000]/20 pt-8 text-left"
+            className="group mt-12 flex w-full items-center justify-between gap-6 border-t border-black/20 pt-8 text-left"
           >
             <span>
-              <span className="block font-mono text-xs uppercase tracking-[0.14em] text-[#000000]/70">Next project</span>
-              <span className="block text-2xl font-semibold text-[#000000] transition-colors group-hover:text-[#D91616] md:text-4xl">
+              <span className="block font-mono text-xs uppercase tracking-[0.14em] text-black/70">Next project</span>
+              <span className="block text-2xl font-semibold text-black transition-colors group-hover:text-accent md:text-4xl">
                 {keepWords(nextProject.title)}
               </span>
             </span>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#000000] text-[#000000] transition-colors duration-300 group-hover:border-[#D91616] group-hover:bg-[#D91616] group-hover:text-white">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-black text-black transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
               <ArrowRight size={20} weight="bold" aria-hidden="true" />
             </span>
           </button>
@@ -362,36 +362,39 @@ function ProjectModal({ project, nextProject, onNext, onClose }) {
 }
 
 const stretched =
-  "block w-full text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-[#D91616]";
+  "block w-full text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent";
 
 function ProjectCard({ project, onOpen }) {
   const reduce = useMotionPref();
   const cardRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
+  const imageRef = useCallback((element) => {
+    if (element?.complete && element.naturalWidth > 0) setLoaded(true);
+  }, []);
   const { scrollYProgress } = useScroll({ target: cardRef, offset: ['start end', 'end start'] });
-  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-5%', '5%']);
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-5%', '5%']);
 
   return (
-    <article ref={cardRef} data-cursor={project.details ? 'View' : 'Visit'} className="group relative flex w-full flex-col">
+    <article ref={cardRef} data-cursor="View" className="group relative flex w-full flex-col">
       <motion.div
         initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }}
-        whileInView={{ clipPath: 'inset(0 0 0% 0)' }}
+        animate={reduce ? { clipPath: 'inset(0 0 0% 0)' } : undefined}
+        whileInView={reduce ? undefined : { clipPath: 'inset(0 0 0% 0)' }}
         viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-        className="aspect-[16/10] overflow-hidden border border-transparent bg-[#E9ECF7] transition-[border-color] duration-300 group-hover:border-[#D91616]"
+        transition={{ duration: reduce ? 0 : 1, ease: [0.16, 1, 0.3, 1] }}
+        className="aspect-[16/10] overflow-hidden border border-transparent bg-[#E9ECF7] transition-[border-color] duration-300 group-hover:border-accent"
       >
         <motion.div
           initial={reduce ? false : { scale: 1.12 }}
-          whileInView={{ scale: 1 }}
+          animate={reduce ? { scale: 1 } : undefined}
+          whileInView={reduce ? undefined : { scale: 1 }}
           viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: reduce ? 0 : 1.4, ease: [0.16, 1, 0.3, 1] }}
           className="relative h-full w-full"
         >
-          <motion.div style={{ y: imgY }} className="absolute inset-x-0 -top-[6%] h-[112%]">
+          <motion.div style={{ y: reduce ? '0%' : imgY }} className="absolute inset-x-0 -top-[6%] h-[112%]">
             <img
-              ref={(el) => {
-                if (el?.complete && el.naturalWidth > 0) setLoaded(true);
-              }}
+              ref={imageRef}
               src={project.image}
               alt={`${project.title}, project preview`}
               loading="lazy"
@@ -406,85 +409,67 @@ function ProjectCard({ project, onOpen }) {
 
       <motion.div
         initial={reduce ? false : { opacity: 0 }}
-        whileInView={{ opacity: 1 }}
+        animate={reduce ? { opacity: 1 } : undefined}
+        whileInView={reduce ? undefined : { opacity: 1 }}
         viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-        transition={{ duration: 0.8, delay: 0.2 }}
+        transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.2 }}
         className="flex flex-col gap-2 pt-3"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-[#000000]/15 pb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#000000]/65">
-          <span>{project.code}</span>
-          <span>{project.year}</span>
-        </div>
+        <div aria-hidden="true" className="border-b border-black/15 pb-2" />
 
         <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
           <h3 className="min-w-0">
-            {project.details ? (
-              <button type="button" onClick={() => onOpen(project)} className={stretched}>
-                <span className="inline-flex items-center gap-1.5 text-xl font-semibold leading-snug text-[#000000] transition-colors group-hover:text-[#D91616] md:text-2xl">
-                  <span>{keepWords(project.title)}</span>
-                  <ArrowUpRight
-                    size={20}
-                    weight="bold"
-                    aria-hidden="true"
-                    className="shrink-0 text-[#000000] opacity-0 transition duration-300 group-hover:rotate-45 group-hover:text-[#D91616] group-hover:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
-                  />
-                </span>
-              </button>
-            ) : (
-              <a href={project.link} target="_blank" rel="noopener noreferrer" className={stretched}>
-                <span className="inline-flex items-center gap-1.5 text-xl font-semibold leading-snug text-[#000000] transition-colors group-hover:text-[#D91616] md:text-2xl">
-                  <span>{keepWords(project.title)}</span>
-                  <ArrowUpRight
-                    size={20}
-                    weight="bold"
-                    aria-hidden="true"
-                    className="shrink-0 text-[#000000] opacity-0 transition duration-300 group-hover:rotate-45 group-hover:text-[#D91616] group-hover:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
-                  />
-                </span>
-              </a>
-            )}
+            <button type="button" onClick={() => onOpen(project)} className={stretched}>
+              <span className="inline-flex items-center gap-1.5 text-xl font-semibold leading-snug text-black transition-colors group-hover:text-accent md:text-2xl">
+                <span>{keepWords(project.title)}</span>
+                <ArrowUpRight
+                  size={20}
+                  weight="bold"
+                  aria-hidden="true"
+                  className="shrink-0 text-black opacity-0 transition duration-300 group-hover:rotate-45 group-hover:text-accent group-hover:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                />
+              </span>
+            </button>
           </h3>
 
-          <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-[#000000]/70">
+          <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-black/70">
             {project.badges.join(', ')}
           </span>
         </div>
 
-        <p className="max-w-xl text-sm leading-relaxed text-[#000000]/75">{project.subtitle}</p>
-        {project.highlight && <p className="text-sm font-medium text-[#000000]">{project.highlight}</p>}
+        <p className="max-w-xl text-sm leading-relaxed text-black/75">{project.subtitle}</p>
       </motion.div>
     </article>
   );
+}
+
+const projects = sections.flatMap((section) => section.projects);
+
+function nextOf(project) {
+  const index = projects.indexOf(project);
+  return index < 0 ? null : projects[(index + 1) % projects.length];
 }
 
 export default function Work() {
   const [selected, setSelected] = useState(null);
   const closeModal = useCallback(() => setSelected(null), []);
 
-  const withDetails = sections.flatMap((s) => s.projects).filter((p) => p.details);
-  const nextOf = (p) => {
-    const i = withDetails.findIndex((x) => x.title === p.title);
-    return i === -1 ? null : withDetails[(i + 1) % withDetails.length];
-  };
-
   return (
-    <section id="work" aria-label="Selected work">
+    <section id="work" aria-label="Selected work" tabIndex={-1}>
       {sections.map((section, index) => (
-        <div key={section.title} className={index % 2 === 1 ? 'py-10 md:py-12' : 'py-10 md:py-12'}>
+        <div key={section.title} className="py-10 md:py-12">
           <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
-            <div className="mb-8 flex flex-col gap-4 border-t border-[#000000]/20 pt-5 md:grid md:grid-cols-12 md:items-end md:gap-6">
+            <div className="mb-8 flex flex-col gap-4 border-t border-black/20 pt-5 md:grid md:grid-cols-12 md:items-end md:gap-6">
               <Reveal className="md:col-span-6">
-                <div className="mb-2 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.14em] text-[#000000]/65">
+                <div className="mb-2 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.14em] text-black/65">
                   <span>{String(index + 1).padStart(2, '0')} / {String(sections.length).padStart(2, '0')}</span>
-                  <span>{section.code}</span>
-                  <span>{section.year}</span>
                 </div>
-                <h2 className="text-3xl font-semibold leading-tight text-[#000000] md:text-5xl">
+                <h2 className="text-3xl font-semibold leading-tight text-black md:text-5xl">
                   {section.title}
                 </h2>
               </Reveal>
               <Reveal delay={0.1} className="md:col-span-6">
-                <p className="text-base leading-relaxed text-[#000000]/80">{section.description}</p>
+                <p className="text-base leading-relaxed text-black/80">{section.description}</p>
               </Reveal>
             </div>
 
@@ -506,30 +491,33 @@ export default function Work() {
           href="https://www.behance.net/gallery/244847487/Personal-Portfolio-2021-2026"
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-4 text-lg font-medium text-[#000000]"
+          className="group inline-flex items-center gap-4 text-lg font-medium text-black"
         >
-          <span className="transition-colors duration-300 group-hover:text-[#D91616]">
+          <span className="transition-colors duration-300 group-hover:text-accent">
             <RollText>View the full archive on Behance</RollText>
           </span>
           <Magnetic>
-            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#000000] transition-colors duration-300 group-hover:border-[#D91616] group-hover:bg-[#D91616] group-hover:text-white">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-black transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
               <ArrowUpRight size={20} weight="bold" aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
             </span>
           </Magnetic>
         </a>
       </div>
 
-      <AnimatePresence>
-        {selected && (
-          <ProjectModal
-            key="project-modal"
-            project={selected}
-            nextProject={nextOf(selected)}
-            onNext={() => setSelected(nextOf(selected))}
-            onClose={closeModal}
-          />
-        )}
-      </AnimatePresence>
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {selected && (
+            <ProjectModal
+              key="project-modal"
+              project={selected}
+              nextProject={nextOf(selected)}
+              onNext={() => setSelected(nextOf(selected))}
+              onClose={closeModal}
+            />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   );
 }

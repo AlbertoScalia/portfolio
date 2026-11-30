@@ -9,8 +9,8 @@ import useMotionPref from '../hooks/useMotionPref';
 export default function Cursor() {
   const reduce = useMotionPref();
   const [enabled, setEnabled] = useState(false);
-  const [mode, setMode] = useState('idle'); // idle | link | view
-  const [label, setLabel] = useState('');
+  const [target, setTarget] = useState({ mode: 'idle', label: '' });
+  const { mode, label } = target;
   const [visible, setVisible] = useState(false);
   const shown = useRef(false);
 
@@ -28,9 +28,18 @@ export default function Cursor() {
   }, [reduce]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      shown.current = false;
+      setVisible(false);
+      setTarget({ mode: 'idle', label: '' });
+      return;
+    }
 
     const onMove = (e) => {
+      if (e.pointerType !== 'mouse') {
+        onLeave();
+        return;
+      }
       x.set(e.clientX);
       y.set(e.clientY);
       if (!shown.current) {
@@ -39,15 +48,15 @@ export default function Cursor() {
       }
     };
     const onOver = (e) => {
+      if (e.pointerType !== 'mouse') return;
       const el = e.target instanceof Element ? e.target.closest('[data-cursor], a, button, input, textarea, [role="button"]') : null;
       if (!el) {
-        setMode('idle');
-        setLabel('');
+        setTarget((prev) => prev.mode === 'idle' ? prev : { mode: 'idle', label: '' });
         return;
       }
       const text = el.getAttribute('data-cursor');
-      setMode(text ? 'view' : 'link');
-      setLabel(text || '');
+      const next = { mode: text ? 'view' : 'link', label: text || '' };
+      setTarget((prev) => prev.mode === next.mode && prev.label === next.label ? prev : next);
     };
     const onLeave = () => {
       shown.current = false;
@@ -55,16 +64,18 @@ export default function Cursor() {
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('blur', onLeave);
     document.addEventListener('pointerover', onOver, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('blur', onLeave);
       document.removeEventListener('pointerover', onOver);
       document.documentElement.removeEventListener('pointerleave', onLeave);
     };
   }, [enabled, x, y]);
 
-  if (!enabled) return null;
+  if (reduce || !enabled) return null;
 
   const scale = mode === 'view' ? 3.2 : mode === 'link' ? 1.8 : 1;
 
@@ -77,9 +88,9 @@ export default function Cursor() {
       className="pointer-events-none fixed left-0 top-0 z-[400]"
     >
       <motion.span
-        animate={{ scale, backgroundColor: mode === 'view' ? '#D91616' : 'rgba(236,56,20,0)' }}
+        animate={{ scale, backgroundColor: mode === 'view' ? '#D91616' : 'rgba(217,22,22,0)' }}
         transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-        className="absolute -left-3.5 -top-3.5 block h-7 w-7 rounded-full border-2 border-[#D91616] shadow-[0_0_0_1px_rgba(255,255,255,0.9)]"
+        className="absolute -left-3.5 -top-3.5 block h-7 w-7 rounded-full border-2 border-accent shadow-[0_0_0_1px_rgba(255,255,255,0.9)]"
       />
       <motion.span
         animate={{ opacity: mode === 'view' ? 1 : 0, scale: mode === 'view' ? 1 : 0.6 }}

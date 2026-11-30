@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import useMotionPref from '../hooks/useMotionPref';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../utils/cn';
 import Cursor from './Cursor';
 import RollText from './RollText';
 
-const NAME = 'alberto scalia';
+const NAME = 'Alberto Scalia';
 
 export default function Navbar() {
-  const { pathname, state } = useLocation();
-  const navigate = useNavigate();
+  const { pathname, hash, state } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [inWork, setInWork] = useState(false);
@@ -20,24 +19,7 @@ export default function Navbar() {
   const toggleRef = useRef(null);
   const prevPath = useRef(pathname);
 
-  const [lastPath, setLastPath] = useState(pathname);
-  const [curtainKey, setCurtainKey] = useState(0);
-  if (pathname !== lastPath) {
-    setLastPath(pathname);
-    setCurtainKey((k) => k + 1);
-  }
-
   const close = useCallback(() => setIsOpen(false), []);
-
-  const goWork = (e) => {
-    e.preventDefault();
-    close();
-    if (pathname === '/') {
-      document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    } else {
-      navigate('/', { state: { scrollTo: 'work' } });
-    }
-  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -46,7 +28,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(close, [pathname, close]);
+  useEffect(close, [pathname, hash, close]);
 
   useEffect(() => {
     if (pathname !== '/') {
@@ -63,24 +45,27 @@ export default function Navbar() {
   useEffect(() => {
     if (prevPath.current === pathname) return;
     prevPath.current = pathname;
-    if (!state?.scrollTo) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (hash === '#work' || state?.scrollTo) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     const main = document.getElementById('main');
     if (main) {
       main.setAttribute('tabindex', '-1');
       main.focus({ preventScroll: true });
     }
-  }, [pathname, state]);
+  }, [pathname, hash, state]);
 
   useEffect(() => {
     if (!isOpen) return;
     const behind = Array.from(document.querySelectorAll('main, footer'));
+    const previousInert = behind.map((el) => el.hasAttribute('inert'));
+    const previousOverflow = document.body.style.overflow;
     behind.forEach((el) => el.setAttribute('inert', ''));
     document.body.style.overflow = 'hidden';
     headerRef.current?.querySelector('#mobile-menu a')?.focus();
 
     const focusables = () =>
       Array.from(headerRef.current?.querySelectorAll('a[href], button:not([disabled])') ?? []).filter(
-        (el) => el.getClientRects().length > 0
+        (el) => el.tabIndex >= 0 && el.getClientRects().length > 0
       );
 
     const onKey = (e) => {
@@ -107,8 +92,10 @@ export default function Navbar() {
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     return () => {
-      behind.forEach((el) => el.removeAttribute('inert'));
-      document.body.style.overflow = '';
+      behind.forEach((el, i) => {
+        if (!previousInert[i]) el.removeAttribute('inert');
+      });
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
@@ -116,15 +103,15 @@ export default function Navbar() {
 
   const desktopLink = (active) =>
     cn(
-      "group relative py-1 font-[Inter] text-[21px] font-semibold lowercase text-[#000000] transition-colors duration-200 hover:text-[#D91616] after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:bg-[#D91616] after:transition-transform after:duration-300 after:content-['']",
+      "group relative py-1 font-sans text-[21px] font-semibold lowercase text-black transition-colors duration-200 hover:text-accent after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:bg-accent after:transition-transform after:duration-300 after:content-['']",
       active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100 motion-reduce:after:transition-none'
     );
   const mobileLink = (active) =>
-    cn('text-5xl font-semibold transition-colors hover:text-[#D91616]', active ? 'text-[#D91616]' : 'text-[#000000]');
-  const numClass = 'mr-4 align-top text-sm font-medium text-[#000000]/80';
+    cn('text-5xl font-semibold transition-colors hover:text-accent', active ? 'text-accent' : 'text-black');
+  const numClass = 'mr-4 align-top text-sm font-medium text-black/80';
 
   const mobileItem = (i) => ({
-    initial: { opacity: 0, y: reduce ? 0 : 24 },
+    initial: reduce ? false : { opacity: 0, y: 24 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.08 + i * 0.07, ease: [0.16, 1, 0.3, 1] },
   });
@@ -140,6 +127,7 @@ export default function Navbar() {
       <header ref={headerRef} className="fixed inset-x-0 top-0 z-[100]">
         <a
           href="#main"
+          tabIndex={isOpen ? -1 : undefined}
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-white focus:px-4 focus:py-2 focus:text-black"
         >
           Skip to content
@@ -149,7 +137,7 @@ export default function Navbar() {
           aria-hidden="true"
           className={cn(
             'absolute inset-0 transition-colors duration-300',
-            scrolled && !isOpen ? 'bg-white/90 backdrop-blur-md border-b border-[#000000]/10' : 'bg-transparent'
+            scrolled && !isOpen ? 'bg-white/90 backdrop-blur-md border-b border-black/10' : 'bg-transparent'
           )}
         />
 
@@ -157,7 +145,7 @@ export default function Navbar() {
           aria-hidden="true"
           style={{ scaleX: scrollYProgress }}
           className={cn(
-            'absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[#D91616] transition-opacity duration-300',
+            'absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-opacity duration-300',
             scrolled && !isOpen && !reduce ? 'opacity-100' : 'opacity-0'
           )}
         />
@@ -168,22 +156,22 @@ export default function Navbar() {
               to="/"
               onClick={close}
               aria-label={`${NAME}, home`}
-              className="group relative flex items-center rounded-sm font-[Inter] text-[21px] font-bold lowercase text-[#D91616]"
+              className="group relative flex items-center rounded-sm font-sans text-[21px] font-bold lowercase text-accent"
             >
               {NAME.toLowerCase()}
             </Link>
 
             {navItems.map((item) =>
               item.type === 'work' ? (
-                <a
+                <Link
                   key={item.label}
-                  href="#work"
-                  onClick={goWork}
+                  to="/#work"
+                  onClick={close}
                   aria-current={inWork ? 'location' : undefined}
                   className={desktopLink(inWork)}
                 >
                   <RollText>{item.label}</RollText>
-                </a>
+                </Link>
               ) : (
                 <Link
                   key={item.to}
@@ -202,7 +190,7 @@ export default function Navbar() {
               to="/"
               onClick={close}
               aria-label={`${NAME}, home`}
-              className="group relative flex items-center rounded-sm font-[Inter] text-[21px] font-bold lowercase text-[#D91616]"
+              className="group relative flex items-center rounded-sm font-sans text-[21px] font-bold lowercase text-accent"
             >
               {NAME.toLowerCase()}
             </Link>
@@ -216,9 +204,9 @@ export default function Navbar() {
               aria-controls="mobile-menu"
               className="flex flex-col gap-1.5 rounded-md p-3"
             >
-              <motion.span animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[#000000]" />
-              <motion.span animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[#000000]" />
-              <motion.span animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[#000000]" />
+              <motion.span animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-black" />
+              <motion.span animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-black" />
+              <motion.span animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-black" />
             </button>
           </div>
         </nav>
@@ -233,14 +221,14 @@ export default function Navbar() {
               transition={{ duration: reduce ? 0 : 0.2 }}
               className="fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-white px-6 pt-28 md:hidden"
             >
-              <ul className="flex flex-col gap-6 border-t border-[#000000]/15 pt-8">
+              <ul className="flex flex-col gap-6 border-t border-black/15 pt-8">
                 {navItems.map((item, i) => (
                   <motion.li key={item.label} {...mobileItem(i)}>
                     {item.type === 'work' ? (
-                      <a href="#work" onClick={goWork} className={mobileLink(false)}>
+                      <Link to="/#work" onClick={close} aria-current={inWork ? 'location' : undefined} className={mobileLink(inWork)}>
                         <span aria-hidden="true" className={numClass}>{String(i + 1).padStart(2, '0')}</span>
                         {item.label}
-                      </a>
+                      </Link>
                     ) : (
                       <Link
                         to={item.to}

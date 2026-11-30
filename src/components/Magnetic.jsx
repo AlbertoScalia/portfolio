@@ -1,10 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import useMotionPref from '../hooks/useMotionPref';
 
-// Il contenuto viene "attirato" leggermente dal puntatore quando gli passa vicino.
-// Solo con il mouse e senza "riduci movimento"; da tastiera e da touch non cambia nulla.
-// Il padding negativo allarga l'area sensibile senza spostare il layout.
+// L'area sensibile resta ferma; soltanto il contenuto segue il puntatore.
 export default function Magnetic({ children, strength = 0.35 }) {
   const ref = useRef(null);
   const reduce = useMotionPref();
@@ -13,26 +11,30 @@ export default function Magnetic({ children, strength = 0.35 }) {
   const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.5 });
   const sy = useSpring(y, { stiffness: 260, damping: 18, mass: 0.5 });
 
-  const onMove = (e) => {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (r.left + r.width / 2)) * strength);
-    y.set((e.clientY - (r.top + r.height / 2)) * strength);
+  useEffect(() => {
+    if (reduce) {
+      x.set(0);
+      y.set(0);
+    }
+  }, [reduce, x, y]);
+
+  const onMove = (event) => {
+    if (reduce || event.pointerType !== 'mouse' || !ref.current) return;
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    x.set((event.clientX - left - width / 2) * strength);
+    y.set((event.clientY - top - height / 2) * strength);
   };
+
   const onLeave = () => {
     x.set(0);
     y.set(0);
   };
 
   return (
-    <motion.span
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      style={{ x: sx, y: sy }}
-      className="-m-5 inline-flex p-5"
-    >
-      {children}
-    </motion.span>
+    <span ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave} className="-m-5 inline-flex p-5">
+      <motion.span style={{ x: reduce ? 0 : sx, y: reduce ? 0 : sy }} className="inline-flex">
+        {children}
+      </motion.span>
+    </span>
   );
 }

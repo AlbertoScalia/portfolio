@@ -42,7 +42,8 @@
     outline-offset: 3px;
   }
   /* il contenuto riceve il focus via script dopo un cambio pagina: nessun contorno */
-  #main:focus {
+  #main:focus,
+  #work:focus {
     outline: none;
   }
   p {
@@ -52,7 +53,7 @@
   a,
   button,
   [role='button'] {
-    -webkit-tap-highlight-color: rgba(54, 75, 155, 0.15);
+    -webkit-tap-highlight-color: rgba(217, 22, 22, 0.15);
     touch-action: manipulation;
   }
   /* dissolvenza morbida a ogni cambio pagina */
@@ -105,6 +106,26 @@
 .no-motion *::after {
   transition-duration: 0.01ms !important;
 }
+/* Disattiva anche gli spostamenti di hover/focus, non soltanto la transizione. */
+.no-motion .roll-text-primary,
+.no-motion [class*='group-hover:translate-'],
+.no-motion [class*='group-hover:rotate-'],
+.no-motion [class*='group-hover:scale-'] {
+  transform: none !important;
+}
+.no-motion .roll-text-copy {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-text-primary,
+  [class*='group-hover:translate-'],
+  [class*='group-hover:rotate-'],
+  [class*='group-hover:scale-'] {
+    transform: none !important;
+  }
+  .roll-text-copy { display: none; }
+}
+
 /* Modalità a contrasto forzato (es. "Alto contrasto" di Windows):
    i loghi prendono il colore di sistema e gli elementi solo decorativi spariscono */
 @media (forced-colors: active) {
@@ -120,16 +141,16 @@
 
 /* Preferenza "più contrasto" del sistema: testi e bordi a tinta piena, senza trasparenze */
 @media (prefers-contrast: more) {
-  [class*='text-[#000000]/'] {
+  [class*='text-black/'] {
     color: #000000 !important;
   }
-  [class*='placeholder:text-[#000000]/']::placeholder {
+  [class*='placeholder:text-black/']::placeholder {
     color: #000000 !important;
   }
-  [class*='border-[#000000]/'] {
+  [class*='border-black/'] {
     border-color: #000000 !important;
   }
-  [class*='divide-[#000000]/'] > * + * {
+  [class*='divide-black/'] > * + * {
     border-color: #000000 !important;
   }
   [class*='text-white/'] {
