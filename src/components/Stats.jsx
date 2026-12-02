@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { animate, useInView } from 'framer-motion';
 import useMotionPref from '../hooks/useMotionPref';
 import Reveal from './Reveal';
-import Guides from './Guides';
 
 const STATS = [
   { value: 50, suffix: '+', label: 'BOOK PROJECTS DELIVERED' },
@@ -49,7 +48,6 @@ export default function Stats() {
       aria-labelledby="stats-title"
       className="relative overflow-hidden border-y border-black/20 bg-[#0b0b0b] py-20 text-white"
     >
-      <Guides />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-[12%] top-1/2 aspect-square w-[44%] -translate-y-1/2 rounded-full border border-white/15"

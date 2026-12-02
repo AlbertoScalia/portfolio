@@ -4,7 +4,6 @@ import { ArrowUp, BehanceLogo, GithubLogo, LinkedinLogo } from '@phosphor-icons/
 import { GRAIN } from '../utils/grain';
 import Magnetic from './Magnetic';
 import RollText from './RollText';
-import LocalTime from './LocalTime';
 import { EMAIL, SOCIALS } from '../utils/site';
 
 const NAME = 'Alberto Scalia';
@@ -38,9 +37,6 @@ export default function Footer() {
               {NAME.toLowerCase()}
             </p>
             <p className="text-base font-medium text-white">{ROLE}</p>
-            <p className="mt-2 text-sm text-white">
-              Acireale, Italy · <LocalTime /> local time
-            </p>
             {EMAIL && (
               <a href={`mailto:${EMAIL}`} className="mt-3 inline-block underline underline-offset-4 text-white">
                 {EMAIL}

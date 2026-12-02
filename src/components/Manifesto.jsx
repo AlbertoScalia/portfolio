@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import useMotionPref from '../hooks/useMotionPref';
-import Guides from './Guides';
 
 const TEXT =
   "From high-profile editorial systems to data-driven interfaces — I turn dense content into systems people can scan, trust, and act on.";
@@ -26,9 +25,7 @@ export default function Manifesto() {
 
   return (
     <section ref={ref} aria-label="Approach" className="relative">
-      <Guides />
       <div className="relative mx-auto max-w-[1600px] px-6 py-28 md:py-44 lg:px-12">
-        <p className="mb-8 text-sm font-medium text-black/80">Approach</p>
         <p className="max-w-[1300px] text-[clamp(2rem,5.6vw,5.5rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
           {WORDS.map((word, i) => (
             <span key={`${word}-${i}`}>

@@ -128,13 +128,13 @@ const education = [
   {
     date: 'Oct. 2025 – Apr. 2026',
     title: 'Master in Growth Marketing & AI Agents',
-sub: (
-    <>
-      <A href="https://www.start2impact.it">start2impact</A> /{' '}
-      <A href="https://www.unimarconi.it/growth-marketing-e-agenti-ai">Unimarconi</A>
-    </>
-  ),
-      place: 'Rome, Italy',
+    sub: (
+      <>
+        <A href="https://www.start2impact.it">start2impact</A> /{' '}
+        <A href="https://www.unimarconi.it/growth-marketing-e-agenti-ai">Unimarconi</A>
+      </>
+    ),
+    place: 'Rome, Italy',
     points: [
       ['Competencies', 'UX/UI Discovery, Wireframing, User Testing, SEO Audit, Funnel Marketing, Meta/Google Ads, GA4, SQL, Looker Studio, AI Agent Design.'],
     ],
@@ -314,7 +314,7 @@ export default function Bio() {
     <main id="main" className="mx-auto min-h-screen max-w-[1600px] px-6 pb-24 pt-40 text-black lg:px-12">
       <header className="mb-20 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
         <Reveal as="h1" className="text-6xl leading-[0.95] md:col-span-7 md:text-9xl">
-          <span className="font-semibold text-black">About me</span>
+          <span className="font-semibold">About me</span>
         </Reveal>
         <Reveal delay={0.1} className="md:col-span-4 md:col-start-9">
           <p className="text-lg leading-relaxed text-black/80">
@@ -334,48 +334,27 @@ export default function Bio() {
         </Reveal>
       </header>
 
-      <Reveal className="my-20 flex flex-col gap-8 border-y border-black/20 py-12 md:flex-row md:items-center md:gap-12">
-        <img
-          src={`${import.meta.env.BASE_URL}assets/images/profile.webp`}
-          alt=""
-          decoding="async"
-          className="h-28 w-28 shrink-0 rounded-full border-[6px] border-accent object-cover md:h-36 md:w-36"
-        />
-        <dl className="grid flex-1 grid-cols-1 gap-8 md:grid-cols-3">
-          {[
-            ['Based in', 'Acireale, Italy'],
-            ['Currently', <><span className="block">Visual & Brand Designer (Freelance) at <a href="https://gyadacosmetics.com/" target="_blank" rel="noopener noreferrer" className="underline decoration-accent underline-offset-4 transition-colors hover:text-accent">Gyada Cosmetics</a></span><span className="mt-2 block">Visual & Editorial Designer (Freelance) at <a href="https://forward.recentiprogressi.it/it/" target="_blank" rel="noopener noreferrer" className="underline decoration-accent underline-offset-4 transition-colors hover:text-accent">Forward magazine</a> (Il Pensiero Scientifico Editore)</span></>],
-            ['Availability', 'Open to UX/UI & Visual Design roles — available immediately'],
-          ].map(([term, value]) => (
-            <div key={term}>
-              <dt className="mb-2 text-sm text-black/90">{term}</dt>
-              <dd className="text-xl font-medium leading-snug md:text-2xl">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Reveal>
-
       <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-12 lg:gap-20">
-        <aside className="lg:sticky lg:top-28 lg:col-span-4">
+        <Reveal as="aside" delay={0.15} className="lg:sticky lg:top-28 lg:col-span-4">
           <h2 className="mb-8 text-3xl text-black md:text-4xl">
             <span className="font-semibold">Skills & tech</span>
           </h2>
           <SkillsAccordion categories={skillCategories} id="skills" />
-        </aside>
+        </Reveal>
 
         <div className="space-y-20 lg:col-span-8">
-          <section>
+          <Reveal as="section" delay={0.2}>
             <h2 className="mb-8 text-3xl text-black md:text-4xl">
-            <span className="font-semibold">Professional experience</span>
-          </h2>
+              <span className="font-semibold">Professional experience</span>
+            </h2>
             <Accordion items={experiences} id="exp" />
-          </section>
-          <section>
+          </Reveal>
+          <Reveal as="section" delay={0.25}>
             <h2 className="mb-8 text-3xl text-black md:text-4xl">
-            <span className="font-semibold">Education & certifications</span>
-          </h2>
+              <span className="font-semibold">Education & certifications</span>
+            </h2>
             <Accordion items={education} id="edu" />
-          </section>
+          </Reveal>
         </div>
       </div>
     </main>
