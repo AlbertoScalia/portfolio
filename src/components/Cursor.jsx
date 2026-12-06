@@ -49,7 +49,7 @@ export default function Cursor() {
     };
     const onOver = (e) => {
       if (e.pointerType !== 'mouse') return;
-      const el = e.target instanceof Element ? e.target.closest('[data-cursor], a, button, input, textarea, [role="button"]') : null;
+      const el = e.target instanceof Element ? (e.target.closest('[data-cursor]') || e.target.closest('a, button, input, textarea, [role="button"]')) : null;
       if (!el) {
         setTarget((prev) => prev.mode === 'idle' ? prev : { mode: 'idle', label: '' });
         return;
@@ -77,7 +77,7 @@ export default function Cursor() {
 
   if (reduce || !enabled) return null;
 
-  const scale = mode === 'view' ? 3.2 : mode === 'link' ? 1.8 : 1;
+  const scale = mode === 'view' ? 2.8 : mode === 'link' ? 1.5 : 1;
 
   return (
     <motion.div
@@ -88,14 +88,14 @@ export default function Cursor() {
       className="pointer-events-none fixed left-0 top-0 z-[400]"
     >
       <motion.span
-        animate={{ scale, backgroundColor: mode === 'view' ? '#D91616' : 'rgba(217,22,22,0)' }}
+        animate={{ scale }}
         transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-        className="absolute -left-3.5 -top-3.5 block h-7 w-7 rounded-full border-2 border-accent shadow-[0_0_0_1px_rgba(255,255,255,0.9)]"
+        className={`cursor-ring absolute -left-3.5 -top-3.5 block h-7 w-7 rounded-full ${mode === 'view' ? 'is-view' : ''}`}
       />
       <motion.span
         animate={{ opacity: mode === 'view' ? 1 : 0, scale: mode === 'view' ? 1 : 0.6 }}
         transition={{ duration: 0.2 }}
-        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-white"
+        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-[color:var(--site-background)]"
       >
         {label}
       </motion.span>

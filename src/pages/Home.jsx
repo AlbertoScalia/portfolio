@@ -43,9 +43,9 @@ export default function Home() {
   return (
     <main id="main">
       <HeroParallax />
+      <Work />
       <Tape />
       <Manifesto />
-      <Work />
       <Stats />
       <ClientsMarquee />
     </main>

@@ -33,7 +33,7 @@ function Logo({ client, labelled }) {
       {labelled && <span className="sr-only">{client.name}</span>}
       <div
         aria-hidden="true"
-        className="logo-mask absolute inset-0 bg-black/80 transition-colors duration-300 group-hover:bg-accent"
+        className="logo-mask absolute inset-0 bg-[color:rgb(var(--site-red-rgb)/0.8)] transition-colors duration-300 group-hover:bg-[color:var(--site-red)]"
         style={{
           maskImage: `url(${client.logo})`,
           WebkitMaskImage: `url(${client.logo})`,
@@ -56,27 +56,24 @@ export default function ClientsMarquee() {
 
   return (
     <>
-    <section className="overflow-hidden py-16 md:py-24 text-black">
-      <header className="mx-auto mb-16 grid max-w-[1600px] grid-cols-1 gap-6 px-6 md:grid-cols-12 md:items-end lg:px-12">
-        <Reveal as="h2" className="max-w-4xl text-5xl leading-[1.02] md:col-span-7 md:text-8xl">
-          <span className="font-semibold">Who trusted me</span>
-        </Reveal>
-        <Reveal as="p" delay={0.1} className="text-lg leading-relaxed text-black/80 md:col-span-4 md:col-start-9">
-          {clients.length} publishers and brands have trusted me so far, with consistent results.
+    <section className="clients-section overflow-hidden">
+      <header className="site-container section-header mb-10 md:mb-14">
+        <Reveal className="md:col-span-7"><p className="type-meta section-index mb-4">04 / Collaborations</p><h2 className="type-display">Selected collaborators</h2></Reveal>
+        <Reveal as="p" delay={0.1} className="reading-copy md:col-span-4 md:col-start-9">
+          A selection of {clients.length} publishers, brands and organisations I have worked with.
         </Reveal>
       </header>
 
-      {/* Loghi: ai lati due veli bianchi sfumati (più leggeri di una maschera sul contenitore animato) */}
+      {/* Loghi: ai lati due veli beige sfumati (più leggeri di una maschera sul contenitore animato) */}
       <div className="relative">
-        {/* Con "riduci movimento" la fascia è ferma e scorrevole: serve il focus da tastiera */}
+        {/* Con "riduci movimento" i loghi passano a una griglia statica */}
         <div
           role="region"
           aria-label="Clients and publishers"
-          tabIndex={reduce ? 0 : undefined}
-          className={`border-y border-black/20 py-12 ${reduce ? 'overflow-x-auto' : 'overflow-x-hidden'}`}
+          className={`border-y border-[color:rgb(var(--site-red-rgb)/0.2)] py-9 ${reduce ? 'overflow-visible' : 'overflow-x-hidden'}`}
         >
-          <div className={`marquee-track flex w-max ${reduce ? '' : 'will-change-transform'}`} data-paused={paused}>
-            <ul className={group}>
+          <div className={reduce ? 'site-container' : 'marquee-track flex w-max will-change-transform'} data-paused={paused}>
+            <ul className={reduce ? 'static-logos' : group}>
               {clients.map((c) => (
                 <li key={c.name}><Logo client={c} labelled /></li>
               ))}
@@ -90,14 +87,14 @@ export default function ClientsMarquee() {
             )}
           </div>
         </div>
-        <div aria-hidden="true" hidden={reduce} className="pointer-events-none absolute inset-y-0 left-0 w-[10%] bg-gradient-to-r from-white to-transparent" />
-        <div aria-hidden="true" hidden={reduce} className="pointer-events-none absolute inset-y-0 right-0 w-[10%] bg-gradient-to-l from-white to-transparent" />
+        <div aria-hidden="true" hidden={reduce} className="pointer-events-none absolute inset-y-0 left-0 w-[10%] bg-gradient-to-r from-[color:var(--site-background)] to-transparent" />
+        <div aria-hidden="true" hidden={reduce} className="pointer-events-none absolute inset-y-0 right-0 w-[10%] bg-gradient-to-l from-[color:var(--site-background)] to-transparent" />
       </div>
-      <div className={`mx-auto mt-4 max-w-[1600px] justify-end px-6 lg:px-12 ${reduce ? 'hidden' : 'flex'}`}>
+      <div className={`site-container mt-4 justify-end ${reduce ? 'hidden' : 'flex'}`}>
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="inline-flex items-center gap-2 text-sm text-black/80 transition-colors hover:text-black"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[color:var(--site-red)] transition-colors hover:text-[color:var(--site-red)]"
         >
           {paused ? <Play size={16} weight="fill" aria-hidden="true" /> : <Pause size={16} weight="fill" aria-hidden="true" />}
           {paused ? 'Play logos' : 'Pause logos'}
@@ -106,28 +103,29 @@ export default function ClientsMarquee() {
 
     </section>
 
-    {/* Chiusura: blocco nero a tutta larghezza, prima del footer rosso */}
-    <section aria-labelledby="cta-title" className="on-brand relative overflow-hidden bg-black py-24 text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-[10%] -top-[40%] aspect-square w-[55%] rounded-full border border-white/20" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-[55%] left-[6%] aspect-square w-[40%] rounded-full border border-white/10" />
+    {/* Chiusura: blocco rosso a tutta larghezza, prima del footer rosso */}
+    <section aria-labelledby="cta-title" className="on-brand cta-section relative overflow-hidden bg-[color:var(--site-red)] text-[color:var(--site-background)]">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-[10%] -top-[40%] aspect-square w-[55%] rounded-full border border-[color:rgb(var(--site-background-rgb)/0.2)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-[55%] left-[6%] aspect-square w-[40%] rounded-full border border-[color:rgb(var(--site-background-rgb)/0.1)]" />
 
-      <div className="relative mx-auto max-w-[1600px] px-6 lg:px-12">
-        <Reveal as="h2" id="cta-title" className="max-w-4xl text-5xl leading-[1.02] md:text-8xl">
-          <span className="font-semibold">Do you have a project in mind?</span>
+      <div className="site-container relative">
+        <p className="type-meta section-index">05 / Contact</p>
+        <Reveal as="h2" id="cta-title" className="type-display cta-title">
+          Let’s make something meaningful.
         </Reveal>
 
         <Reveal delay={0.1}>
-          <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-white/40 px-5 py-2.5 text-sm font-medium text-white">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent motion-safe:animate-[pulse_1.8s_ease-in-out_2]" />
+          <p className="type-meta mt-8 flex items-center gap-3">
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--site-background)]" />
             {AVAILABILITY}
           </p>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90">
-            Let's talk about it together and turn your idea into reality.
+          <p className="reading-copy mt-5">
+            Have a project in mind, or a role where visual design and strategy meet? I’d like to hear from you.
           </p>
-          <Link to="/contact" className="group mt-10 inline-flex items-center gap-5 text-xl font-medium text-white">
+          <Link to="/contact" className="site-action primary-action mt-8">
             <RollText>Get in touch</RollText>
             <Magnetic>
-              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white transition-colors duration-300 group-hover:bg-white group-hover:text-black">
+              <span className="action-icon">
                 <ArrowUpRight size={24} weight="bold" aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
               </span>
             </Magnetic>

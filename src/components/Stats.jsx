@@ -21,7 +21,7 @@ function CountUp({ to, suffix }) {
     }
     if (!inView) return;
     const controls = animate(0, to, {
-      duration: 1.8,
+      duration: 1.15,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => setN(Math.round(v)),
     });
@@ -32,7 +32,7 @@ function CountUp({ to, suffix }) {
     <span ref={ref}>
       <span aria-hidden="true">
         {reduce ? to : n}
-        <span className="font-semibold text-accent">{suffix}</span>
+        <span className="font-semibold text-[color:var(--site-background)]">{suffix}</span>
       </span>
       <span className="sr-only">
         {to}
@@ -46,19 +46,20 @@ export default function Stats() {
   return (
     <section
       aria-labelledby="stats-title"
-      className="relative overflow-hidden border-y border-black/20 bg-[#0b0b0b] py-20 text-white"
+      className="on-brand stats-section relative overflow-hidden bg-[color:var(--site-red)] text-[color:var(--site-background)]"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-[12%] top-1/2 aspect-square w-[44%] -translate-y-1/2 rounded-full border border-white/15"
+        className="pointer-events-none absolute -right-[12%] top-1/2 aspect-square w-[44%] -translate-y-1/2 rounded-full border border-[color:rgb(var(--site-background-rgb)/0.15)]"
       />
 
-      <div className="relative mx-auto max-w-[1600px] px-6 lg:px-12">
-        <Reveal as="h2" id="stats-title" className="mt-8 max-w-4xl text-5xl leading-[1.02] text-white md:text-8xl">
-          <span className="font-semibold">The work, in numbers</span>
+      <div className="site-container relative">
+        <p className="type-meta section-index mb-4">03 / Experience</p>
+        <Reveal as="h2" id="stats-title" className="type-display max-w-4xl">
+          Experience in numbers
         </Reveal>
 
-        <ul className="mt-16 grid grid-cols-1 divide-y divide-white/15 border-y border-white/15 md:mt-24 md:grid-cols-2 md:divide-x md:divide-y-0">
+        <ul className="mt-10 grid grid-cols-1 divide-y divide-[color:rgb(var(--site-background-rgb)/0.3)] border-y border-[color:rgb(var(--site-background-rgb)/0.3)] md:mt-16 md:grid-cols-2 md:divide-x md:divide-y-0">
           {STATS.map(({ value, suffix, label }, i) => (
             <Reveal
               as="li"
@@ -67,13 +68,13 @@ export default function Stats() {
               className="flex flex-col justify-between py-8 md:px-10 md:py-10 first:md:pl-0 last:md:pr-0"
             >
               <div className="flex items-start justify-between gap-4">
-                <p className="text-[clamp(4.5rem,13vw,11.5rem)] font-bold tabular-nums leading-[0.88] tracking-[-0.05em] text-white">
+                <p className="type-stat">
                   <CountUp to={value} suffix={suffix} />
                 </p>
               </div>
 
-              <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-white/80">
+              <div className="mt-8 flex items-center justify-between gap-4 border-t border-[color:rgb(var(--site-background-rgb)/0.15)] pt-4">
+                <p className="type-meta">
                   {label}
                 </p>
               </div>

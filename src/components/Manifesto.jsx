@@ -1,41 +1,31 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import useMotionPref from '../hooks/useMotionPref';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from '@phosphor-icons/react';
+import Reveal from './Reveal';
+import RollText from './RollText';
 
-const TEXT =
-  "From high-profile editorial systems to data-driven interfaces — I turn dense content into systems people can scan, trust, and act on.";
-const WORDS = TEXT.split(' ');
-
-// Ogni parola passa dal nero al rosso man mano che scorri.
-// Entrambi i colori rispettano il contrasto per il testo grande, quindi la frase è sempre leggibile.
-function Word({ progress, index, total, reduce, children }) {
-  const start = (index / total) * 0.75;
-  const color = useTransform(progress, [start, start + 0.25], ['#000000', '#D91616']);
-  return (
-    <motion.span style={{ color: reduce ? '#000000' : color }} className="whitespace-nowrap">
-      {children}
-    </motion.span>
-  );
-}
+const DISCIPLINES = [
+  ['01', 'Editorial', 'Grid systems, typography and publications.'],
+  ['02', 'Brand & packaging', 'Consistent visual systems across physical and digital touchpoints.'],
+  ['03', 'Digital interfaces', 'Clear information architecture, usability and responsive design.'],
+];
 
 export default function Manifesto() {
-  const ref = useRef(null);
-  const reduce = useMotionPref();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.4'] });
-
   return (
-    <section ref={ref} aria-label="Approach" className="relative">
-      <div className="relative mx-auto max-w-[1600px] px-6 py-28 md:py-44 lg:px-12">
-        <p className="max-w-[1300px] text-[clamp(2rem,5.6vw,5.5rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
-          {WORDS.map((word, i) => (
-            <span key={`${word}-${i}`}>
-              <Word progress={scrollYProgress} index={i} total={WORDS.length} reduce={reduce}>
-                {word}
-              </Word>{' '}
-            </span>
-          ))}
-        </p>
+    <section aria-labelledby="approach-title" className="site-container manifesto-section">
+      <header className="section-header manifesto-header">
+        <Reveal className="md:col-span-3"><p className="type-meta section-index">02 / Approach</p><h2 id="approach-title" className="type-section mt-4">How I work</h2></Reveal>
+        <Reveal as="p" className="type-manifesto md:col-span-9" delay={0.05}>From editorial systems to digital interfaces, I turn dense content into systems people can <span className="manifesto-emphasis">scan, trust and act on.</span></Reveal>
+      </header>
+      <div className="approach-grid">
+        {DISCIPLINES.map(([number, title, copy]) => (
+          <Reveal as="article" className="approach-item" key={number}>
+            <p className="type-meta">/{number}</p>
+            <h3 className="type-project mt-4">{title}</h3>
+            <p className="reading-copy mt-2">{copy}</p>
+          </Reveal>
+        ))}
       </div>
+      <Link to="/bio" className="site-action mt-8"><RollText>Experience &amp; expertise</RollText><span className="action-icon"><ArrowUpRight size={20} weight="bold" aria-hidden="true" /></span></Link>
     </section>
   );
 }

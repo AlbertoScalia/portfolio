@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import useMotionPref from '../hooks/useMotionPref';
 
 // L'area sensibile resta ferma; soltanto il contenuto segue il puntatore.
-export default function Magnetic({ children, strength = 0.35 }) {
+export default function Magnetic({ children, strength = 0.18 }) {
   const ref = useRef(null);
   const reduce = useMotionPref();
   const x = useMotionValue(0);
@@ -31,7 +31,7 @@ export default function Magnetic({ children, strength = 0.35 }) {
   };
 
   return (
-    <span ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave} className="-m-5 inline-flex p-5">
+    <span ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave} className="-m-2 inline-flex p-2">
       <motion.span style={{ x: reduce ? 0 : sx, y: reduce ? 0 : sy }} className="inline-flex">
         {children}
       </motion.span>

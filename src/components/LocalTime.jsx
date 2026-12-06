@@ -15,7 +15,7 @@ export default function LocalTime({ className }) {
   }, []);
   const time = formatter.format(now);
   return (
-    <time dateTime={now.toISOString()} className={`tabular-nums ${className ?? ''}`}>
+    <time aria-label={`${time} local time in Italy`} dateTime={now.toISOString()} className={`tabular-nums ${className ?? ''}`}>
       {time}
     </time>
   );

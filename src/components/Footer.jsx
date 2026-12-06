@@ -1,21 +1,18 @@
 import useMotionPref, { setMotionOff, useMotionOff } from '../hooks/useMotionPref';
 import { Link } from 'react-router-dom';
 import { ArrowUp, BehanceLogo, GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
-import { GRAIN } from '../utils/grain';
 import Magnetic from './Magnetic';
 import RollText from './RollText';
 import { EMAIL, SOCIALS } from '../utils/site';
 
 const NAME = 'Alberto Scalia';
 const ROLE = 'Visual Designer';
-
 const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, Behance: BehanceLogo, GitHub: GithubLogo };
+const LINKS = [['/', 'home'], ['/#work', 'projects'], ['/bio', 'about'], ['/contact', 'contact']];
 
 export default function Footer() {
   const reduce = useMotionPref();
   const motionOff = useMotionOff();
-  const link = 'group font-medium text-white';
-
   const toTop = () => {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     const main = document.getElementById('main');
@@ -26,97 +23,43 @@ export default function Footer() {
   };
 
   return (
-    <footer className="on-brand relative isolate overflow-hidden bg-accent px-6 pb-10 pt-20 text-white lg:px-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-25 mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-[10%] -top-[45%] aspect-square w-[48%] rounded-full border border-white/25" />
-
-      <div className="relative mx-auto max-w-[1600px]">
-        <div className="grid grid-cols-1 gap-14 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="mb-4 font-sans text-[21px] font-bold lowercase text-white">
-              {NAME.toLowerCase()}
-            </p>
-            <p className="text-base font-medium text-white">{ROLE}</p>
-            {EMAIL && (
-              <a href={`mailto:${EMAIL}`} className="mt-3 inline-block underline underline-offset-4 text-white">
-                {EMAIL}
-              </a>
-            )}
+    <footer className="site-footer">
+      <div className="site-container">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-6">
+            <p className="footer-wordmark lowercase">{NAME.toLowerCase()}</p>
+            <p className="mt-3 text-base font-medium">{ROLE}</p>
+            {EMAIL && <a href={`mailto:${EMAIL}`} className="mt-5 inline-block max-w-full break-all underline underline-offset-4">{EMAIL}</a>}
           </div>
-
-          <nav aria-labelledby="footer-index" className="md:col-span-3 md:col-start-7">
-            <h2 id="footer-index" className="mb-5 border-b border-white/30 pb-3 text-sm font-medium text-white">
-              Index
-            </h2>
-            <ul className="flex flex-col gap-3 text-base lowercase text-white">
-              <li><Link to="/" className={link}><RollText>home</RollText></Link></li>
-              <li><Link to="/#work" className={link}><RollText>projects</RollText></Link></li>
-              <li><Link to="/bio" className={link}><RollText>about</RollText></Link></li>
-              <li><Link to="/contact" className={link}><RollText>contact</RollText></Link></li>
+          <nav aria-labelledby="footer-index" className="md:col-span-3">
+            <h2 id="footer-index" className="type-meta mb-5 border-b border-[color:rgb(var(--site-red-rgb)/0.2)] pb-3">Index</h2>
+            <ul className="flex flex-col gap-3 text-base">
+              {LINKS.map(([to, label]) => <li key={to}><Link to={to} className="group font-medium"><RollText>{label}</RollText></Link></li>)}
             </ul>
           </nav>
-
           <div className="md:col-span-3">
-            <h2 id="footer-social" className="mb-5 border-b border-white/30 pb-3 text-sm font-medium text-white">
-              Elsewhere
-            </h2>
-            <ul aria-labelledby="footer-social" className="flex flex-col gap-3 text-base text-white">
+            <h2 id="footer-social" className="type-meta mb-5 border-b border-[color:rgb(var(--site-red-rgb)/0.2)] pb-3">Elsewhere</h2>
+            <ul aria-labelledby="footer-social" className="flex flex-col gap-3 text-base">
               {SOCIALS.map(({ name, href }) => {
                 const Icon = SOCIAL_ICONS[name];
-                return (
-                  <li key={name}>
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${name} (opens in a new tab)`}
-                      className="group inline-flex items-center gap-3 font-medium text-white"
-                    >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white transition-colors duration-300 group-hover:bg-white group-hover:text-accent">
-                        {Icon && <Icon size={16} weight="bold" aria-hidden="true" />}
-                      </span>
-                      <RollText>{name.toLowerCase()}</RollText>
-                    </a>
-                  </li>
-                );
+                return <li key={name}><a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} (opens in a new tab)`} className="site-action footer-social-link">
+                  <span className="action-icon">{Icon && <Icon size={16} weight="bold" aria-hidden="true" />}</span>
+                  <RollText>{name.toLowerCase()}</RollText>
+                </a></li>;
               })}
             </ul>
           </div>
         </div>
-
-        <div className="mt-16 flex flex-col gap-8 border-t border-white/30 pt-8 md:flex-row md:items-end md:justify-between">
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-white">
-              &copy; {new Date().getFullYear()} {NAME}. All rights reserved.
-            </p>
-            <p className="text-sm text-white">Set in Inter. Built with React, Tailwind CSS and Framer Motion.</p>
-            <button
-              type="button"
-              aria-pressed={motionOff}
-              onClick={() => setMotionOff(!motionOff)}
-              className="group inline-flex items-center gap-3 text-sm font-medium text-white"
-            >
-              <span
-                aria-hidden="true"
-                className={`relative h-6 w-11 shrink-0 rounded-full border border-white transition-colors duration-300 ${motionOff ? 'bg-white/30' : 'bg-transparent'}`}
-              >
-                <span
-                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all duration-300 ${motionOff ? 'left-6' : 'left-0.5'}`}
-                />
-              </span>
+        <div className="mt-12 flex flex-col gap-8 border-t border-[color:rgb(var(--site-red-rgb)/0.2)] pt-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm">&copy; {new Date().getFullYear()} {NAME}. All rights reserved.</p>
+            <p className="type-meta footer-credit">Set in Inter. Built with React, Tailwind CSS and Framer Motion.</p>
+            <button type="button" aria-pressed={motionOff} onClick={() => setMotionOff(!motionOff)} className="motion-toggle">
+              <span aria-hidden="true" className={`motion-switch ${motionOff ? 'is-on' : ''}`}><span /></span>
               Reduce motion
             </button>
           </div>
-          <Magnetic>
-            <button
-              type="button"
-              onClick={toTop}
-              aria-label="Back to top"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white text-white transition-colors duration-300 hover:bg-white hover:text-accent"
-            >
-              <ArrowUp size={18} weight="bold" aria-hidden="true" />
-            </button>
-          </Magnetic>
+          <Magnetic><button type="button" onClick={toTop} className="site-action" aria-label="Back to top"><span className="type-meta">Back to top</span><span className="action-icon"><ArrowUp size={18} weight="bold" aria-hidden="true" /></span></button></Magnetic>
         </div>
       </div>
     </footer>

@@ -10,7 +10,7 @@ import { profilePageLd } from '../utils/seo';
 import usePageTitle from '../hooks/usePageTitle';
 
 const A = ({ href, children }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-accent underline-offset-4 transition-colors hover:text-accent">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-[color:var(--site-red)] underline-offset-4 transition-colors hover:text-[color:var(--site-red)]">
     {children}
   </a>
 );
@@ -177,12 +177,12 @@ const education = [
 // Elenco puntato di una voce: etichetta in evidenza e cerchietto come segno
 function Points({ points }) {
   return (
-    <ul className="max-w-[62ch] space-y-2 pt-3 text-[15px] leading-relaxed text-black/80">
+    <ul className="reading-copy space-y-2 pt-3">
       {points.map(([label, text]) => (
         <li key={label} className="flex gap-3">
-          <span aria-hidden="true" className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span aria-hidden="true" className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--site-red)]" />
           <span>
-            <span className="font-medium text-black">{label}:</span> {text}
+            <span className="font-medium text-[color:var(--site-red)]">{label}:</span> {text}
           </span>
         </li>
       ))}
@@ -214,27 +214,30 @@ function Panel({ id, isOpen, children }) {
 
 // Segno più/meno dentro un cerchio: stesso linguaggio dei pulsanti della hero
 const Toggle = ({ isOpen }) => (
-  <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/40 text-black transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+  <span className="accordion-icon mt-1">
     {isOpen ? <Minus size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
   </span>
 );
 
 function Accordion({ items, id }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(() => new Set([0]));
+  const toggle = (i) => setOpen(previous => { const next = new Set(previous); if (next.has(i)) next.delete(i); else next.add(i); return next; });
 
   return (
-    <ul className="border-t border-black/15 text-black">
+    <div>
+    <div className="accordion-tools"><button type="button" className="text-action" onClick={() => setOpen(open.size === items.length ? new Set() : new Set(items.map((_, i) => i)))}>{open.size === items.length ? 'Collapse all' : 'Expand all'}</button></div>
+    <ul className="border-t border-[color:rgb(var(--site-red-rgb)/0.15)] text-[color:var(--site-red)]">
       {items.map((item, i) => {
-        const isOpen = open === i;
+        const isOpen = open.has(i);
         return (
-          <li key={item.title + item.date} className="relative grid grid-cols-1 border-b border-black/15 py-6 sm:grid-cols-12 sm:gap-x-4">
+          <li key={item.title + item.date} className="relative grid grid-cols-1 border-b border-[color:rgb(var(--site-red-rgb)/0.15)] py-6 sm:grid-cols-12 sm:gap-x-4">
             {/* Linea del tempo: tratti che collegano il cerchietto alla voce precedente e a quella successiva */}
-            {i > 0 && <span aria-hidden="true" className="absolute left-[4px] top-0 h-[29px] w-px bg-black/25 sm:h-[37px]" />}
-            {i < items.length - 1 && <span aria-hidden="true" className="absolute -bottom-px left-[4px] top-[39px] w-px bg-black/25 sm:top-[47px]" />}
-            <p className="mb-1 flex items-center gap-3 self-start text-sm tabular-nums text-black/80 sm:col-span-4 sm:mb-0 sm:pt-2">
+            {i > 0 && <span aria-hidden="true" className="absolute left-[4px] top-0 h-[29px] w-px bg-[color:rgb(var(--site-red-rgb)/0.25)] sm:h-[37px]" />}
+            {i < items.length - 1 && <span aria-hidden="true" className="absolute -bottom-px left-[4px] top-[39px] w-px bg-[color:rgb(var(--site-red-rgb)/0.25)] sm:top-[47px]" />}
+            <p className="type-meta mb-2 flex items-center gap-3 self-start tabular-nums sm:col-span-4 sm:mb-0 sm:pt-2">
               <span
                 aria-hidden="true"
-                className={`h-2.5 w-2.5 shrink-0 rounded-full border-2 transition-colors duration-300 ${isOpen ? 'border-accent bg-accent' : 'border-black/60'}`}
+                className={`h-2.5 w-2.5 shrink-0 rounded-full border-2 transition-colors duration-300 ${isOpen ? 'border-[color:var(--site-red)] bg-[color:var(--site-red)]' : 'border-[color:rgb(var(--site-red-rgb)/0.6)]'}`}
               />
               {item.date}
             </p>
@@ -244,15 +247,15 @@ function Accordion({ items, id }) {
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={`${id}-${i}`}
-                  onClick={() => setOpen(isOpen ? null : i)}
+                  onClick={() => toggle(i)}
                   className="group flex w-full items-start justify-between gap-4 text-left"
                 >
-                  <span className="text-2xl leading-snug text-black transition-[color,transform] duration-300 group-hover:translate-x-2 group-hover:text-accent motion-reduce:transform-none">{item.title}</span>
+                  <span className="type-project">{item.title}</span>
                   <Toggle isOpen={isOpen} />
                 </button>
               </h3>
-              <p className="mt-1 text-[15px] text-black/85">{item.sub}</p>
-              {item.place && <p className="text-sm text-black/80">{item.place}</p>}
+              <p className="mt-2 text-base">{item.sub}</p>
+              {item.place && <p className="mt-1 text-sm">{item.place}</p>}
               <Panel id={`${id}-${i}`} isOpen={isOpen}>
                 <Points points={item.points} />
               </Panel>
@@ -261,27 +264,31 @@ function Accordion({ items, id }) {
         );
       })}
     </ul>
+    </div>
   );
 }
 
 function SkillsAccordion({ categories, id }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(() => new Set([0]));
+  const toggle = (i) => setOpen(previous => { const next = new Set(previous); if (next.has(i)) next.delete(i); else next.add(i); return next; });
 
   return (
-    <ul className="border-t border-black/15 text-black">
+    <div>
+    <div className="accordion-tools"><button type="button" className="text-action" onClick={() => setOpen(open.size === categories.length ? new Set() : new Set(categories.map((_, i) => i)))}>{open.size === categories.length ? 'Collapse all' : 'Expand all'}</button></div>
+    <ul className="border-t border-[color:rgb(var(--site-red-rgb)/0.15)] text-[color:var(--site-red)]">
       {categories.map((cat, i) => {
-        const isOpen = open === i;
+        const isOpen = open.has(i);
         return (
-          <li key={cat.title} className="border-b border-black/15 py-5">
+          <li key={cat.title} className="border-b border-[color:rgb(var(--site-red-rgb)/0.15)] py-5">
             <h3>
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`${id}-${i}`}
-                onClick={() => setOpen(isOpen ? null : i)}
+                onClick={() => toggle(i)}
                 className="group flex w-full items-start justify-between gap-4 text-left"
               >
-                <span className="text-xl leading-snug text-black transition-[color,transform] duration-300 group-hover:translate-x-2 group-hover:text-accent motion-reduce:transform-none">{cat.title}</span>
+                <span className="type-project">{cat.title}</span>
                 <Toggle isOpen={isOpen} />
               </button>
             </h3>
@@ -289,10 +296,10 @@ function SkillsAccordion({ categories, id }) {
               <div className="space-y-5 pt-4">
                 {cat.groups.map((group) => (
                   <div key={group.label}>
-                    <p className="mb-2 text-sm font-medium text-black/90">{group.label}</p>
+                    <p className="type-meta mb-3">{group.label}</p>
                     <ul className="flex flex-wrap gap-2">
                       {group.items.map((s) => (
-                        <li key={s} className="rounded-[1.25rem] border border-black/25 px-3.5 py-1.5 text-sm text-black">
+                        <li key={s} className="skill-tag">
                           {s}
                         </li>
                       ))}
@@ -305,28 +312,27 @@ function SkillsAccordion({ categories, id }) {
         );
       })}
     </ul>
+    </div>
   );
 }
 
 export default function Bio() {
   usePageTitle('About — Alberto Scalia', 'Experience, education and skills of Alberto Scalia: editorial design for publishers, brand identity, packaging, UI design and AI-assisted workflows.', { jsonLd: profilePageLd() });
   return (
-    <main id="main" className="mx-auto min-h-screen max-w-[1600px] px-6 pb-24 pt-40 text-black lg:px-12">
-      <header className="mb-20 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
-        <Reveal as="h1" className="text-6xl leading-[0.95] md:col-span-7 md:text-9xl">
-          <span className="font-semibold">About me</span>
-        </Reveal>
+    <main id="main" className="site-container page-shell bio-page">
+      <header className="page-header">
+        <Reveal className="md:col-span-8"><p className="type-meta section-index">Profile / Curriculum vitae</p><h1 className="type-display mt-4">About me<span className="hero-period">.</span></h1></Reveal>
         <Reveal delay={0.1} className="md:col-span-4 md:col-start-9">
-          <p className="text-lg leading-relaxed text-black/80">
-            An overview of my professional background, skills, and training in design.
+          <p className="reading-copy">
+            My background brings together editorial design, visual identity, digital interfaces and structured production workflows.
           </p>
-          <a href={CV_URL} download={CV_FILE} className="group mt-6 inline-flex items-center gap-4 text-lg font-medium text-black">
-            <span className="transition-colors duration-300 group-hover:text-accent">
+          <a href={CV_URL} download={CV_FILE} className="site-action primary-action mt-6">
+            <span className="inline-flex">
               <RollText>Download CV</RollText>
             </span>
             <span className="sr-only">(PDF)</span>
             <Magnetic>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-black transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+              <span className="action-icon">
                 <ArrowDown size={20} weight="bold" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5" />
               </span>
             </Magnetic>
@@ -334,24 +340,24 @@ export default function Bio() {
         </Reveal>
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-12 lg:gap-20">
-        <Reveal as="aside" delay={0.15} className="lg:sticky lg:top-28 lg:col-span-4">
-          <h2 className="mb-8 text-3xl text-black md:text-4xl">
-            <span className="font-semibold">Skills & tech</span>
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-12">
+        <Reveal as="aside" delay={0.15} className="bio-sidebar lg:col-span-4">
+          <h2 className="type-section mb-6">
+            Skills &amp; tech
           </h2>
           <SkillsAccordion categories={skillCategories} id="skills" />
         </Reveal>
 
-        <div className="space-y-20 lg:col-span-8">
+        <div className="bio-experience space-y-16 lg:col-span-8">
           <Reveal as="section" delay={0.2}>
-            <h2 className="mb-8 text-3xl text-black md:text-4xl">
-              <span className="font-semibold">Professional experience</span>
+            <h2 className="type-section mb-6">
+              Professional experience
             </h2>
             <Accordion items={experiences} id="exp" />
           </Reveal>
           <Reveal as="section" delay={0.25}>
-            <h2 className="mb-8 text-3xl text-black md:text-4xl">
-              <span className="font-semibold">Education & certifications</span>
+            <h2 className="type-section mb-6">
+              Education &amp; certifications
             </h2>
             <Accordion items={education} id="edu" />
           </Reveal>

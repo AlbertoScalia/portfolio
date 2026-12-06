@@ -28,7 +28,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(close, [pathname, hash, close]);
+  useEffect(() => { close(); }, [pathname, hash, close]);
 
   useEffect(() => {
     if (pathname !== '/') {
@@ -103,17 +103,17 @@ export default function Navbar() {
 
   const desktopLink = (active) =>
     cn(
-      "group relative py-1 font-sans text-[21px] font-semibold lowercase text-black transition-colors duration-200 hover:text-accent after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:bg-accent after:transition-transform after:duration-300 after:content-['']",
-      active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100 motion-reduce:after:transition-none'
+      "group relative py-1 font-sans text-[18px] font-medium lowercase text-[color:var(--site-red)] transition-colors duration-200 hover:text-[color:var(--site-red)] after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:bg-[color:var(--site-red)] after:transition-transform after:duration-300 after:content-['']",
+      active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none'
     );
   const mobileLink = (active) =>
-    cn('text-5xl font-semibold transition-colors hover:text-accent', active ? 'text-accent' : 'text-black');
-  const numClass = 'mr-4 align-top text-sm font-medium text-black/80';
+    cn('type-section font-semibold text-[color:var(--site-red)] transition-colors', active && 'underline decoration-2 underline-offset-8');
+  const numClass = 'type-meta mr-4 align-top';
 
   const mobileItem = (i) => ({
-    initial: reduce ? false : { opacity: 0, y: 24 },
+    initial: reduce ? false : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.08 + i * 0.07, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: reduce ? 0 : 0.35, delay: reduce ? 0 : 0.04 + i * 0.04, ease: [0.16, 1, 0.3, 1] },
   });
 
   const navItems = [
@@ -124,11 +124,11 @@ export default function Navbar() {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-[100]">
+      <header ref={headerRef} className="site-nav fixed inset-x-0 top-0 z-[100]">
         <a
           href="#main"
           tabIndex={isOpen ? -1 : undefined}
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-white focus:px-4 focus:py-2 focus:text-black"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-[color:var(--site-background)] focus:px-4 focus:py-2 focus:text-[color:var(--site-red)]"
         >
           Skip to content
         </a>
@@ -136,8 +136,7 @@ export default function Navbar() {
         <div
           aria-hidden="true"
           className={cn(
-            'absolute inset-0 transition-colors duration-300',
-            scrolled && !isOpen ? 'bg-white/90 backdrop-blur-md border-b border-black/10' : 'bg-transparent'
+            'nav-backdrop absolute inset-0', scrolled || isOpen ? 'nav-solid' : ''
           )}
         />
 
@@ -145,22 +144,23 @@ export default function Navbar() {
           aria-hidden="true"
           style={{ scaleX: scrollYProgress }}
           className={cn(
-            'absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-opacity duration-300',
+            'absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[color:var(--site-red)] transition-opacity duration-300',
             scrolled && !isOpen && !reduce ? 'opacity-100' : 'opacity-0'
           )}
         />
 
-        <nav aria-label="Main" className="relative z-10 mx-auto max-w-[1600px] px-6 py-5 lg:px-12">
-          <div className="hidden items-center justify-between md:flex">
+        <nav aria-label="Main" className="site-container relative z-10 nav-inner">
+          <div className="desktop-navigation hidden items-center md:flex">
             <Link
               to="/"
               onClick={close}
               aria-label={`${NAME}, home`}
-              className="group relative flex items-center rounded-sm font-sans text-[21px] font-bold lowercase text-accent"
+              className="nav-wordmark group relative inline-flex items-center gap-2 font-sans font-bold lowercase"
             >
               {NAME.toLowerCase()}
             </Link>
 
+            <div className="desktop-nav-links">
             {navItems.map((item) =>
               item.type === 'work' ? (
                 <Link
@@ -183,6 +183,7 @@ export default function Navbar() {
                 </Link>
               )
             )}
+            </div>
           </div>
 
           <div className="flex items-center justify-between md:hidden">
@@ -190,7 +191,7 @@ export default function Navbar() {
               to="/"
               onClick={close}
               aria-label={`${NAME}, home`}
-              className="group relative flex items-center rounded-sm font-sans text-[21px] font-bold lowercase text-accent"
+              className="nav-wordmark group relative inline-flex items-center gap-2 font-sans font-bold lowercase"
             >
               {NAME.toLowerCase()}
             </Link>
@@ -204,26 +205,26 @@ export default function Navbar() {
               aria-controls="mobile-menu"
               className="flex flex-col gap-1.5 rounded-md p-3"
             >
-              <motion.span animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-black" />
-              <motion.span animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-black" />
-              <motion.span animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-black" />
+              <motion.span animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-red)]" />
+              <motion.span animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-red)]" />
+              <motion.span animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-red)]" />
             </button>
           </div>
         </nav>
 
+        <div id="mobile-menu">
         <AnimatePresence>
           {isOpen && (
             <motion.div
-              id="mobile-menu"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: reduce ? 0 : 0.2 }}
-              className="fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-white px-6 pt-28 md:hidden"
+              className="mobile-menu fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-[color:var(--site-background)] pt-28 md:hidden"
             >
-              <ul className="flex flex-col gap-6 border-t border-black/15 pt-8">
+              <ul className="flex flex-col gap-0 border-t border-[color:rgb(var(--site-red-rgb)/0.2)]">
                 {navItems.map((item, i) => (
-                  <motion.li key={item.label} {...mobileItem(i)}>
+                  <motion.li key={item.label} {...mobileItem(i)} className="border-b border-[color:rgb(var(--site-red-rgb)/0.2)] py-6">
                     {item.type === 'work' ? (
                       <Link to="/#work" onClick={close} aria-current={inWork ? 'location' : undefined} className={mobileLink(inWork)}>
                         <span aria-hidden="true" className={numClass}>{String(i + 1).padStart(2, '0')}</span>
@@ -246,6 +247,7 @@ export default function Navbar() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </header>
       <Cursor />
     </>
