@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import HeroParallax from '../components/HeroParallax';
+import Work from '../components/Work';
 import Tape from '../components/Tape';
 import Manifesto from '../components/Manifesto';
-import Work from '../components/Work';
 import Stats from '../components/Stats';
 import ClientsMarquee from '../components/ClientsMarquee';
 import usePageTitle from '../hooks/usePageTitle';

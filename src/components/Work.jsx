@@ -206,7 +206,7 @@ A halftone portrait of a singer anchors the key visual, establishing an expressi
 
 function Description({ text }) {
   return (
-    <div className="space-y-4 text-sm leading-relaxed text-[color:var(--site-deep-red)]">
+    <div className="space-y-4 text-sm leading-relaxed">
       {text.split('\n\n').map((block, i) => {
         const lines = block.split('\n');
         const intro = lines.filter((l) => !l.startsWith('- ')).join(' ');
@@ -459,7 +459,7 @@ function ProjectCard({ project, category, onOpen, eager = false }) {
               <span className="type-meta">Image unavailable</span>
             </div>
           ) : (
-            <img src={project.image} alt={`${project.title}, project preview`} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className="project-image" style={{ filter: 'url(#portfolio-cover-duotone)' }} />
+            <img src={project.image} alt={`${project.title}, project preview`} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className="project-image" />
           )}
         </div>
         <div className="pt-2">
@@ -494,7 +494,7 @@ export default function Work() {
       <CoverFilter />
       <header className="section-header work-header">
         <Reveal className="md:col-span-8"><p className="type-meta section-index">01 / Portfolio</p><h2 id="work-title" className="type-section mt-2">Selected work <span className="work-title-count">({total})</span></h2></Reveal>
-        <Reveal as="p" className="text-sm leading-relaxed text-[color:var(--site-deep-red)] md:col-span-4" delay={0.06}>A selection of projects across editorial, brand and digital design.</Reveal>
+        <Reveal as="p" className="text-sm leading-relaxed md:col-span-4" delay={0.06}>A selection of projects across editorial, brand and digital design.</Reveal>
       </header>
       <div className="work-toolbar">
         <div role="group" aria-label="Filter projects by discipline" className="work-filters">
@@ -505,7 +505,7 @@ export default function Work() {
       </div>
       <div className="my-4 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
         <p className="type-meta" role="status">Showing {visibleProjects.length} of {projects.length} projects</p>
-        {discipline !== 'All' && <p className="max-w-[65ch] text-sm leading-relaxed text-[color:var(--site-deep-red)]">{visibleSections[0].description}</p>}
+        {discipline !== 'All' && <p className="max-w-[65ch] text-sm leading-relaxed">{visibleSections[0].description}</p>}
       </div>
       <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
         {visibleSections.flatMap((section) => section.projects.map((project) => (

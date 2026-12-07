@@ -135,9 +135,7 @@ export default function Navbar() {
 
         <div
           aria-hidden="true"
-          className={cn(
-            'nav-backdrop absolute inset-0', scrolled || isOpen ? 'nav-solid' : ''
-          )}
+          className="nav-backdrop absolute inset-0"
         />
 
         <motion.div

@@ -5,7 +5,6 @@ import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
 import useMotionPref from '../hooks/useMotionPref';
 import Magnetic from './Magnetic';
 import RollText from './RollText';
-import LocalTime from './LocalTime';
 
 const INTRO = "I'm Alberto, a visual designer with a background in editorial design. I build identities, magazines, packaging and interfaces that stay consistent from print to screen.";
 const PORTRAIT = `${import.meta.env.BASE_URL}assets/images/profile.webp`;

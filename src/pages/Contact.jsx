@@ -33,7 +33,7 @@ function Field({ label, number, as: Tag = 'input', ...props }) {
 export default function Contact() {
   usePageTitle('Contact — Alberto Scalia', 'Get in touch with Alberto Scalia for freelance projects and full-time roles in visual, brand and interface design.', { jsonLd: contactPageLd() });
   const [form, setForm] = useState(empty);
-  const [status, setStatus] = useState('idle'); // idle | sending | success | error
+  const [status, setStatus] = useState('idle'); // idle | sending | success | invalid | error
   const sending = useRef(false);
 
   // Copia l'indirizzo negli appunti (il link mailto resta disponibile)
@@ -167,7 +167,7 @@ export default function Contact() {
                 type="submit"
                 disabled={status === 'sending'}
                 aria-busy={status === 'sending'}
-                className="site-action primary-action disabled:opacity-60"
+                className="site-action primary-action disabled:cursor-wait"
               >
                 <span className="inline-flex">
                   <RollText>{status === 'sending' ? 'Sending…' : 'Send message'}</RollText>
