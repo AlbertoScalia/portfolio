@@ -3,16 +3,17 @@ import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import useMotionPref from '../hooks/useMotionPref';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../utils/cn';
+import { ArrowUpRight } from '@phosphor-icons/react';
 import Cursor from './Cursor';
 import RollText from './RollText';
 
 const NAME = 'Alberto Scalia';
 
 export default function Navbar() {
-  const { pathname, hash, state } = useLocation();
+  const { pathname, hash, state, search } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [inWork, setInWork] = useState(false);
+  const inWork = pathname === '/' && new URLSearchParams(search).get('view') === 'projects';
   const reduce = useMotionPref();
   const { scrollYProgress } = useScroll();
   const headerRef = useRef(null);
@@ -28,19 +29,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => { close(); }, [pathname, hash, close]);
-
-  useEffect(() => {
-    if (pathname !== '/') {
-      setInWork(false);
-      return;
-    }
-    const section = document.getElementById('work');
-    if (!section) return;
-    const io = new IntersectionObserver(([entry]) => setInWork(entry.isIntersecting), { rootMargin: '-35% 0px -55% 0px' });
-    io.observe(section);
-    return () => io.disconnect();
-  }, [pathname]);
+  useEffect(() => { close(); }, [pathname, hash, search, close]);
 
   useEffect(() => {
     if (prevPath.current === pathname) return;
@@ -103,12 +92,12 @@ export default function Navbar() {
 
   const desktopLink = (active) =>
     cn(
-      "group relative py-1 font-sans text-[18px] font-medium lowercase text-[color:var(--site-red)] transition-colors duration-200 hover:text-[color:var(--site-red)] after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:bg-[color:var(--site-red)] after:transition-transform after:duration-300 after:content-['']",
+      "nav-link group relative py-1 font-sans font-medium lowercase after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:bg-[color:var(--site-red)] after:transition-transform after:duration-300 after:content-['']",
       active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none'
     );
   const mobileLink = (active) =>
-    cn('type-section font-semibold text-[color:var(--site-red)] transition-colors', active && 'underline decoration-2 underline-offset-8');
-  const numClass = 'type-meta mr-4 align-top';
+    cn('type-section font-semibold text-[color:var(--site-ink)] transition-colors', active && 'underline decoration-2 underline-offset-8');
+  const numClass = 'type-meta mobile-nav-number mr-4 align-top';
 
   const mobileItem = (i) => ({
     initial: reduce ? false : { opacity: 0, y: 12 },
@@ -128,7 +117,7 @@ export default function Navbar() {
         <a
           href="#main"
           tabIndex={isOpen ? -1 : undefined}
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-[color:var(--site-background)] focus:px-4 focus:py-2 focus:text-[color:var(--site-red)]"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-[color:var(--site-background)] focus:px-4 focus:py-2 focus:text-[color:var(--site-ink)]"
         >
           Skip to content
         </a>
@@ -155,7 +144,7 @@ export default function Navbar() {
               aria-label={`${NAME}, home`}
               className="nav-wordmark group relative inline-flex items-center gap-2 font-sans font-bold lowercase"
             >
-              {NAME.toLowerCase()}
+              {NAME.toLowerCase()}<span className="wordmark-mark" aria-hidden="true">.</span>
             </Link>
 
             <div className="desktop-nav-links">
@@ -163,9 +152,9 @@ export default function Navbar() {
               item.type === 'work' ? (
                 <Link
                   key={item.label}
-                  to="/#work"
+                  to="/?view=projects"
                   onClick={close}
-                  aria-current={inWork ? 'location' : undefined}
+                  aria-current={inWork ? 'page' : undefined}
                   className={desktopLink(inWork)}
                 >
                   <RollText>{item.label}</RollText>
@@ -175,9 +164,10 @@ export default function Navbar() {
                   key={item.to}
                   to={item.to}
                   aria-current={pathname === item.to ? 'page' : undefined}
-                  className={desktopLink(pathname === item.to)}
+                  className={item.to === '/contact' ? cn('nav-contact group', pathname === item.to && 'is-current') : desktopLink(pathname === item.to)}
                 >
                   <RollText>{item.label}</RollText>
+                  {item.to === '/contact' && <ArrowUpRight size={18} weight="bold" aria-hidden="true" />}
                 </Link>
               )
             )}
@@ -191,7 +181,7 @@ export default function Navbar() {
               aria-label={`${NAME}, home`}
               className="nav-wordmark group relative inline-flex items-center gap-2 font-sans font-bold lowercase"
             >
-              {NAME.toLowerCase()}
+              {NAME.toLowerCase()}<span className="wordmark-mark" aria-hidden="true">.</span>
             </Link>
 
             <button
@@ -203,9 +193,9 @@ export default function Navbar() {
               aria-controls="mobile-menu"
               className="flex flex-col gap-1.5 rounded-md p-3"
             >
-              <motion.span animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-red)]" />
-              <motion.span animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-red)]" />
-              <motion.span animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-red)]" />
+              <motion.span animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-ink)]" />
+              <motion.span animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-ink)]" />
+              <motion.span animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }} className="block h-[2px] w-6 bg-[color:var(--site-ink)]" />
             </button>
           </div>
         </nav>
@@ -220,11 +210,11 @@ export default function Navbar() {
               transition={{ duration: reduce ? 0 : 0.2 }}
               className="mobile-menu fixed inset-0 z-0 overflow-y-auto overscroll-contain bg-[color:var(--site-background)] pt-28 md:hidden"
             >
-              <ul className="flex flex-col gap-0 border-t border-[color:rgb(var(--site-red-rgb)/0.2)]">
+              <ul className="flex flex-col gap-0 border-t border-[color:rgb(var(--site-ink-rgb)/0.2)]">
                 {navItems.map((item, i) => (
-                  <motion.li key={item.label} {...mobileItem(i)} className="border-b border-[color:rgb(var(--site-red-rgb)/0.2)] py-6">
+                  <motion.li key={item.label} {...mobileItem(i)} className="border-b border-[color:rgb(var(--site-ink-rgb)/0.2)] py-6">
                     {item.type === 'work' ? (
-                      <Link to="/#work" onClick={close} aria-current={inWork ? 'location' : undefined} className={mobileLink(inWork)}>
+                      <Link to="/?view=projects" onClick={close} aria-current={inWork ? 'page' : undefined} className={mobileLink(inWork)}>
                         <span aria-hidden="true" className={numClass}>{String(i + 1).padStart(2, '0')}</span>
                         {item.label}
                       </Link>

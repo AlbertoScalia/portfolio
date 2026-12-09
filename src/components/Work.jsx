@@ -1,21 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { createPortal } from 'react-dom';
-import useMotionPref from '../hooks/useMotionPref';
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from '@phosphor-icons/react';
+import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowUpRight } from '@phosphor-icons/react';
 import Reveal from './Reveal';
-import Magnetic from './Magnetic';
 import RollText from './RollText';
 
 const img = (name) => `${import.meta.env.BASE_URL}assets/images/${name}`;
-
-const keepWords = (text) =>
-  text.split(' ').map((word, i, all) => (
-    <span key={i} className={word.includes('-') ? 'whitespace-nowrap' : undefined}>
-      {word}
-      {i < all.length - 1 ? ' ' : ''}
-    </span>
-  ));
 
 function FadeImage({ src, alt, className = '', wrapperClassName = 'bg-[color:var(--site-background)]', eager = false, onAvailable }) {
   const [loaded, setLoaded] = useState(false);
@@ -223,7 +212,7 @@ function Description({ text }) {
 
                   return rest.length ? (
                     <li key={j}>
-                      <strong className="font-semibold text-[color:var(--site-red)]">{head}:</strong> {rest.join(': ')}
+                      <strong className="font-semibold text-[color:var(--site-ink)]">{head}:</strong> {rest.join(': ')}
                     </li>
                   ) : (
                     <li key={j}>{item}</li>
@@ -235,25 +224,6 @@ function Description({ text }) {
         );
       })}
     </div>
-  );
-}
-
-// A single filter for the whole project index. Dark values map to #C8271F,
-// light values map to #EBEAE5; the detail gallery never uses this filter.
-function CoverFilter() {
-  return (
-    <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute overflow-hidden pointer-events-none">
-      <defs>
-        <filter id="portfolio-cover-duotone" colorInterpolationFilters="sRGB">
-          <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0" />
-          <feComponentTransfer>
-            <feFuncR type="linear" slope="0.137254902" intercept="0.784313725" />
-            <feFuncG type="linear" slope="0.764705882" intercept="0.152941176" />
-            <feFuncB type="linear" slope="0.776470588" intercept="0.121568627" />
-          </feComponentTransfer>
-        </filter>
-      </defs>
-    </svg>
   );
 }
 
@@ -304,8 +274,6 @@ function ProjectGallery({ project }) {
       </div>
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-8 md:grid-cols-2 md:gap-y-12 lg:gap-x-8">
         {images.map((src, index) => {
-          // One image is full width; two images share a row. Larger sets open
-          // with a full-width feature and end full width if a pair is incomplete.
           const wide = count === 1 || (count >= 3 && (index === 0 || (index === count - 1 && count % 2 === 0)));
           return <GalleryFigure key={src} src={src} projectTitle={project.title} index={index} count={count} wide={wide} />;
         })}
@@ -314,213 +282,115 @@ function ProjectGallery({ project }) {
   );
 }
 
-function ProjectModal({ project, previousProject, nextProject, onPrevious, onNext, onClose }) {
-  const reduce = useMotionPref();
-  const overlay = useRef(null);
-  const panel = useRef(null);
-  const closeBtn = useRef(null);
+const featured = [1, 2, 7, 8].map((index) => projects[index]);
+const categoryOf = (project) => sections.find((section) => section.projects.includes(project))?.title;
+const projectId = (project) => project.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const projectURL = (project) => `/?view=projects&project=${projectId(project)}`;
+export const findProject = (id) => projects.find((project) => projectId(project) === id);
 
-  useEffect(() => {
-    const previous = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    const background = Array.from(document.querySelectorAll('main, footer, header'))
-      .filter((element) => !overlay.current?.contains(element));
-    const previousInert = background.map((element) => element.hasAttribute('inert'));
-    background.forEach((element) => element.setAttribute('inert', ''));
-    document.body.style.overflow = 'hidden';
-    closeBtn.current?.focus({ preventScroll: true });
-
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab' || !panel.current) return;
-      const items = Array.from(panel.current.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'))
-        .filter((el) => el.getClientRects().length > 0);
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!panel.current.contains(document.activeElement) || (e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      background.forEach((element, index) => {
-        if (!previousInert[index]) element.removeAttribute('inert');
-      });
-      document.body.style.overflow = previousOverflow;
-      if (previous?.isConnected) previous.focus?.({ preventScroll: true });
-    };
-  }, [onClose]);
-
-  useEffect(() => {
-    overlay.current?.scrollTo?.({ top: 0, behavior: 'auto' });
-    closeBtn.current?.focus({ preventScroll: true });
-  }, [project.title]);
-
-  return (
-    <motion.div
-      ref={overlay}
-      initial={reduce ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduce ? 0 : 0.2 }}
-      onClick={onClose}
-      className="project-overlay fixed inset-0 z-[200] overflow-y-auto overscroll-contain"
-    >
-      <motion.div
-        ref={panel}
-        key={project.title}
-        initial={reduce ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-modal-title"
-        aria-describedby="project-modal-intro"
-        onClick={(e) => e.stopPropagation()}
-        className="project-panel"
-      >
-        <div className="project-modal-bar">
-          <span className="type-meta">Case study / {numberOf(project)} — {total}</span>
-          <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close project details" className="site-action shrink-0">
-            <span className="hidden text-sm font-medium sm:inline">Close</span>
-            <span className="action-icon"><X size={20} weight="bold" aria-hidden="true" /></span>
-          </button>
-        </div>
-
-        <div className="project-panel-content">
-          {/* Editorial introduction: the title and story stay separate from the metadata. */}
-          <header className="grid items-start gap-6 md:grid-cols-12 md:gap-8">
-            <div className="min-w-0 md:col-span-8">
-              <p className="type-meta mb-3">Selected work / {numberOf(project)}</p>
-              <h2 id="project-modal-title" className="type-display">{keepWords(project.title)}</h2>
-              <p id="project-modal-intro" className="reading-copy mt-5 md:mt-7">{project.subtitle}</p>
-            </div>
-            <dl className="grid min-w-0 grid-cols-1 gap-4 border-t border-[color:var(--site-rule)] pt-4 md:col-span-4 md:col-start-9 md:gap-5">
-              <div>
-                <dt className="type-meta mb-2">Discipline</dt>
-                <dd className="flex flex-wrap gap-2">
-                  {project.badges.map((badge) => <span key={badge} className="skill-tag">{badge}</span>)}
-                </dd>
-              </div>
-            </dl>
-          </header>
-
-          {/* The original, unfiltered project cover. */}
-          <figure className="mt-8 md:mt-12">
-            <FadeImage key={project.image} src={project.image} alt={`${project.title}, original project cover`} className="block h-auto w-full object-contain" eager />
-            <figcaption className="type-meta mt-3 border-t border-[color:var(--site-rule)] pt-3">Project / {numberOf(project)} — Overview</figcaption>
-          </figure>
-
-          <section aria-labelledby="project-role" className="my-12 grid items-start gap-5 border-t border-[color:var(--site-rule)] pt-6 md:my-16 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-4">
-              <p className="type-meta mb-3">About the project</p>
-              <h3 id="project-role" className="type-section">Project &amp; role</h3>
-            </div>
-            <div className="min-w-0 md:col-span-8"><Description text={project.details.roleDescription} /></div>
-          </section>
-
-          <ProjectGallery project={project} />
-
-          <nav aria-label="Browse projects" className="project-modal-navigation">
-            {previousProject && <button type="button" onClick={onPrevious} className="site-action modal-neighbor">
-              <span className="action-icon"><ArrowLeft size={20} weight="bold" aria-hidden="true" /></span>
-              <span className="min-w-0"><span className="type-meta block mb-2">Previous / {numberOf(previousProject)}</span><span className="type-project block">{keepWords(previousProject.title)}</span></span>
-            </button>}
-            {nextProject && <button type="button" onClick={onNext} className="site-action modal-neighbor modal-next">
-              <span className="min-w-0"><span className="type-meta block mb-2">Next / {numberOf(nextProject)}</span><span className="type-project block">{keepWords(nextProject.title)}</span></span>
-              <span className="action-icon"><ArrowRight size={20} weight="bold" aria-hidden="true" /></span>
-            </button>}
-          </nav>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function ProjectCard({ project, category, onOpen, eager = false }) {
+function ProjectCard({ project, eager = false, showNumber = true }) {
   const [failed, setFailed] = useState(false);
   return (
-    // The article is nested inside a neutral grid cell so the legacy
-    // .project-card:nth-child rules cannot change the new grid's column spans.
-    <div className="min-w-0">
-      <article className="project-card group relative min-w-0" data-cursor="View">
-        <div className="project-cover" data-duotone="true">
+    <article className="studio-project-card group">
+      <Link to={projectURL(project)} className="studio-project-link" aria-label={`View ${project.title}`} data-cursor="View">
+        <div className="project-cover">
           {failed ? (
             <div className="project-image-fallback" role="img" aria-label={`${project.title} (image unavailable)`}>
-              <span className="type-meta">{numberOf(project)}</span>
-              <span className="text-sm font-semibold">{project.title}</span>
+              {showNumber && <span className="type-meta">{numberOf(project)}</span>}
+              <span>{project.title}</span>
               <span className="type-meta">Image unavailable</span>
             </div>
           ) : (
-            <img src={project.image} alt={`${project.title}, project preview`} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className="project-image" />
+            <img
+              className="project-image"
+              src={project.image}
+              alt={`${project.title}, project preview`}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              onError={() => setFailed(true)}
+            />
           )}
+          {showNumber && <span className="folio-cover-number type-meta" aria-hidden="true">/{numberOf(project)}</span>}
+          <span className="studio-cover-arrow" aria-hidden="true"><ArrowUpRight size={25} weight="bold" /></span>
         </div>
-        <div className="pt-2">
-          <div className="type-meta flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-            <span>{category}</span>
-            <span aria-hidden="true">{numberOf(project)}</span>
+        <div className="studio-project-caption">
+          <div>
+            <p className="type-meta">{categoryOf(project)}</p>
+            <h3 className="type-project">{project.title}</h3>
           </div>
-          <h3 className="min-w-0">
-            <button type="button" onClick={() => onOpen(project)} aria-haspopup="dialog" className="project-open text-base font-semibold leading-snug">
-              <span className="min-w-0 break-words">{project.title}</span>
-              <ArrowUpRight size={19} weight="bold" aria-hidden="true" className="project-arrow shrink-0" />
-            </button>
-          </h3>
+          <ArrowUpRight className="studio-project-small-arrow" size={22} weight="bold" aria-hidden="true" />
         </div>
-      </article>
-    </div>
+      </Link>
+    </article>
   );
 }
 
-export default function Work() {
-  const [selected, setSelected] = useState(null);
-  const [discipline, setDiscipline] = useState('All');
-  const closeModal = useCallback(() => setSelected(null), []);
-  const visibleSections = discipline === 'All' ? sections : sections.filter(section => section.title === discipline);
-  const visibleProjects = visibleSections.flatMap(section => section.projects);
-  const selectedIndex = visibleProjects.indexOf(selected);
-  const previousProject = selectedIndex > 0 ? visibleProjects[selectedIndex - 1] : null;
-  const nextProject = selectedIndex >= 0 && selectedIndex < visibleProjects.length - 1 ? visibleProjects[selectedIndex + 1] : null;
-
+export function ProjectDetail({ project }) {
+  const index = projects.indexOf(project);
+  const related = [projects[(index + 1) % projects.length], projects[(index + 2) % projects.length]];
   return (
-    <section id="work" aria-labelledby="work-title" tabIndex={-1} className="site-container work-section">
-      <CoverFilter />
-      <header className="section-header work-header">
-        <Reveal className="md:col-span-8"><p className="type-meta section-index">01 / Portfolio</p><h2 id="work-title" className="type-section mt-2">Selected work <span className="work-title-count">({total})</span></h2></Reveal>
-        <Reveal as="p" className="text-sm leading-relaxed md:col-span-4" delay={0.06}>A selection of projects across editorial, brand and digital design.</Reveal>
-      </header>
-      <div className="work-toolbar">
-        <div role="group" aria-label="Filter projects by discipline" className="work-filters">
-          {[['All', projects.length], ...sections.map(section => [section.title, section.projects.length])].map(([label, count]) => (
-            <button type="button" key={label} aria-pressed={discipline === label} onClick={() => setDiscipline(label)} className="work-filter"><span>{label}</span><span aria-hidden="true" className="filter-count">{String(count).padStart(2, '0')}</span></button>
-          ))}
-        </div>
+    <article className="site-container page-shell studio-case">
+      <Link className="site-action studio-link studio-back" to="/?view=projects"><span className="action-icon"><ArrowLeft size={20} weight="bold" aria-hidden="true" /></span>All projects</Link>
+      <div className="studio-index type-meta"><span>{numberOf(project)} / {total}</span><span>( Case study )</span><span>{categoryOf(project)}</span></div>
+      <Reveal as="h1" className="studio-page-title studio-case-title">{project.title}<span className="hero-period">.</span></Reveal>
+      <figure className="studio-case-cover"><FadeImage key={project.image} src={project.image} alt={`${project.title}, original project cover`} className="block h-auto w-full object-contain" eager /></figure>
+      <section className="studio-case-info"><div><p className="type-meta mb-3">Disciplines</p><ul>{project.badges.map((badge) => <li key={badge} className="type-project">{badge}</li>)}</ul></div><div><h2 className="type-meta mb-3">Project / Overview</h2><p className="studio-statement studio-case-summary">{project.subtitle}</p></div></section>
+      <section className="studio-case-info"><h2 className="type-meta">Project &amp; role</h2><Description text={project.details.roleDescription} /></section>
+      <ProjectGallery project={project} />
+      <section className="studio-related"><div className="studio-index type-meta"><span>Next</span><span>( More projects )</span><span>02</span></div><div className="studio-project-grid studio-archive-grid">{related.map((next) => <ProjectCard key={next.title} project={next} />)}</div></section>
+    </article>
+  );
+}
+
+export default function Work({ archive = false }) {
+  const [discipline, setDiscipline] = useState('All');
+  const visible = archive ? (discipline === 'All' ? projects : projects.filter((project) => categoryOf(project) === discipline)) : featured;
+  return (
+    <section id="work" aria-labelledby="work-title" tabIndex={-1} className={`site-container studio-section ${archive ? 'page-shell studio-archive' : 'studio-selected'}`}>
+      <div className="studio-index type-meta">
+        <span>{archive ? 'Index' : '02'}</span>
+        <span>( {archive ? 'Archive' : 'Projects'} )</span>
+        <span>{archive ? `${String(visible.length).padStart(2, '0')} / ${total}` : ''}</span>
       </div>
-      <div className="my-4 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
-        <p className="type-meta" role="status">Showing {visibleProjects.length} of {projects.length} projects</p>
-        {discipline !== 'All' && <p className="max-w-[65ch] text-sm leading-relaxed">{visibleSections[0].description}</p>}
+      <div className="studio-work-heading">
+        <Reveal as={archive ? 'h1' : 'h2'} id="work-title" className="studio-page-title">
+          {archive ? 'Projects' : 'Selected works'}<span className="hero-period">.</span>
+        </Reveal>
+        <p className="reading-copy">A selection of projects across editorial, brand and digital design.</p>
       </div>
-      <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-        {visibleSections.flatMap((section) => section.projects.map((project) => (
-          <ProjectCard key={project.title} project={project} category={section.title} eager={visibleProjects[0] === project} onOpen={setSelected} />
-        )))}
-      </div>
-      <div className="archive-link">
-        <span className="type-meta">More / Full archive</span>
-        <a href="https://www.behance.net/gallery/244847487/Personal-Portfolio-2021-2026" target="_blank" rel="noopener noreferrer" className="site-action"><RollText>View the full archive on Behance</RollText><Magnetic><span className="action-icon"><ArrowUpRight size={20} weight="bold" aria-hidden="true" /></span></Magnetic></a>
-      </div>
-      {typeof document !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {selected && <ProjectModal key="project-modal" project={selected} previousProject={previousProject} nextProject={nextProject} onPrevious={() => setSelected(previousProject)} onNext={() => setSelected(nextProject)} onClose={closeModal} />}
-        </AnimatePresence>, document.body
+      {archive && (
+        <>
+          <div className="work-toolbar">
+            <div role="group" aria-label="Filter projects by discipline" className="work-filters">
+              {[['All', projects.length], ...sections.map((section) => [section.title, section.projects.length])].map(([label, count]) => (
+                <button key={label} type="button" className="work-filter" aria-pressed={discipline === label} onClick={() => setDiscipline(label)}>
+                  {label}
+                  <span className="filter-count" aria-hidden="true">{String(count).padStart(2, '0')}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <p role="status" className="type-meta work-result">Showing {visible.length} of {projects.length} projects</p>
+        </>
       )}
+      <div className={`studio-project-grid ${archive ? 'studio-archive-grid' : 'grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2'}`}>
+        {visible.map((project, index) => (
+          <ProjectCard key={project.title} project={project} eager={index === 0} showNumber={archive} />
+        ))}
+      </div>
+      <div className="studio-work-end">
+        {archive ? (
+          <a href="https://www.behance.net/gallery/244847487/Personal-Portfolio-2021-2026" target="_blank" rel="noopener noreferrer" className="site-action studio-link">
+            <RollText>Full archive on Behance</RollText>
+            <span className="action-icon"><ArrowUpRight size={22} weight="bold" aria-hidden="true" /></span>
+          </a>
+        ) : (
+          <Link to="/?view=projects" className="site-action primary-action">
+            <RollText>All projects / {total}</RollText>
+            <span className="action-icon"><ArrowUpRight size={22} weight="bold" aria-hidden="true" /></span>
+          </Link>
+        )}
+      </div>
     </section>
   );
 }

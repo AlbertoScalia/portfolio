@@ -33,7 +33,7 @@ function Logo({ client, labelled }) {
       {labelled && <span className="sr-only">{client.name}</span>}
       <div
         aria-hidden="true"
-        className="logo-mask absolute inset-0 bg-[color:rgb(var(--site-red-rgb)/0.8)] transition-colors duration-300 group-hover:bg-[color:var(--site-red)]"
+        className="logo-mask absolute inset-0 bg-[color:rgb(var(--site-ink-rgb)/0.8)] transition-colors duration-300 group-hover:bg-[color:var(--site-ink)]"
         style={{
           maskImage: `url(${client.logo})`,
           WebkitMaskImage: `url(${client.logo})`,
@@ -58,7 +58,7 @@ export default function ClientsMarquee() {
     <>
     <section className="clients-section overflow-hidden">
       <header className="site-container section-header mb-10 md:mb-14">
-        <Reveal className="md:col-span-7"><p className="type-meta section-index mb-4">04 / Collaborations</p><h2 className="type-display">Selected collaborators</h2></Reveal>
+        <Reveal className="md:col-span-7"><p className="type-meta section-index mb-4">05 / Collaborations</p><h2 className="type-display">Selected collaborators</h2></Reveal>
         <Reveal as="p" delay={0.1} className="reading-copy md:col-span-4 md:col-start-9">
           A selection of {clients.length} publishers, brands and organisations I have worked with.
         </Reveal>
@@ -70,7 +70,7 @@ export default function ClientsMarquee() {
         <div
           role="region"
           aria-label="Clients and publishers"
-          className={`border-y border-[color:rgb(var(--site-red-rgb)/0.2)] py-9 ${reduce ? 'overflow-visible' : 'overflow-x-hidden'}`}
+          className={`border-y border-[color:rgb(var(--site-ink-rgb)/0.2)] py-9 ${reduce ? 'overflow-visible' : 'overflow-x-hidden'}`}
         >
           <div className={reduce ? 'site-container' : 'marquee-track flex w-max will-change-transform'} data-paused={paused}>
             <ul className={reduce ? 'static-logos' : group}>
@@ -94,7 +94,7 @@ export default function ClientsMarquee() {
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[color:var(--site-red)] transition-colors hover:text-[color:var(--site-red)]"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[color:var(--site-ink)] transition-colors hover:underline"
         >
           {paused ? <Play size={16} weight="fill" aria-hidden="true" /> : <Pause size={16} weight="fill" aria-hidden="true" />}
           {paused ? 'Play logos' : 'Pause logos'}
@@ -103,20 +103,22 @@ export default function ClientsMarquee() {
 
     </section>
 
-    {/* Chiusura: blocco rosso a tutta larghezza, prima del footer rosso */}
-    <section aria-labelledby="cta-title" className="on-brand cta-section relative overflow-hidden bg-[color:var(--site-red)] text-[color:var(--site-background)]">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-[10%] -top-[40%] aspect-square w-[55%] rounded-full border border-[color:rgb(var(--site-background-rgb)/0.2)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-[55%] left-[6%] aspect-square w-[40%] rounded-full border border-[color:rgb(var(--site-background-rgb)/0.1)]" />
-
-      <div className="site-container relative">
-        <p className="type-meta section-index">05 / Contact</p>
+    {/* Orange is an accent: an inset contact panel rather than a full-width colour field. */}
+    <section aria-labelledby="cta-title" className="cta-section">
+      <div className="site-container">
+      <div className="cta-panel on-accent relative overflow-hidden studio-cta">
+        <div aria-hidden="true" className="cta-graphic pointer-events-none">
+          <svg viewBox="0 0 100 100" fill="none" focusable="false"><path d="M15 85L85 15M15 15H85V85" stroke="currentColor" strokeWidth="9" /></svg>
+        </div>
+        <div className="relative cta-content">
+        <p className="type-meta section-index">06 / Contact</p>
         <Reveal as="h2" id="cta-title" className="type-display cta-title">
-          Let’s make something meaningful.
+          Have something in mind?
         </Reveal>
 
         <Reveal delay={0.1}>
           <p className="type-meta mt-8 flex items-center gap-3">
-            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--site-background)]" />
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--site-black)]" />
             {AVAILABILITY}
           </p>
           <p className="reading-copy mt-5">
@@ -131,6 +133,8 @@ export default function ClientsMarquee() {
             </Magnetic>
           </Link>
         </Reveal>
+        </div>
+      </div>
       </div>
     </section>
     </>

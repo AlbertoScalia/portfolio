@@ -18,7 +18,7 @@ function Field({ label, number, as: Tag = 'input', ...props }) {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={props.id} className="type-meta">
-        <span aria-hidden="true" className="mr-3 font-medium">{number}</span>
+        <span aria-hidden="true" className="field-number mr-3 font-medium">{number}</span>
         {label}
       </label>
       <Tag
@@ -88,7 +88,7 @@ export default function Contact() {
   return (
     <main id="main" className="site-container page-shell contact-page">
       <header className="page-header">
-        <Reveal className="md:col-span-8"><p className="type-meta section-index">Contact / New opportunities</p><h1 className="type-display mt-4">Let's talk<span className="hero-period">.</span></h1></Reveal>
+        <Reveal className="md:col-span-8"><p className="type-meta section-index">Contact / New opportunities</p><h1 className="studio-page-title mt-4">Let's talk<span className="hero-period">.</span></h1></Reveal>
         <Reveal as="p" delay={0.1} className="reading-copy md:col-span-4 md:col-start-9">
           I'm open to freelance projects and full-time roles, especially where design and strategy overlap. Use the form
           {EMAIL ? ' or write to me directly' : ''}.
@@ -96,15 +96,15 @@ export default function Contact() {
       </header>
 
       <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-12">
-        <Reveal as="aside" delay={0.15} className="contact-sidebar lg:col-span-4">
+        <Reveal as="aside" delay={0.15} className="contact-sidebar on-dark lg:col-span-4">
           <h2 className="type-section mb-6">
             Direct channels
           </h2>
-          <div className="border-t border-[color:rgb(var(--site-red-rgb)/0.15)]">
-            <dl className="divide-y divide-[color:rgb(var(--site-red-rgb)/0.15)]">
+          <div className="border-t border-[color:rgb(var(--site-ink-rgb)/0.15)]">
+            <dl className="divide-y divide-[color:rgb(var(--site-ink-rgb)/0.15)]">
               {EMAIL && (
                 <div className="py-5">
-                  <dt className="mb-1 text-sm text-[color:var(--site-red)]">Email</dt>
+                  <dt className="mb-1 text-sm text-[color:var(--site-ink)]">Email</dt>
                   <dd className="flex flex-wrap items-center gap-3 text-lg">
                     <a href={`mailto:${EMAIL}`} className="min-w-0 break-all underline underline-offset-4">{EMAIL}</a>
                     <button
@@ -121,7 +121,7 @@ export default function Contact() {
                 </div>
               )}
               <div className="py-5">
-                <dt className="mb-3 text-sm text-[color:var(--site-red)]">Elsewhere</dt>
+                <dt className="mb-3 text-sm text-[color:var(--site-ink)]">Elsewhere</dt>
                 <dd>
                   <ul className="flex flex-col gap-2">
                     {SOCIALS.map(({ name, href }) => (
@@ -131,7 +131,7 @@ export default function Contact() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${name} (opens in a new tab)`}
-                          className="group inline-flex items-center gap-2 text-lg transition-colors hover:text-[color:var(--site-red)]"
+                          className="group inline-flex items-center gap-2 text-lg transition-colors hover:underline"
                         >
                           <RollText>{name}</RollText>
                           <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
@@ -149,7 +149,7 @@ export default function Contact() {
           <h2 className="type-section mb-6">
             Send a message
           </h2>
-          <form aria-busy={status === 'sending'} onSubmit={onSubmit} className="flex flex-col gap-8 border-t border-[color:rgb(var(--site-red-rgb)/0.2)] pt-8">
+          <form aria-busy={status === 'sending'} onSubmit={onSubmit} className="flex flex-col gap-8 border-t border-[color:rgb(var(--site-ink-rgb)/0.2)] pt-8">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               <Field disabled={status === 'sending'} number="01" label="Name" id="name" name="name" type="text" maxLength={150} autoComplete="name" value={form.name} onChange={onChange} placeholder="Your name or company" />
               <Field disabled={status === 'sending'} number="02" label="Email" id="email" name="email" type="email" maxLength={254} autoComplete="email" value={form.email} onChange={onChange} placeholder="Where can I reply?" />
@@ -178,10 +178,10 @@ export default function Contact() {
                   </span>
                 </Magnetic>
               </button>
-              <p aria-live="polite" className="flex items-center gap-2 text-[color:var(--site-red)]">
+              <p aria-live="polite" className="flex items-center gap-2 text-[color:var(--site-ink)]">
                 {status === 'success' && (
                   <>
-                    <CheckCircle size={22} weight="fill" aria-hidden="true" className="shrink-0 text-[color:var(--site-red)]" />
+                    <CheckCircle size={22} weight="fill" aria-hidden="true" className="shrink-0" />
                     Message sent. Thank you, I will get back to you.
                   </>
                 )}

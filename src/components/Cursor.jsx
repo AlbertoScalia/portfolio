@@ -95,7 +95,7 @@ export default function Cursor() {
       <motion.span
         animate={{ opacity: mode === 'view' ? 1 : 0, scale: mode === 'view' ? 1 : 0.6 }}
         transition={{ duration: 0.2 }}
-        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-[color:var(--site-background)]"
+        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold text-[color:var(--site-black)]"
       >
         {label}
       </motion.span>

@@ -10,7 +10,7 @@ import { profilePageLd } from '../utils/seo';
 import usePageTitle from '../hooks/usePageTitle';
 
 const A = ({ href, children }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-[color:var(--site-red)] underline-offset-4 transition-colors hover:text-[color:var(--site-red)]">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-[color:var(--site-red)] underline-offset-4 transition-colors hover:decoration-2">
     {children}
   </a>
 );
@@ -182,7 +182,7 @@ function Points({ points }) {
         <li key={label} className="flex gap-3">
           <span aria-hidden="true" className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--site-red)]" />
           <span>
-            <span className="font-medium text-[color:var(--site-red)]">{label}:</span> {text}
+            <span className="font-medium text-[color:var(--site-ink)]">{label}:</span> {text}
           </span>
         </li>
       ))}
@@ -226,18 +226,18 @@ function Accordion({ items, id }) {
   return (
     <div>
     <div className="accordion-tools"><button type="button" className="text-action" onClick={() => setOpen(open.size === items.length ? new Set() : new Set(items.map((_, i) => i)))}>{open.size === items.length ? 'Collapse all' : 'Expand all'}</button></div>
-    <ul className="border-t border-[color:rgb(var(--site-red-rgb)/0.15)] text-[color:var(--site-red)]">
+    <ul className="border-t border-[color:rgb(var(--site-ink-rgb)/0.15)] text-[color:var(--site-ink)]">
       {items.map((item, i) => {
         const isOpen = open.has(i);
         return (
-          <li key={item.title + item.date} className="relative grid grid-cols-1 border-b border-[color:rgb(var(--site-red-rgb)/0.15)] py-6 sm:grid-cols-12 sm:gap-x-4">
+          <li key={item.title + item.date} className="relative grid grid-cols-1 border-b border-[color:rgb(var(--site-ink-rgb)/0.15)] py-6 sm:grid-cols-12 sm:gap-x-4">
             {/* Linea del tempo: tratti che collegano il cerchietto alla voce precedente e a quella successiva */}
-            {i > 0 && <span aria-hidden="true" className="absolute left-[4px] top-0 h-[29px] w-px bg-[color:rgb(var(--site-red-rgb)/0.25)] sm:h-[37px]" />}
-            {i < items.length - 1 && <span aria-hidden="true" className="absolute -bottom-px left-[4px] top-[39px] w-px bg-[color:rgb(var(--site-red-rgb)/0.25)] sm:top-[47px]" />}
+            {i > 0 && <span aria-hidden="true" className="absolute left-[4px] top-0 h-[29px] w-px bg-[color:rgb(var(--site-ink-rgb)/0.25)] sm:h-[37px]" />}
+            {i < items.length - 1 && <span aria-hidden="true" className="absolute -bottom-px left-[4px] top-[39px] w-px bg-[color:rgb(var(--site-ink-rgb)/0.25)] sm:top-[47px]" />}
             <p className="type-meta mb-2 flex items-center gap-3 self-start tabular-nums sm:col-span-4 sm:mb-0 sm:pt-2">
               <span
                 aria-hidden="true"
-                className={`h-2.5 w-2.5 shrink-0 rounded-full border-2 transition-colors duration-300 ${isOpen ? 'border-[color:var(--site-red)] bg-[color:var(--site-red)]' : 'border-[color:rgb(var(--site-red-rgb)/0.6)]'}`}
+                className={`h-2.5 w-2.5 shrink-0 rounded-full border-2 transition-colors duration-300 ${isOpen ? 'border-[color:var(--site-red)] bg-[color:var(--site-red)]' : 'border-[color:rgb(var(--site-ink-rgb)/0.6)]'}`}
               />
               {item.date}
             </p>
@@ -275,11 +275,11 @@ function SkillsAccordion({ categories, id }) {
   return (
     <div>
     <div className="accordion-tools"><button type="button" className="text-action" onClick={() => setOpen(open.size === categories.length ? new Set() : new Set(categories.map((_, i) => i)))}>{open.size === categories.length ? 'Collapse all' : 'Expand all'}</button></div>
-    <ul className="border-t border-[color:rgb(var(--site-red-rgb)/0.15)] text-[color:var(--site-red)]">
+    <ul className="border-t border-[color:rgb(var(--site-ink-rgb)/0.15)] text-[color:var(--site-ink)]">
       {categories.map((cat, i) => {
         const isOpen = open.has(i);
         return (
-          <li key={cat.title} className="border-b border-[color:rgb(var(--site-red-rgb)/0.15)] py-5">
+          <li key={cat.title} className="border-b border-[color:rgb(var(--site-ink-rgb)/0.15)] py-5">
             <h3>
               <button
                 type="button"
@@ -321,7 +321,7 @@ export default function Bio() {
   return (
     <main id="main" className="site-container page-shell bio-page">
       <header className="page-header">
-        <Reveal className="md:col-span-8"><p className="type-meta section-index">Profile / Curriculum vitae</p><h1 className="type-display mt-4">About me<span className="hero-period">.</span></h1></Reveal>
+        <Reveal className="md:col-span-8"><p className="type-meta section-index">Profile / Curriculum vitae</p><h1 className="studio-page-title mt-4">About me<span className="hero-period">.</span></h1></Reveal>
         <Reveal delay={0.1} className="md:col-span-4 md:col-start-9">
           <p className="reading-copy">
             My background brings together editorial design, visual identity, digital interfaces and structured production workflows.
@@ -341,7 +341,7 @@ export default function Bio() {
       </header>
 
       <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-12">
-        <Reveal as="aside" delay={0.15} className="bio-sidebar lg:col-span-4">
+        <Reveal as="aside" delay={0.15} className="bio-sidebar on-dark lg:col-span-4">
           <h2 className="type-section mb-6">
             Skills &amp; tech
           </h2>
