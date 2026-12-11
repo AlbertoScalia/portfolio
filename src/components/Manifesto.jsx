@@ -15,8 +15,7 @@ function DisciplineSign({ number }) {
 export default function Manifesto() {
   return <section className="site-container studio-section folio-expertise" aria-labelledby="approach-title">
     <div className="studio-index type-meta"><span>03</span><span>( Expertise )</span><span>Disciplines</span></div>
-    <div className="folio-expertise-heading"><Reveal as="h2" id="approach-title" className="studio-page-title">How I work<span className="hero-period">.</span></Reveal><Reveal as="p" className="folio-approach-copy" delay={.06}>From editorial systems to digital interfaces, I turn dense content into systems people can <span className="studio-marked">scan, trust and act on.</span></Reveal></div>
-    <div className="folio-disciplines-grid">{DISCIPLINES.map(([number,title,copy]) => <Reveal as="article" className="folio-discipline-card" key={number}><div className="folio-discipline-top"><span className="type-meta">/{number}</span><DisciplineSign number={number} /></div><h3>{title}</h3><p className="reading-copy">{copy}</p></Reveal>)}</div>
+<div className="folio-expertise-heading"><Reveal as="h2" id="approach-title" className="type-display">How I work<span className="hero-period">.</span></Reveal><Reveal as="p" className="reading-copy" delay={.06}>From editorial systems to digital interfaces, I turn dense content into systems people can scan, trust and act on.</Reveal></div>    <div className="folio-disciplines-grid">{DISCIPLINES.map(([number,title,copy]) => <Reveal as="article" className="folio-discipline-card" key={number}><div className="folio-discipline-top"><span className="type-meta">/{number}</span><DisciplineSign number={number} /></div><h3>{title}</h3><p className="reading-copy">{copy}</p></Reveal>)}</div>
     <Link to="/bio" className="site-action studio-link"><RollText>Experience &amp; expertise</RollText><span className="action-icon"><ArrowUpRight size={20} weight="bold" aria-hidden="true" /></span></Link>
   </section>;
 }

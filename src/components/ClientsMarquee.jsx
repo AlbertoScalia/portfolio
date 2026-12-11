@@ -57,8 +57,16 @@ export default function ClientsMarquee() {
   return (
     <>
     <section className="clients-section overflow-hidden">
+      <div className="site-container">
+        <div className="studio-index type-meta">
+          <span>05</span>
+          <span>( Collaborations )</span>
+          <span>Clients</span>
+        </div>
+      </div>
+
       <header className="site-container section-header mb-10 md:mb-14">
-        <Reveal className="md:col-span-7"><p className="type-meta section-index mb-4">05 / Collaborations</p><h2 className="type-display">Selected collaborators</h2></Reveal>
+        <Reveal className="md:col-span-7"><h2 className="type-display">Selected collaborators<span className="hero-period">.</span></h2></Reveal>
         <Reveal as="p" delay={0.1} className="reading-copy md:col-span-4 md:col-start-9">
           A selection of {clients.length} publishers, brands and organisations I have worked with.
         </Reveal>

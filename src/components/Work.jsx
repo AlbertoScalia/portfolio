@@ -86,7 +86,7 @@ My role encompassed the end-to-end design process over an 8-week timeline, inclu
         image: img('cover-project3.webp'),
         badges: ['Editorial Design', 'Layout'],
         details: {
-          roleDescription: `An editorial design project for Forward #37-43, a magazine published by Il Pensiero Scientifico Editore dedicated to healthcare and medical culture. The project encompasses the layout design and cover design for six consecutive issues across 2025–2026.
+          roleDescription: `An editorial design project for Forward #37-44, a magazine published by Il Pensiero Scientifico Editore dedicated to healthcare and medical culture. The project encompasses the layout design and cover design for six consecutive issues across 2025–2026.
 
 My role involved designing the interior spreads to balance complex data, infographics, expert interviews, and long-form articles within a clean, authoritative grid system.`,
           additionalImages: ['detail10.webp', 'detail11.webp', 'detail12.webp', 'detail13.webp', 'detail14.webp'].map(img),
@@ -332,7 +332,7 @@ export function ProjectDetail({ project }) {
     <article className="site-container page-shell studio-case">
       <Link className="site-action studio-link studio-back" to="/?view=projects"><span className="action-icon"><ArrowLeft size={20} weight="bold" aria-hidden="true" /></span>All projects</Link>
       <div className="studio-index type-meta"><span>{numberOf(project)} / {total}</span><span>( Case study )</span><span>{categoryOf(project)}</span></div>
-      <Reveal as="h1" className="studio-page-title studio-case-title">{project.title}<span className="hero-period">.</span></Reveal>
+      <Reveal as="h1" className="type-display studio-case-title">{project.title}<span className="hero-period">.</span></Reveal>
       <figure className="studio-case-cover"><FadeImage key={project.image} src={project.image} alt={`${project.title}, original project cover`} className="block h-auto w-full object-contain" eager /></figure>
       <section className="studio-case-info"><div><p className="type-meta mb-3">Disciplines</p><ul>{project.badges.map((badge) => <li key={badge} className="type-project">{badge}</li>)}</ul></div><div><h2 className="type-meta mb-3">Project / Overview</h2><p className="studio-statement studio-case-summary">{project.subtitle}</p></div></section>
       <section className="studio-case-info"><h2 className="type-meta">Project &amp; role</h2><Description text={project.details.roleDescription} /></section>
@@ -350,10 +350,10 @@ export default function Work({ archive = false }) {
       <div className="studio-index type-meta">
         <span>{archive ? 'Index' : '02'}</span>
         <span>( {archive ? 'Archive' : 'Projects'} )</span>
-        <span>{archive ? `${String(visible.length).padStart(2, '0')} / ${total}` : ''}</span>
+        <span>{archive ? 'All' : 'Selection'}</span>
       </div>
       <div className="studio-work-heading">
-        <Reveal as={archive ? 'h1' : 'h2'} id="work-title" className="studio-page-title">
+        <Reveal as={archive ? 'h1' : 'h2'} id="work-title" className="type-display">
           {archive ? 'Projects' : 'Selected works'}<span className="hero-period">.</span>
         </Reveal>
         <p className="reading-copy">A selection of projects across editorial, brand and digital design.</p>
