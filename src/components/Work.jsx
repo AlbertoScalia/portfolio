@@ -346,18 +346,34 @@ export default function Work({ archive = false }) {
   const [discipline, setDiscipline] = useState('All');
   const visible = archive ? (discipline === 'All' ? projects : projects.filter((project) => categoryOf(project) === discipline)) : featured;
   return (
-    <section id="work" aria-labelledby="work-title" tabIndex={-1} className={`site-container studio-section ${archive ? 'page-shell studio-archive' : 'studio-selected'}`}>
-      <div className="studio-index type-meta">
-        <span>{archive ? 'Index' : '02'}</span>
-        <span>( {archive ? 'Archive' : 'Projects'} )</span>
-        <span>{archive ? 'All' : 'Selection'}</span>
-      </div>
-      <div className="studio-work-heading">
-        <Reveal as={archive ? 'h1' : 'h2'} id="work-title" className="type-display">
-          {archive ? 'Projects' : 'Selected works'}<span className="hero-period">.</span>
-        </Reveal>
-        <p className="reading-copy">A selection of projects across editorial, brand and digital design.</p>
-      </div>
+    <section id="work" aria-labelledby="work-title" tabIndex={-1} className={`site-container ${archive ? 'page-shell' : 'studio-section studio-selected'}`}>
+      {archive ? (
+        <header className="page-header">
+          <Reveal className="md:col-span-8">
+            <p className="type-meta section-index">Index / Archive / All</p>
+            <h1 id="work-title" className="studio-page-title mt-4">
+              Projects<span className="hero-period">.</span>
+            </h1>
+          </Reveal>
+          <Reveal delay={0.1} className="md:col-span-4 md:col-start-9">
+            <p className="reading-copy">A selection of projects across editorial, brand and digital design.</p>
+          </Reveal>
+        </header>
+      ) : (
+        <>
+          <div className="studio-index type-meta">
+            <span>02</span>
+            <span>( Projects )</span>
+            <span>Selection</span>
+          </div>
+          <div className="studio-work-heading">
+            <Reveal as="h2" id="work-title" className="type-display">
+              Selected works<span className="hero-period">.</span>
+            </Reveal>
+            <p className="reading-copy">A selection of projects across editorial, brand and digital design.</p>
+          </div>
+        </>
+      )}
       {archive && (
         <>
           <div className="work-toolbar">
