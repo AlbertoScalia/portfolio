@@ -1,22 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
 
-const formatter = new Intl.DateTimeFormat('en-GB', {
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Rome',
   hour: '2-digit',
   minute: '2-digit',
-  timeZone: 'Europe/Rome',
-});
+  hourCycle: 'h23',
+})
 
-// Ora locale di Acireale, aggiornata ogni 30 secondi senza una live region.
-export default function LocalTime({ className }) {
-  const [now, setNow] = useState(() => new Date());
+export default function LocalTime({ className = '' }) {
+  const [now, setNow] = useState(null)
+
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(id);
-  }, []);
-  const time = formatter.format(now);
+    let timer
+    function sync() {
+      clearTimeout(timer)
+      if (document.hidden) return
+      const time = new Date()
+      setNow(time)
+      // Align to the next minute, also after sleep or a restored page.
+      timer = setTimeout(sync, 60000 - (time.getTime() % 60000) + 10)
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    window.addEventListener('pageshow', sync)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', sync)
+      window.removeEventListener('pageshow', sync)
+    }
+  }, [])
+
   return (
-    <time aria-label={`${time} local time in Italy`} dateTime={now.toISOString()} className={`tabular-nums ${className ?? ''}`}>
-      {time}
-    </time>
-  );
+    <span className={('local-time ' + className).trim()}>
+      Italy
+      {now && (
+        <>
+          {' '}
+          / <time dateTime={now.toISOString()}>{clock.format(now)}</time>
+        </>
+      )}
+    </span>
+  )
 }

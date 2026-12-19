@@ -1,21 +1,96 @@
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
-import useMotionPref from '../hooks/useMotionPref';
-import RollText from './RollText';
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react'
+import { disciplines } from '../data/projects'
+import { Action } from './ui/Actions'
+import { DisciplineSign } from './Manifesto'
+import Guides from './Guides'
+import LocalTime from './LocalTime'
 
-// A custom editorial sign: the four diagonals suggest a registration mark.
-export default function HeroParallax() {
-  const reduce = useMotionPref();
-  const rise = (delay) => ({ initial: reduce ? false : { y: '100%' }, animate: { y: 0 }, transition: { duration: reduce ? 0 : .8, delay: reduce ? 0 : delay, ease: [0.16, 1, 0.3, 1] } });
+function HeroMark({ active }) {
+  return (
+    <div className="hero-mark" aria-hidden="true">
+      <Guides marks />
+      <div className="hero-symbol">
+        {active ? (
+          <DisciplineSign id={active} key={active} className="hero-preview" />
+        ) : (
+          <svg focusable="false" className="folio-sign" viewBox="0 0 160 160">
+            <path
+              d="M80 5V155M5 80H155M27 27L133 133M133 27L27 133"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="22"
+            />
+          </svg>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function HeroParallax({ items = disciplines }) {
+  const [hovered, setHovered] = useState(null)
+  const [focused, setFocused] = useState(null)
+
   return (
     <section className="site-container folio-hero" aria-labelledby="hero-title">
-      <div className="folio-hero-top type-meta"><span>Independent visual designer</span><span className="folio-hero-edition">Portfolio / Print to screen</span><span className="availability"><span className="availability-dot" aria-hidden="true" />Open to work</span></div>
-      <div className="folio-hero-composition">
-        <h1 id="hero-title" className="folio-title"><span className="folio-title-mask"><motion.span {...rise(.04)}>Visual</motion.span></span><span className="folio-title-mask"><motion.span {...rise(.11)}>Designer<span className="hero-period">.</span></motion.span></span></h1>
-        <div className="folio-hero-side"><motion.svg aria-hidden="true" focusable="false" viewBox="0 0 160 160" className="folio-sign" initial={reduce ? false : {rotate:-35,opacity:0}} animate={{rotate:0,opacity:1}} transition={{duration:reduce?0:.85,ease:[.16,1,.3,1]}}><path d="M80 5V155M5 80H155M27 27L133 133M133 27L27 133" stroke="currentColor" strokeWidth="22" fill="none" /></motion.svg><div className="folio-disciplines type-meta"><span>(01) Editorial design</span><span>(02) Brand &amp; packaging</span><span>(03) Digital interfaces</span></div></div>
+      <div className="folio-hero-top type-meta">
+        <span>Independent designer</span>
+        <LocalTime className="folio-hero-edition" />
+        <span className="availability">Open to work</span>
       </div>
-      <div className="folio-hero-bottom"><p className="folio-payoff">Editorial precision,<br />digital performance.</p><p className="folio-hero-intro">I'm Alberto, a visual designer with a background in editorial design. I build identities, magazines, packaging and interfaces that stay consistent from print to screen.</p><div className="folio-hero-actions"><Link to="/#work" className="site-action primary-action"><RollText>Explore my work</RollText><span className="action-icon"><ArrowDown size={20} weight="bold" aria-hidden="true" /></span></Link><Link to="/bio" className="site-action folio-secondary"><RollText>About me</RollText><ArrowUpRight size={17} weight="bold" aria-hidden="true" /></Link></div></div>
+      <div className="folio-hero-composition">
+        <h1 id="hero-title" className="folio-title">
+          <span>Visual </span>
+          <span>
+            Designer
+            <span aria-hidden className="hero-period">
+              .
+            </span>
+          </span>
+        </h1>
+        <HeroMark active={hovered || focused} />
+        <nav className="folio-disciplines type-meta" aria-label="Projects by discipline">
+          {items.map(({ id, label }, i) => (
+            <Link
+              key={id}
+              to={'/projects/?discipline=' + encodeURIComponent(id)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') setHovered(id)
+              }}
+              onPointerLeave={() => setHovered(null)}
+              onFocus={(event) => {
+                if (event.target.matches(':focus-visible')) setFocused(id)
+              }}
+              onBlur={() => setFocused(null)}
+            >
+              <span className="discipline-number" aria-hidden>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="discipline-name">{label}</span>
+              <ArrowUpRight size={16} aria-hidden />
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <div className="folio-hero-bottom">
+        <p className="folio-payoff">
+          From the printed page
+          <br />
+          to the screen.
+        </p>
+        <p className="folio-hero-intro">
+          I’m Alberto Scalia. I design books, identities, packaging and interfaces that help people
+          find their way through complex information.
+        </p>
+        <div className="folio-hero-actions">
+          <Action to="/#work" primary icon={ArrowDown}>
+            Explore my work
+          </Action>
+          <Action to="/bio/">About me</Action>
+        </div>
+      </div>
     </section>
-  );
+  )
 }

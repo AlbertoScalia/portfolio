@@ -1,77 +1,42 @@
-# Alberto Scalia – Personal Portfolio
+# Alberto Scalia · Portfolio
 
-This repository features the source code of my personal portfolio, built to demonstrate the synergy between **editorial precision** and **modern frontend performance**. Originally developed as a milestone project for the **start2impact** HTML & CSS course, it has evolved into a full React application with its own visual identity, motion design and accessibility layer.
+## Avvio sul Mac
 
-## 🚀 Technical Stack & Features
+Estrai la cartella portfolio separatamente dal vecchio progetto. Apri il Terminale in quella che contiene package.json. Collaudo eseguito con Node 24 e npm.
 
-The project is engineered for speed, maintainability, and accessibility, reflected in the codebase composition:
-
-* **React** and **React Router**: Component-driven architecture and client-side routing (Home, About, Contact, 404).
-* **Vite**: Fast dev server and optimized production builds.
-* **Tailwind CSS**: Utility-first styling for rapid layout iteration, responsive design, and precise typography control.
-* **Framer Motion**: Scroll-linked parallax, entrance animations and interactive micro-interactions.
-* **Phosphor Icons**: Integrated vector icon library (`@phosphor-icons/react`) for crisp visual cues.
-* **EmailJS**: Contact form delivery (`@emailjs/browser`), loaded only when the form is submitted, with a honeypot anti-spam field.
-* **Scroll-Driven Sections**: A parallax hero, a text tape, an "Approach" statement whose words change colour as you read, and a count-up "in numbers" band.
-* **Selected Work**: Image reveals, numbered projects, category chips and a detail modal with next-project navigation.
-* **About Page**: Experience, education and skills aligned with the downloadable CV, with a timeline and links to every school and employer.
-* **Downloadable CV and Contact Details**: A PDF available from the About and Contact pages, plus a one-click copy for the email address.
-* **Interaction Details**: Custom cursor with contextual labels, magnetic buttons, rolling-text links and page-transition curtains.
-* **Web Accessibility (A11y)**: Built according to WCAG 2.2 AA guidelines, featuring accessible contrast ratios (4.5:1 for body text, 3:1 for large display type and UI components), visible keyboard focus states, a skip link, a focus trap in the mobile menu, focus management and unique titles on every route change, full ARIA attributes, support for `prefers-reduced-motion` and for forced-colors (Windows High Contrast) mode, and no horizontal scrolling down to 320 px wide. Audited with axe-core, with no violations on any page.
-* **Motion Controls**: A "Reduce motion" switch in the footer, on top of the system preference, that turns off the cursor, parallax, page transitions and marquee. Decorative loops stop after a few seconds and the client marquee can be paused.
-* **SEO & Social Sharing**: Semantic HTML, per-page titles and descriptions (kept under 160 characters), canonical URLs, Open Graph and Twitter cards with a dedicated preview image, JSON-LD structured data (website, person, profile and contact pages), a static fallback content for crawlers and visitors without JavaScript, `noindex` on the 404 page and a sitemap.
-* **Deployment**: Static hosting on **GitHub Pages**, with the production build output in `docs/` and a `404.html` fallback so that direct links to inner pages work.
-* **Performance Optimized**: WebP assets, lazy-loaded images, transform-based animations, non-blocking font loading with a metric-matched fallback font, and clean code practices for rapid load times.
-
-## 🎨 Design Philosophy: Visual Synthesis
-
-As a UI Designer with a strong background in Editorial Design, I designed this interface to focus on **conversion through clarity**:
-
-1. **Two-Colour Identity**: A deep blue (`#364b9b`) for text and structure, and a vivid orange-red (`#EC3814`) as the single accent that directs user attention. White space and a pale blue tint do the rest.
-2. **Typographic Dominance**: One family, Inter, used through the contrast between semibold and light weights, tight tracking on display sizes and generous scale jumps to establish an immediate professional hierarchy.
-3. **Editorial Details**: Layout guides, numbered projects, a colophon in the footer and a recurring circle motif that links the hero, buttons, timeline and decorative elements.
-4. **Inclusive UX**: A distraction-free, fully keyboard-navigable experience with motion controls for reduced sensory load.
-
-## Project Structure
-
-```
-src/
-  components/   Navbar, Footer, HeroParallax, Tape, Manifesto, Work, Stats,
-                ClientsMarquee, Reveal, Magnetic, Cursor, RollText,
-                LocalTime, Guides
-  pages/        Home, Bio, Contact, NotFound
-  hooks/        useMotionPref, usePageTitle
-  utils/        cn, grain, site
-  index.css
-  main.jsx
-public/
-  404.html            fallback for direct links on GitHub Pages
-  sitemap.xml
-  og-image.png        preview image for social sharing
-  Alberto-Scalia-CV.pdf
-  assets/images/      project images, logos and portrait (WebP)
+```sh
+npm ci --include=dev
+npm run dev
 ```
 
-## Getting Started
+Apri l’indirizzo indicato da Vite con il percorso /portfolio/. Per fermare il server premi Ctrl+C. Non copiare node_modules da un altro progetto. La preparazione usa l’immagine social originale e non richiede fontkit.
 
-```bash
-npm install
-npm run dev        # development server
-npm run build      # production build (output in docs/)
-npm run preview    # preview the production build
+## Struttura
+
+Base verificata sul repository https://github.com/AlbertoScalia/portfolio al commit 0ca77fd91aad73fe6fffcf17cb007fae39111b5b. La versione qui inclusa è una rielaborazione. I 19 allegati di partenza coincidevano con i file del repository.
+
+- src/components e ui raccolgono componenti e controlli. src/pages raccoglie Home, Bio, Contact, Legal e NotFound. Work gestisce archivio e progetti. src/js/form-handler.js supporta il modulo.
+- src/data contiene contenuti, testi alternativi e informativa. public contiene immagini originali, anteprima social e curriculum. Non serve importarli di nuovo.
+- scripts prepara i dati e genera le pagine statiche. src/generated.json e public/generated vengono rigenerati. Le configurazioni Tailwind e PostCSS sono in formato .js.
+- docs è il sito compilato, inclusi sitemap, 404 e .nojekyll. reference contiene la mappa, il catalogo media e i sorgenti leggibili. Non pubblicare reference in docs.
+- Sono esclusi copie temporanee, cartelle vuote, moduli inutilizzati e dist. Il progetto usa React 19 e Vite 7. Le vecchie rotte #/bio e #/contact sono gestite dal client.
+
+## Prima della pubblicazione
+
+Controlla i recapiti e il CV. Il modulo apre una bozza nel programma di posta. L’invio diretto richiede tre parametri pubblici EmailJS e un test con il proprio account. Per cambiare origine, sottocartella o contatti copia .env.example in .env.local e modifica i valori. Non inserire segreti. Per un dominio alla radice usa VITE_BASE_PATH=/.
+
+Completa paragraphs in src/data/privacy.json e imposta reviewed a true solo dopo la verifica. Il controllo npm run release richiede questa conferma. La build ordinaria funziona anche con l’informativa in bozza.
+
+```sh
+npm run build
+npm test
+npm run preview
 ```
 
-The site is served under the `/portfolio/` base path (see `vite.config.js`). The router uses the same base path (`basename="/portfolio"`).
+Per le verifiche browser esegui npx playwright install chromium e npm run test:browser. Controlla anche Safari su iPhone, VoiceOver, tastiera, link, gallerie, PDF e contatti. Verifica le prestazioni sul dominio dopo il rilascio.
 
-Contact details and the CV path live in `src/utils/site.js`. The contact form reads its EmailJS credentials from a `.env` file at the project root:
+## GitHub Pages
 
-```bash
-VITE_EMAILJS_SERVICE_ID=your_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
-```
+Mantieni Deploy from a branch, main, /docs. La pagina iniziale prevista è https://albertoscalia.github.io/portfolio/. Prima di aggiornare salva le modifiche locali e crea un branch di backup. Confronta le cartelle, preserva .git e le configurazioni locali. Sostituisci per intero docs con la nuova build mantenendo .nojekyll. Evita di annidare portfolio o docs. Verifica le modifiche prima del commit su main. Nessun comando npm esegue il push.
 
----
-
-### 👨‍💻 Developer
-[**Alberto Scalia**](https://github.com/AlbertoScalia)
+Ogni build conserva la versione precedente in .pages-backup-<timestamp> fuori dalla cartella pubblica. Per tornare indietro ripristina la cartella salvata come docs oppure annulla il commit di pubblicazione con git revert.

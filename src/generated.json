@@ -1,0 +1,441 @@
+{
+  "base": "/portfolio/",
+  "origin": "https://albertoscalia.github.io",
+  "indexable": true,
+  "email": "albscalia@gmail.com",
+  "cv": "Alberto-Scalia-CV.pdf",
+  "social": [
+    {
+      "name": "LinkedIn",
+      "href": "https://www.linkedin.com/in/alberto-scalia/"
+    },
+    {
+      "name": "Behance",
+      "href": "https://www.behance.net/albescalia"
+    },
+    {
+      "name": "GitHub",
+      "href": "https://github.com/AlbertoScalia"
+    }
+  ],
+  "emailjs": null,
+  "year": 2026,
+  "media": {
+    "cover-project1.webp": {
+      "src": "/portfolio/assets/images/cover-project1.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/cover-project1-400.webp 400w, /portfolio/generated/cover-project1-800.webp 800w, /portfolio/generated/cover-project1-1280.webp 1280w, /portfolio/generated/cover-project1-1920.webp 1920w, /portfolio/generated/cover-project1-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project1-400.avif 400w, /portfolio/generated/cover-project1-800.avif 800w, /portfolio/generated/cover-project1-1280.avif 1280w, /portfolio/generated/cover-project1-1920.avif 1920w, /portfolio/generated/cover-project1-2048.avif 2048w",
+      "alt": "Isola Bio logo over a field of wheat."
+    },
+    "cover-project2.webp": {
+      "src": "/portfolio/assets/images/cover-project2.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/cover-project2-400.webp 400w, /portfolio/generated/cover-project2-800.webp 800w, /portfolio/generated/cover-project2-1280.webp 1280w, /portfolio/generated/cover-project2-1920.webp 1920w, /portfolio/generated/cover-project2-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project2-400.avif 400w, /portfolio/generated/cover-project2-800.avif 800w, /portfolio/generated/cover-project2-1280.avif 1280w, /portfolio/generated/cover-project2-1920.avif 1920w, /portfolio/generated/cover-project2-2048.avif 2048w",
+      "alt": "Glacier travel app screens under a teal title treatment."
+    },
+    "cover-project3.webp": {
+      "src": "/portfolio/assets/images/cover-project3.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/cover-project3-400.webp 400w, /portfolio/generated/cover-project3-800.webp 800w, /portfolio/generated/cover-project3-1280.webp 1280w, /portfolio/generated/cover-project3-1920.webp 1920w, /portfolio/generated/cover-project3-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project3-400.avif 400w, /portfolio/generated/cover-project3-800.avif 800w, /portfolio/generated/cover-project3-1280.avif 1280w, /portfolio/generated/cover-project3-1920.avif 1920w, /portfolio/generated/cover-project3-2048.avif 2048w",
+      "alt": "White Forward masthead on a textured orange field."
+    },
+    "cover-project4.webp": {
+      "src": "/portfolio/assets/images/cover-project4.webp",
+      "width": 4000,
+      "height": 2500,
+      "webp": "/portfolio/generated/cover-project4-400.webp 400w, /portfolio/generated/cover-project4-800.webp 800w, /portfolio/generated/cover-project4-1280.webp 1280w, /portfolio/generated/cover-project4-1920.webp 1920w, /portfolio/generated/cover-project4-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project4-400.avif 400w, /portfolio/generated/cover-project4-800.avif 800w, /portfolio/generated/cover-project4-1280.avif 1280w, /portfolio/generated/cover-project4-1920.avif 1920w, /portfolio/generated/cover-project4-2048.avif 2048w",
+      "alt": "White lay0ut magazine wordmark on a blue photographic background."
+    },
+    "cover-project5.webp": {
+      "src": "/portfolio/assets/images/cover-project5.webp",
+      "width": 4000,
+      "height": 2500,
+      "webp": "/portfolio/generated/cover-project5-400.webp 400w, /portfolio/generated/cover-project5-800.webp 800w, /portfolio/generated/cover-project5-1280.webp 1280w, /portfolio/generated/cover-project5-1920.webp 1920w, /portfolio/generated/cover-project5-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project5-400.avif 400w, /portfolio/generated/cover-project5-800.avif 800w, /portfolio/generated/cover-project5-1280.avif 1280w, /portfolio/generated/cover-project5-1920.avif 1920w, /portfolio/generated/cover-project5-2048.avif 2048w",
+      "alt": "Bilingual title of Le chitarre del Pedrollo over the wood grain of a guitar."
+    },
+    "cover-project6.webp": {
+      "src": "/portfolio/assets/images/cover-project6.webp",
+      "width": 4000,
+      "height": 2500,
+      "webp": "/portfolio/generated/cover-project6-400.webp 400w, /portfolio/generated/cover-project6-800.webp 800w, /portfolio/generated/cover-project6-1280.webp 1280w, /portfolio/generated/cover-project6-1920.webp 1920w, /portfolio/generated/cover-project6-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project6-400.avif 400w, /portfolio/generated/cover-project6-800.avif 800w, /portfolio/generated/cover-project6-1280.avif 1280w, /portfolio/generated/cover-project6-1920.avif 1920w, /portfolio/generated/cover-project6-2048.avif 2048w",
+      "alt": "Flacowski wordmark over a diagonal grid of book covers."
+    },
+    "cover-project7.webp": {
+      "src": "/portfolio/assets/images/cover-project7.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/cover-project7-400.webp 400w, /portfolio/generated/cover-project7-800.webp 800w, /portfolio/generated/cover-project7-1280.webp 1280w, /portfolio/generated/cover-project7-1920.webp 1920w, /portfolio/generated/cover-project7-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project7-400.avif 400w, /portfolio/generated/cover-project7-800.avif 800w, /portfolio/generated/cover-project7-1280.avif 1280w, /portfolio/generated/cover-project7-1920.avif 1920w, /portfolio/generated/cover-project7-2048.avif 2048w",
+      "alt": "Cassandra lettering superimposed on a dark installation photograph."
+    },
+    "cover-project8.webp": {
+      "src": "/portfolio/assets/images/cover-project8.webp",
+      "width": 4000,
+      "height": 2500,
+      "webp": "/portfolio/generated/cover-project8-400.webp 400w, /portfolio/generated/cover-project8-800.webp 800w, /portfolio/generated/cover-project8-1280.webp 1280w, /portfolio/generated/cover-project8-1920.webp 1920w, /portfolio/generated/cover-project8-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project8-400.avif 400w, /portfolio/generated/cover-project8-800.avif 800w, /portfolio/generated/cover-project8-1280.avif 1280w, /portfolio/generated/cover-project8-1920.avif 1920w, /portfolio/generated/cover-project8-2048.avif 2048w",
+      "alt": "Teal Sócrates festival identity with a football motif on yellow."
+    },
+    "cover-project9.webp": {
+      "src": "/portfolio/assets/images/cover-project9.webp",
+      "width": 4000,
+      "height": 2500,
+      "webp": "/portfolio/generated/cover-project9-400.webp 400w, /portfolio/generated/cover-project9-800.webp 800w, /portfolio/generated/cover-project9-1280.webp 1280w, /portfolio/generated/cover-project9-1920.webp 1920w, /portfolio/generated/cover-project9-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project9-400.avif 400w, /portfolio/generated/cover-project9-800.avif 800w, /portfolio/generated/cover-project9-1280.avif 1280w, /portfolio/generated/cover-project9-1920.avif 1920w, /portfolio/generated/cover-project9-2048.avif 2048w",
+      "alt": "Life Electronics lettering over red and white catalogue spreads."
+    },
+    "cover-project10.webp": {
+      "src": "/portfolio/assets/images/cover-project10.webp",
+      "width": 4000,
+      "height": 2500,
+      "webp": "/portfolio/generated/cover-project10-400.webp 400w, /portfolio/generated/cover-project10-800.webp 800w, /portfolio/generated/cover-project10-1280.webp 1280w, /portfolio/generated/cover-project10-1920.webp 1920w, /portfolio/generated/cover-project10-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project10-400.avif 400w, /portfolio/generated/cover-project10-800.avif 800w, /portfolio/generated/cover-project10-1280.avif 1280w, /portfolio/generated/cover-project10-1920.avif 1920w, /portfolio/generated/cover-project10-2048.avif 2048w",
+      "alt": "Exhibition title in white over a dark halftone portrait."
+    },
+    "detail1.webp": {
+      "src": "/portfolio/assets/images/detail1.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail1-400.webp 400w, /portfolio/generated/detail1-800.webp 800w, /portfolio/generated/detail1-1280.webp 1280w, /portfolio/generated/detail1-1920.webp 1920w, /portfolio/generated/detail1-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail1-400.avif 400w, /portfolio/generated/detail1-800.avif 800w, /portfolio/generated/detail1-1280.avif 1280w, /portfolio/generated/detail1-1920.avif 1920w, /portfolio/generated/detail1-2048.avif 2048w",
+      "alt": "Isola Bio discovery board with survey charts and a competitor comparison."
+    },
+    "detail2.webp": {
+      "src": "/portfolio/assets/images/detail2.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail2-400.webp 400w, /portfolio/generated/detail2-800.webp 800w, /portfolio/generated/detail2-1280.webp 1280w, /portfolio/generated/detail2-1920.webp 1920w, /portfolio/generated/detail2-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail2-400.avif 400w, /portfolio/generated/detail2-800.avif 800w, /portfolio/generated/detail2-1280.avif 1280w, /portfolio/generated/detail2-1920.avif 1920w, /portfolio/generated/detail2-2048.avif 2048w",
+      "alt": "Navigation hierarchy and wireframe sequences for the online shop."
+    },
+    "detail3.webp": {
+      "src": "/portfolio/assets/images/detail3.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail3-400.webp 400w, /portfolio/generated/detail3-800.webp 800w, /portfolio/generated/detail3-1280.webp 1280w, /portfolio/generated/detail3-1920.webp 1920w, /portfolio/generated/detail3-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail3-400.avif 400w, /portfolio/generated/detail3-800.avif 800w, /portfolio/generated/detail3-1280.avif 1280w, /portfolio/generated/detail3-1920.avif 1920w, /portfolio/generated/detail3-2048.avif 2048w",
+      "alt": "Design system reference with type samples, colour scales and reusable components."
+    },
+    "detail4.webp": {
+      "src": "/portfolio/assets/images/detail4.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail4-400.webp 400w, /portfolio/generated/detail4-800.webp 800w, /portfolio/generated/detail4-1280.webp 1280w, /portfolio/generated/detail4-1920.webp 1920w, /portfolio/generated/detail4-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail4-400.avif 400w, /portfolio/generated/detail4-800.avif 800w, /portfolio/generated/detail4-1280.avif 1280w, /portfolio/generated/detail4-1920.avif 1920w, /portfolio/generated/detail4-2048.avif 2048w",
+      "alt": "Annotated shopping flow and summary of the moderated usability tests."
+    },
+    "detail5.webp": {
+      "src": "/portfolio/assets/images/detail5.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail5-400.webp 400w, /portfolio/generated/detail5-800.webp 800w, /portfolio/generated/detail5-1280.webp 1280w, /portfolio/generated/detail5-1920.webp 1920w, /portfolio/generated/detail5-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail5-400.avif 400w, /portfolio/generated/detail5-800.avif 800w, /portfolio/generated/detail5-1280.avif 1280w, /portfolio/generated/detail5-1920.avif 1920w, /portfolio/generated/detail5-2048.avif 2048w",
+      "alt": "Desktop and mobile views of the shop against a wheat field."
+    },
+    "detail6.webp": {
+      "src": "/portfolio/assets/images/detail6.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail6-400.webp 400w, /portfolio/generated/detail6-800.webp 800w, /portfolio/generated/detail6-1280.webp 1280w, /portfolio/generated/detail6-1920.webp 1920w, /portfolio/generated/detail6-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail6-400.avif 400w, /portfolio/generated/detail6-800.avif 800w, /portfolio/generated/detail6-1280.avif 1280w, /portfolio/generated/detail6-1920.avif 1920w, /portfolio/generated/detail6-2048.avif 2048w",
+      "alt": "Glacier user research charts and two persona boards."
+    },
+    "detail7.webp": {
+      "src": "/portfolio/assets/images/detail7.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail7-400.webp 400w, /portfolio/generated/detail7-800.webp 800w, /portfolio/generated/detail7-1280.webp 1280w, /portfolio/generated/detail7-1920.webp 1920w, /portfolio/generated/detail7-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail7-400.avif 400w, /portfolio/generated/detail7-800.avif 800w, /portfolio/generated/detail7-1280.avif 1280w, /portfolio/generated/detail7-1920.avif 1920w, /portfolio/generated/detail7-2048.avif 2048w",
+      "alt": "App navigation diagrams alongside initial sketches and wireframes."
+    },
+    "detail8.webp": {
+      "src": "/portfolio/assets/images/detail8.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail8-400.webp 400w, /portfolio/generated/detail8-800.webp 800w, /portfolio/generated/detail8-1280.webp 1280w, /portfolio/generated/detail8-1920.webp 1920w, /portfolio/generated/detail8-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail8-400.avif 400w, /portfolio/generated/detail8-800.avif 800w, /portfolio/generated/detail8-1280.avif 1280w, /portfolio/generated/detail8-1920.avif 1920w, /portfolio/generated/detail8-2048.avif 2048w",
+      "alt": "Green colour scales, icons and interface components for Glacier."
+    },
+    "detail9.webp": {
+      "src": "/portfolio/assets/images/detail9.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail9-400.webp 400w, /portfolio/generated/detail9-800.webp 800w, /portfolio/generated/detail9-1280.webp 1280w, /portfolio/generated/detail9-1920.webp 1920w, /portfolio/generated/detail9-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail9-400.avif 400w, /portfolio/generated/detail9-800.avif 800w, /portfolio/generated/detail9-1280.avif 1280w, /portfolio/generated/detail9-1920.avif 1920w, /portfolio/generated/detail9-2048.avif 2048w",
+      "alt": "Angled grid of phones showing the expedition feed and destination pages."
+    },
+    "detail10.webp": {
+      "src": "/portfolio/assets/images/detail10.webp",
+      "width": 8000,
+      "height": 4500,
+      "webp": "/portfolio/generated/detail10-400.webp 400w, /portfolio/generated/detail10-800.webp 800w, /portfolio/generated/detail10-1280.webp 1280w, /portfolio/generated/detail10-1920.webp 1920w, /portfolio/generated/detail10-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail10-400.avif 400w, /portfolio/generated/detail10-800.avif 800w, /portfolio/generated/detail10-1280.avif 1280w, /portfolio/generated/detail10-1920.avif 1920w, /portfolio/generated/detail10-2048.avif 2048w",
+      "alt": "Eight Forward covers in two rows, each with a distinct colour and vertical title."
+    },
+    "detail11.webp": {
+      "src": "/portfolio/assets/images/detail11.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail11-400.webp 400w, /portfolio/generated/detail11-800.webp 800w, /portfolio/generated/detail11-1280.webp 1280w, /portfolio/generated/detail11-1920.webp 1920w, /portfolio/generated/detail11-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail11-400.avif 400w, /portfolio/generated/detail11-800.avif 800w, /portfolio/generated/detail11-1280.avif 1280w, /portfolio/generated/detail11-1920.avif 1920w, /portfolio/generated/detail11-2048.avif 2048w",
+      "alt": "Forward spread combining a headline about the future with green and red charts."
+    },
+    "detail12.webp": {
+      "src": "/portfolio/assets/images/detail12.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail12-400.webp 400w, /portfolio/generated/detail12-800.webp 800w, /portfolio/generated/detail12-1280.webp 1280w, /portfolio/generated/detail12-1920.webp 1920w, /portfolio/generated/detail12-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail12-400.avif 400w, /portfolio/generated/detail12-800.avif 800w, /portfolio/generated/detail12-1280.avif 1280w, /portfolio/generated/detail12-1920.avif 1920w, /portfolio/generated/detail12-2048.avif 2048w",
+      "alt": "Two-page feature on pharmaceutical spending with a red headline and line chart."
+    },
+    "detail13.webp": {
+      "src": "/portfolio/assets/images/detail13.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail13-400.webp 400w, /portfolio/generated/detail13-800.webp 800w, /portfolio/generated/detail13-1280.webp 1280w, /portfolio/generated/detail13-1920.webp 1920w, /portfolio/generated/detail13-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail13-400.avif 400w, /portfolio/generated/detail13-800.avif 800w, /portfolio/generated/detail13-1280.avif 1280w, /portfolio/generated/detail13-1920.avif 1920w, /portfolio/generated/detail13-2048.avif 2048w",
+      "alt": "Facing articles with orange and blue headlines and highlighted quotations."
+    },
+    "detail14.webp": {
+      "src": "/portfolio/assets/images/detail14.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail14-400.webp 400w, /portfolio/generated/detail14-800.webp 800w, /portfolio/generated/detail14-1280.webp 1280w, /portfolio/generated/detail14-1920.webp 1920w, /portfolio/generated/detail14-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail14-400.avif 400w, /portfolio/generated/detail14-800.avif 800w, /portfolio/generated/detail14-1280.avif 1280w, /portfolio/generated/detail14-1920.avif 1920w, /portfolio/generated/detail14-2048.avif 2048w",
+      "alt": "Close-up of the print grid and a yellow-to-red timeline."
+    },
+    "detail15.webp": {
+      "src": "/portfolio/assets/images/detail15.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail15-400.webp 400w, /portfolio/generated/detail15-800.webp 800w, /portfolio/generated/detail15-1280.webp 1280w, /portfolio/generated/detail15-1920.webp 1920w, /portfolio/generated/detail15-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail15-400.avif 400w, /portfolio/generated/detail15-800.avif 800w, /portfolio/generated/detail15-1280.avif 1280w, /portfolio/generated/detail15-1920.avif 1920w, /portfolio/generated/detail15-2048.avif 2048w",
+      "alt": "Three lay0ut magazine covers arranged on a blue background."
+    },
+    "detail16.webp": {
+      "src": "/portfolio/assets/images/detail16.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail16-400.webp 400w, /portfolio/generated/detail16-800.webp 800w, /portfolio/generated/detail16-1280.webp 1280w, /portfolio/generated/detail16-1920.webp 1920w, /portfolio/generated/detail16-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail16-400.avif 400w, /portfolio/generated/detail16-800.avif 800w, /portfolio/generated/detail16-1280.avif 1280w, /portfolio/generated/detail16-1920.avif 1920w, /portfolio/generated/detail16-2048.avif 2048w",
+      "alt": "Photographic cover alongside a spread pairing a single column of text with an illustration."
+    },
+    "detail17.webp": {
+      "src": "/portfolio/assets/images/detail17.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail17-400.webp 400w, /portfolio/generated/detail17-800.webp 800w, /portfolio/generated/detail17-1280.webp 1280w, /portfolio/generated/detail17-1920.webp 1920w, /portfolio/generated/detail17-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail17-400.avif 400w, /portfolio/generated/detail17-800.avif 800w, /portfolio/generated/detail17-1280.avif 1280w, /portfolio/generated/detail17-1920.avif 1920w, /portfolio/generated/detail17-2048.avif 2048w",
+      "alt": "Cover and interior spread with oversized black type and a multicolour image."
+    },
+    "detail18.webp": {
+      "src": "/portfolio/assets/images/detail18.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail18-400.webp 400w, /portfolio/generated/detail18-800.webp 800w, /portfolio/generated/detail18-1280.webp 1280w, /portfolio/generated/detail18-1920.webp 1920w, /portfolio/generated/detail18-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail18-400.avif 400w, /portfolio/generated/detail18-800.avif 800w, /portfolio/generated/detail18-1280.avif 1280w, /portfolio/generated/detail18-1920.avif 1920w, /portfolio/generated/detail18-2048.avif 2048w",
+      "alt": "Pale blue cover and an interior layout with a cyan image and bold headline."
+    },
+    "detail19.webp": {
+      "src": "/portfolio/assets/images/detail19.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail19-400.webp 400w, /portfolio/generated/detail19-800.webp 800w, /portfolio/generated/detail19-1280.webp 1280w, /portfolio/generated/detail19-1920.webp 1920w, /portfolio/generated/detail19-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail19-400.avif 400w, /portfolio/generated/detail19-800.avif 800w, /portfolio/generated/detail19-1280.avif 1280w, /portfolio/generated/detail19-1920.avif 1920w, /portfolio/generated/detail19-2048.avif 2048w",
+      "alt": "Wood-grain guitar book cover and open spread with instrument photographs and captions."
+    },
+    "detail20.webp": {
+      "src": "/portfolio/assets/images/detail20.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail20-400.webp 400w, /portfolio/generated/detail20-800.webp 800w, /portfolio/generated/detail20-1280.webp 1280w, /portfolio/generated/detail20-1920.webp 1920w, /portfolio/generated/detail20-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail20-400.avif 400w, /portfolio/generated/detail20-800.avif 800w, /portfolio/generated/detail20-1280.avif 1280w, /portfolio/generated/detail20-1920.avif 1920w, /portfolio/generated/detail20-2048.avif 2048w",
+      "alt": "Sample interior pages and a grid of Flacowski covers on purple wood."
+    },
+    "detail21.webp": {
+      "src": "/portfolio/assets/images/detail21.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail21-400.webp 400w, /portfolio/generated/detail21-800.webp 800w, /portfolio/generated/detail21-1280.webp 1280w, /portfolio/generated/detail21-1920.webp 1920w, /portfolio/generated/detail21-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail21-400.avif 400w, /portfolio/generated/detail21-800.avif 800w, /portfolio/generated/detail21-1280.avif 1280w, /portfolio/generated/detail21-1920.avif 1920w, /portfolio/generated/detail21-2048.avif 2048w",
+      "alt": "Cassandra identity and folded poster design over a dark installation view."
+    },
+    "detail22.webp": {
+      "src": "/portfolio/assets/images/detail22.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail22-400.webp 400w, /portfolio/generated/detail22-800.webp 800w, /portfolio/generated/detail22-1280.webp 1280w, /portfolio/generated/detail22-1920.webp 1920w, /portfolio/generated/detail22-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail22-400.avif 400w, /portfolio/generated/detail22-800.avif 800w, /portfolio/generated/detail22-1280.avif 1280w, /portfolio/generated/detail22-1920.avif 1920w, /portfolio/generated/detail22-2048.avif 2048w",
+      "alt": "Two views of the folded programme showing text panels and the photographic front."
+    },
+    "detail23.webp": {
+      "src": "/portfolio/assets/images/detail23.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail23-400.webp 400w, /portfolio/generated/detail23-800.webp 800w, /portfolio/generated/detail23-1280.webp 1280w, /portfolio/generated/detail23-1920.webp 1920w, /portfolio/generated/detail23-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail23-400.avif 400w, /portfolio/generated/detail23-800.avif 800w, /portfolio/generated/detail23-1280.avif 1280w, /portfolio/generated/detail23-1920.avif 1920w, /portfolio/generated/detail23-2048.avif 2048w",
+      "alt": "Sócrates logo beside the yellow and teal football festival poster."
+    },
+    "detail24.webp": {
+      "src": "/portfolio/assets/images/detail24.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail24-400.webp 400w, /portfolio/generated/detail24-800.webp 800w, /portfolio/generated/detail24-1280.webp 1280w, /portfolio/generated/detail24-1920.webp 1920w, /portfolio/generated/detail24-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail24-400.avif 400w, /portfolio/generated/detail24-800.avif 800w, /portfolio/generated/detail24-1280.avif 1280w, /portfolio/generated/detail24-1920.avif 1920w, /portfolio/generated/detail24-2048.avif 2048w",
+      "alt": "Festival programme with a green portrait, event schedule and football illustration."
+    },
+    "detail25.webp": {
+      "src": "/portfolio/assets/images/detail25.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail25-400.webp 400w, /portfolio/generated/detail25-800.webp 800w, /portfolio/generated/detail25-1280.webp 1280w, /portfolio/generated/detail25-1920.webp 1920w, /portfolio/generated/detail25-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail25-400.avif 400w, /portfolio/generated/detail25-800.avif 800w, /portfolio/generated/detail25-1280.avif 1280w, /portfolio/generated/detail25-1920.avif 1920w, /portfolio/generated/detail25-2048.avif 2048w",
+      "alt": "Life Electronics printed brochures and red-framed technical sheets."
+    },
+    "detail26.webp": {
+      "src": "/portfolio/assets/images/detail26.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail26-400.webp 400w, /portfolio/generated/detail26-800.webp 800w, /portfolio/generated/detail26-1280.webp 1280w, /portfolio/generated/detail26-1920.webp 1920w, /portfolio/generated/detail26-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail26-400.avif 400w, /portfolio/generated/detail26-800.avif 800w, /portfolio/generated/detail26-1280.avif 1280w, /portfolio/generated/detail26-1920.avif 1920w, /portfolio/generated/detail26-2048.avif 2048w",
+      "alt": "Stacked Life product packaging and a technical device box."
+    },
+    "detail27.webp": {
+      "src": "/portfolio/assets/images/detail27.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail27-400.webp 400w, /portfolio/generated/detail27-800.webp 800w, /portfolio/generated/detail27-1280.webp 1280w, /portfolio/generated/detail27-1920.webp 1920w, /portfolio/generated/detail27-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail27-400.avif 400w, /portfolio/generated/detail27-800.avif 800w, /portfolio/generated/detail27-1280.avif 1280w, /portfolio/generated/detail27-1920.avif 1920w, /portfolio/generated/detail27-2048.avif 2048w",
+      "alt": "Black, white and red exhibition wordmark with monochrome variations."
+    },
+    "detail28.webp": {
+      "src": "/portfolio/assets/images/detail28.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail28-400.webp 400w, /portfolio/generated/detail28-800.webp 800w, /portfolio/generated/detail28-1280.webp 1280w, /portfolio/generated/detail28-1920.webp 1920w, /portfolio/generated/detail28-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail28-400.avif 400w, /portfolio/generated/detail28-800.avif 800w, /portfolio/generated/detail28-1280.avif 1280w, /portfolio/generated/detail28-1920.avif 1920w, /portfolio/generated/detail28-2048.avif 2048w",
+      "alt": "Dark exhibition poster with a halftone portrait in a red street frame."
+    },
+    "detail29.webp": {
+      "src": "/portfolio/assets/images/detail29.webp",
+      "width": 4000,
+      "height": 2250,
+      "webp": "/portfolio/generated/detail29-400.webp 400w, /portfolio/generated/detail29-800.webp 800w, /portfolio/generated/detail29-1280.webp 1280w, /portfolio/generated/detail29-1920.webp 1920w, /portfolio/generated/detail29-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail29-400.avif 400w, /portfolio/generated/detail29-800.avif 800w, /portfolio/generated/detail29-1280.avif 1280w, /portfolio/generated/detail29-1920.avif 1920w, /portfolio/generated/detail29-2048.avif 2048w",
+      "alt": "Exhibition banners, signboards and printed stationery shown in elevation."
+    },
+    "Logo1.webp": {
+      "src": "/portfolio/assets/images/Logo1.webp",
+      "width": 300,
+      "height": 60,
+      "webp": "/portfolio/generated/Logo1-300.webp 300w",
+      "avif": "/portfolio/generated/Logo1-300.avif 300w",
+      "alt": ""
+    },
+    "Logo2.webp": {
+      "src": "/portfolio/assets/images/Logo2.webp",
+      "width": 701,
+      "height": 225,
+      "webp": "/portfolio/generated/Logo2-400.webp 400w, /portfolio/generated/Logo2-701.webp 701w",
+      "avif": "/portfolio/generated/Logo2-400.avif 400w, /portfolio/generated/Logo2-701.avif 701w",
+      "alt": ""
+    },
+    "Logo3.webp": {
+      "src": "/portfolio/assets/images/Logo3.webp",
+      "width": 500,
+      "height": 52,
+      "webp": "/portfolio/generated/Logo3-400.webp 400w, /portfolio/generated/Logo3-500.webp 500w",
+      "avif": "/portfolio/generated/Logo3-400.avif 400w, /portfolio/generated/Logo3-500.avif 500w",
+      "alt": ""
+    },
+    "Logo4.webp": {
+      "src": "/portfolio/assets/images/Logo4.webp",
+      "width": 534,
+      "height": 200,
+      "webp": "/portfolio/generated/Logo4-400.webp 400w, /portfolio/generated/Logo4-534.webp 534w",
+      "avif": "/portfolio/generated/Logo4-400.avif 400w, /portfolio/generated/Logo4-534.avif 534w",
+      "alt": ""
+    },
+    "Logo5.webp": {
+      "src": "/portfolio/assets/images/Logo5.webp",
+      "width": 400,
+      "height": 134,
+      "webp": "/portfolio/generated/Logo5-400.webp 400w",
+      "avif": "/portfolio/generated/Logo5-400.avif 400w",
+      "alt": ""
+    },
+    "Logo6.webp": {
+      "src": "/portfolio/assets/images/Logo6.webp",
+      "width": 1800,
+      "height": 273,
+      "webp": "/portfolio/generated/Logo6-400.webp 400w, /portfolio/generated/Logo6-800.webp 800w, /portfolio/generated/Logo6-1280.webp 1280w, /portfolio/generated/Logo6-1800.webp 1800w",
+      "avif": "/portfolio/generated/Logo6-400.avif 400w, /portfolio/generated/Logo6-800.avif 800w, /portfolio/generated/Logo6-1280.avif 1280w, /portfolio/generated/Logo6-1800.avif 1800w",
+      "alt": ""
+    },
+    "Logo7.webp": {
+      "src": "/portfolio/assets/images/Logo7.webp",
+      "width": 757,
+      "height": 387,
+      "webp": "/portfolio/generated/Logo7-400.webp 400w, /portfolio/generated/Logo7-757.webp 757w",
+      "avif": "/portfolio/generated/Logo7-400.avif 400w, /portfolio/generated/Logo7-757.avif 757w",
+      "alt": ""
+    },
+    "Logo8.webp": {
+      "src": "/portfolio/assets/images/Logo8.webp",
+      "width": 1177,
+      "height": 395,
+      "webp": "/portfolio/generated/Logo8-400.webp 400w, /portfolio/generated/Logo8-800.webp 800w, /portfolio/generated/Logo8-1177.webp 1177w",
+      "avif": "/portfolio/generated/Logo8-400.avif 400w, /portfolio/generated/Logo8-800.avif 800w, /portfolio/generated/Logo8-1177.avif 1177w",
+      "alt": ""
+    },
+    "Logo9.webp": {
+      "src": "/portfolio/assets/images/Logo9.webp",
+      "width": 177,
+      "height": 77,
+      "webp": "/portfolio/generated/Logo9-177.webp 177w",
+      "avif": "/portfolio/generated/Logo9-177.avif 177w",
+      "alt": ""
+    },
+    "Logo10.webp": {
+      "src": "/portfolio/assets/images/Logo10.webp",
+      "width": 472,
+      "height": 237,
+      "webp": "/portfolio/generated/Logo10-400.webp 400w, /portfolio/generated/Logo10-472.webp 472w",
+      "avif": "/portfolio/generated/Logo10-400.avif 400w, /portfolio/generated/Logo10-472.avif 472w",
+      "alt": ""
+    },
+    "Logo12.webp": {
+      "src": "/portfolio/assets/images/Logo12.webp",
+      "width": 1773,
+      "height": 231,
+      "webp": "/portfolio/generated/Logo12-400.webp 400w, /portfolio/generated/Logo12-800.webp 800w, /portfolio/generated/Logo12-1280.webp 1280w, /portfolio/generated/Logo12-1773.webp 1773w",
+      "avif": "/portfolio/generated/Logo12-400.avif 400w, /portfolio/generated/Logo12-800.avif 800w, /portfolio/generated/Logo12-1280.avif 1280w, /portfolio/generated/Logo12-1773.avif 1773w",
+      "alt": ""
+    },
+    "Logo13.webp": {
+      "src": "/portfolio/assets/images/Logo13.webp",
+      "width": 1299,
+      "height": 353,
+      "webp": "/portfolio/generated/Logo13-400.webp 400w, /portfolio/generated/Logo13-800.webp 800w, /portfolio/generated/Logo13-1280.webp 1280w, /portfolio/generated/Logo13-1299.webp 1299w",
+      "avif": "/portfolio/generated/Logo13-400.avif 400w, /portfolio/generated/Logo13-800.avif 800w, /portfolio/generated/Logo13-1280.avif 1280w, /portfolio/generated/Logo13-1299.avif 1299w",
+      "alt": ""
+    },
+    "profile.webp": {
+      "src": "/portfolio/assets/images/profile.webp",
+      "width": 1298,
+      "height": 1294,
+      "webp": "/portfolio/generated/profile-400.webp 400w, /portfolio/generated/profile-800.webp 800w, /portfolio/generated/profile-1280.webp 1280w, /portfolio/generated/profile-1298.webp 1298w",
+      "avif": "/portfolio/generated/profile-400.avif 400w, /portfolio/generated/profile-800.avif 800w, /portfolio/generated/profile-1280.avif 1280w, /portfolio/generated/profile-1298.avif 1298w",
+      "alt": ""
+    }
+  }
+}

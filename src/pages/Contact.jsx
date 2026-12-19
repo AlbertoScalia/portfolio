@@ -1,202 +1,353 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, CheckCircle, Copy, WarningCircle } from '@phosphor-icons/react';
-import Reveal from '../components/Reveal';
-import Magnetic from '../components/Magnetic';
-import RollText from '../components/RollText';
-import usePageTitle from '../hooks/usePageTitle';
-import { EMAIL, SOCIALS } from '../utils/site';
-import { contactPageLd } from '../utils/seo';
+import { ArrowUpRight, Check, Copy as CopyIcon } from '@phosphor-icons/react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import config, { EMAIL, SOCIALS, intents } from '../utils/site'
+import { Heading, Action } from '../components/ui/Actions'
+import { useReady } from '../hooks/useReady'
+import { empty, fields, validate, draft } from '../js/form-handler'
 
-// Se definisci le variabili VITE_EMAILJS_* in .env vengono usate quelle; altrimenti restano i valori attuali
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID ?? 'service_7lo9nij';
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? 'template_79tdtxs';
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY ?? 'UFPDLKi81rCshxD1I';
+const mode = config.emailjs ? 'send' : EMAIL ? 'mail' : 'draft'
+const labels = { send: 'Send message', mail: 'Open email app', draft: 'Prepare draft' }
+const explanations = {
+  draft: 'Prepare a draft you can copy on this device. Nothing is sent.',
+  mail: 'Your email app will open with a draft for you to review and send.',
+  send: 'EmailJS processes your details to deliver this message. Please leave out sensitive information.',
+}
 
-const empty = { name: '', email: '', subject: '', message: '', website: '' };
+function CopyButton({ text, label, target }) {
+  const [status, setStatus] = useState('')
+  const operation = useRef(0)
+  const ready = useReady()
 
-function Field({ label, number, as: Tag = 'input', ...props }) {
+  useEffect(() => {
+    if (!status) return
+    const timer = setTimeout(() => setStatus(''), 5000)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  useEffect(() => {
+    setStatus('')
+    return () => {
+      operation.current += 1
+    }
+  }, [text])
+
+  async function copy() {
+    const current = ++operation.current
+    setStatus('')
+    try {
+      await navigator.clipboard.writeText(text)
+      if (current === operation.current) setStatus('Copied.')
+    } catch {
+      if (current !== operation.current) return
+      const element = target.current
+      if (element?.select) {
+        element.focus()
+        element.select()
+      } else if (element) {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+      }
+      setStatus('Use your device’s Copy command to copy the selected text.')
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={props.id} className="type-meta">
-        <span aria-hidden="true" className="field-number mr-3 font-medium">{number}</span>
-        {label}
-      </label>
-      <Tag
-        {...props}
-        required
-        className={`contact-field ${Tag === 'textarea' ? 'resize-y' : ''}`}
-      />
+    <div className="copy-control">
+      {ready && (
+        <button type="button" className="text-link" onClick={copy}>
+          {status === 'Copied.' ? (
+            <Check size={17} aria-hidden />
+          ) : (
+            <CopyIcon size={17} aria-hidden />
+          )}
+          {label}
+        </button>
+      )}
+      <span className="block text-sm" role="status">
+        {status}
+      </span>
     </div>
-  );
+  )
+}
+
+function DirectChannels() {
+  const address = useRef(null)
+  if (!EMAIL && !SOCIALS.length) return null
+  return (
+    <aside className="contact-sidebar on-dark" aria-labelledby="direct-channels">
+      <h2 className="type-section" id="direct-channels">
+        {EMAIL ? 'Direct channels' : 'Elsewhere'}
+      </h2>
+      {EMAIL && (
+        <>
+          <a ref={address} className="text-link contact-address" href={'mailto:' + EMAIL}>
+            {EMAIL}
+          </a>
+          <CopyButton text={EMAIL} label="Copy email address" target={address} />
+        </>
+      )}
+      {SOCIALS.map(({ name, href }) => (
+        <a
+          key={href}
+          className="contact-social"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={href}
+        >
+          {name} <ArrowUpRight aria-hidden size={18} />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ))}
+    </aside>
+  )
+}
+
+function ContactField({ field, index, value, error, onChange }) {
+  const [id, label, max, type, autoComplete] = field
+  const multiline = type === 'textarea'
+  const Tag = multiline ? 'textarea' : 'input'
+  return (
+    <div className={index > 1 || multiline ? 'wide' : undefined}>
+      <div className="field-heading">
+        <label htmlFor={id}>
+          <span aria-hidden className="type-meta">
+            {String(index + 1).padStart(2, '0')} /{' '}
+          </span>
+          {label}
+        </label>
+        {multiline && max > 0 && (
+          <span className="type-meta field-count" id={id + '-count'}>
+            {value.length} / {max}
+            <span className="sr-only"> characters</span>
+          </span>
+        )}
+      </div>
+      <Tag
+        className="contact-field"
+        id={id}
+        name={id}
+        required
+        maxLength={max}
+        autoComplete={autoComplete}
+        {...(multiline ? { rows: 6 } : { type })}
+        value={value}
+        onChange={onChange}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? id + '-error' : multiline && max > 0 ? id + '-count' : undefined}
+      />
+      {error && (
+        <p className="field-error" id={id + '-error'}>
+          {error}
+        </p>
+      )}
+    </div>
+  )
 }
 
 export default function Contact() {
-  usePageTitle('Contact — Alberto Scalia', 'Get in touch with Alberto Scalia for freelance projects and full-time roles in visual, brand and interface design.', { jsonLd: contactPageLd() });
-  const [form, setForm] = useState(empty);
-  const [status, setStatus] = useState('idle'); // idle | sending | success | invalid | error
-  const sending = useRef(false);
+  const { search } = useLocation()
+  const ready = useReady()
+  const requested = new URLSearchParams(search).get('intent')
+  const intent = ready && intents.find(([value]) => value === requested)
+  const [form, setForm] = useState(empty)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle')
+  const [copy, setCopy] = useState('')
+  const formRef = useRef(null)
+  const draftRef = useRef(null)
+  const customSubject = useRef(false)
+  const locked = useRef(false)
+  const pending = status === 'sending'
 
-  // Copia l'indirizzo negli appunti (il link mailto resta disponibile)
-  const [copied, setCopied] = useState(false);
-  const copyTimer = useRef(null);
-  useEffect(() => () => clearTimeout(copyTimer.current), []);
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      clearTimeout(copyTimer.current);
-      copyTimer.current = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* appunti non disponibili: si può usare il link */
+  useEffect(() => {
+    if (!ready || customSubject.current || locked.current) return
+    const subject = intent?.[1] || ''
+    setForm((previous) => (previous.subject === subject ? previous : { ...previous, subject }))
+    setCopy('')
+    setStatus('idle')
+    setErrors({})
+  }, [intent, ready])
+
+  useEffect(() => {
+    if (status === 'invalid') formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
+    if (status === 'draft' && mode === 'draft') draftRef.current?.focus()
+  }, [errors, status])
+
+  function edit(event) {
+    const { name, value } = event.target
+    if (name === 'subject') customSubject.current = true
+    setForm((previous) => ({ ...previous, [name]: value }))
+    if (errors[name]) {
+      setErrors((previous) => {
+        const next = { ...previous }
+        delete next[name]
+        return next
+      })
     }
-  };
+    setStatus('idle')
+    setCopy('')
+  }
 
-  const onChange = (e) => {
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
-    if (status !== 'sending') setStatus('idle');
-  };
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (sending.current) return;
-    if (form.website) return setStatus('success'); // honeypot: i bot compilano il campo nascosto
-    if ([form.name, form.email, form.subject, form.message].some(value => !value.trim())) {
-      setStatus('invalid');
-      return;
+  async function submit(event) {
+    event.preventDefault()
+    if (!ready || locked.current) return
+    // Include values populated by the browser's autofill just before submission.
+    const valuesFromForm = new FormData(event.currentTarget)
+    const input = { ...form }
+    for (const [name, value] of valuesFromForm) {
+      if (Object.prototype.hasOwnProperty.call(input, name) && typeof value === 'string')
+        input[name] = value
     }
-    sending.current = true;
-    setStatus('sending');
+    if (input.website) {
+      setStatus('error')
+      return
+    }
+    const { values, errors: next } = validate(input)
+    setErrors(next)
+    if (Object.keys(next).length) {
+      setStatus('invalid')
+      return
+    }
+    const body = draft(values)
+    setCopy('')
+    if (mode !== 'send') {
+      setCopy(body)
+      setStatus('draft')
+      if (mode === 'mail') {
+        window.location.href =
+          'mailto:' +
+          EMAIL +
+          '?subject=' +
+          encodeURIComponent(values.subject) +
+          '&body=' +
+          encodeURIComponent(body)
+      }
+      return
+    }
+
+    locked.current = true
+    setStatus('sending')
     try {
-      // La libreria di invio si carica solo quando serve: la pagina parte più leggera
-      const { default: emailjs } = await import('@emailjs/browser');
+      const { default: emailjs } = await import('@emailjs/browser')
+      const [service, template, publicKey] = config.emailjs
       await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        { name: form.name.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim(), current_time: new Date().toLocaleString('en-US') },
-        PUBLIC_KEY
-      );
-      setForm(empty);
-      setStatus('success');
-    } catch (err) {
-      console.error('EmailJS error:', err);
-      setStatus('error');
+        service,
+        template,
+        { ...values, current_time: new Date().toISOString() },
+        { publicKey },
+      )
+      customSubject.current = false
+      setForm({ ...empty, subject: intent?.[1] || '' })
+      setStatus('success')
+    } catch {
+      setStatus('error')
+      setCopy(body)
     } finally {
-      sending.current = false;
+      locked.current = false
     }
-  };
+  }
 
   return (
-    <main id="main" className="site-container page-shell contact-page">
-      <header className="page-header">
-        <Reveal className="md:col-span-8"><p className="type-meta section-index">Contact / New opportunities</p><h1 className="studio-page-title mt-4">Let's talk<span className="hero-period">.</span></h1></Reveal>
-        <Reveal as="p" delay={0.1} className="reading-copy md:col-span-4 md:col-start-9">
-          I'm open to freelance projects and full-time roles, especially where design and strategy overlap. Use the form
-          {EMAIL ? ' or write to me directly' : ''}.
-        </Reveal>
-      </header>
-
-      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-12">
-        <Reveal as="aside" delay={0.15} className="contact-sidebar on-dark lg:col-span-4">
-          <h2 className="type-section mb-6">
-            Direct channels
+    <div className="site-container page-shell contact-page">
+      <Heading title="Let’s talk" label="Contact / Enquiries">
+        <p>
+          {intent?.[2] ||
+            'Have a project, a collaboration or a design role in mind? Tell me what you need and when you’d like to start.'}
+        </p>
+      </Heading>
+      <div className="contact-grid">
+        <DirectChannels />
+        <section className="contact-form-panel" aria-labelledby="form-heading">
+          <h2 className="type-section" id="form-heading">
+            {mode === 'draft' ? 'Prepare a brief' : 'Write to me'}
           </h2>
-          <div className="border-t border-[color:rgb(var(--site-ink-rgb)/0.15)]">
-            <dl className="divide-y divide-[color:rgb(var(--site-ink-rgb)/0.15)]">
-              {EMAIL && (
-                <div className="py-5">
-                  <dt className="mb-1 text-sm text-[color:var(--site-ink)]">Email</dt>
-                  <dd className="flex flex-wrap items-center gap-3 text-lg">
-                    <a href={`mailto:${EMAIL}`} className="min-w-0 break-all underline underline-offset-4">{EMAIL}</a>
-                    <button
-                      type="button"
-                      onClick={copyEmail}
-                      aria-label="Copy email address"
-                      className="copy-action"
-                    >
-                      {copied ? <Check size={14} weight="bold" aria-hidden="true" /> : <Copy size={14} weight="bold" aria-hidden="true" />}
-                      {copied ? 'Copied' : 'Copy'}
-                    </button>
-                    <span role="status" aria-live="polite" className="sr-only">{copied ? 'Email address copied' : ''}</span>
-                  </dd>
-                </div>
-              )}
-              <div className="py-5">
-                <dt className="mb-3 text-sm text-[color:var(--site-ink)]">Elsewhere</dt>
-                <dd>
-                  <ul className="flex flex-col gap-2">
-                    {SOCIALS.map(({ name, href }) => (
-                      <li key={name}>
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${name} (opens in a new tab)`}
-                          className="group inline-flex items-center gap-2 text-lg transition-colors hover:underline"
-                        >
-                          <RollText>{name}</RollText>
-                          <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
+          <p className="reading-copy" id="form-info">
+            {explanations[mode]} All fields are required.{' '}
+            <Link className="text-link" to="/legal/">
+              Privacy &amp; credits
+            </Link>
+          </p>
+          <noscript>Enable JavaScript to use this form.</noscript>
+          <form
+            id="contact-form"
+            ref={formRef}
+            onSubmit={submit}
+            method="post"
+            noValidate
+            aria-busy={pending}
+            aria-describedby="form-info"
+          >
+            <fieldset disabled={!ready || pending} className="form-grid">
+              <legend className="sr-only">Your contact details and message</legend>
+              {fields.map((field, index) => (
+                <ContactField
+                  key={field[0]}
+                  field={field}
+                  index={index}
+                  value={form[field[0]] ?? ''}
+                  error={errors[field[0]]}
+                  onChange={edit}
+                />
+              ))}
+              <div hidden>
+                <label>
+                  Website
+                  <input
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website ?? ''}
+                    onChange={edit}
+                  />
+                </label>
               </div>
-            </dl>
-          </div>
-        </Reveal>
-
-        <Reveal as="section" aria-label="Contact form" delay={0.25} className="contact-form-panel lg:col-span-8">
-          <h2 className="type-section mb-6">
-            Send a message
-          </h2>
-          <form aria-busy={status === 'sending'} onSubmit={onSubmit} className="flex flex-col gap-8 border-t border-[color:rgb(var(--site-ink-rgb)/0.2)] pt-8">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              <Field disabled={status === 'sending'} number="01" label="Name" id="name" name="name" type="text" maxLength={150} autoComplete="name" value={form.name} onChange={onChange} placeholder="Your name or company" />
-              <Field disabled={status === 'sending'} number="02" label="Email" id="email" name="email" type="email" maxLength={254} autoComplete="email" value={form.email} onChange={onChange} placeholder="Where can I reply?" />
-            </div>
-            <Field disabled={status === 'sending'} number="03" label="Subject" id="subject" name="subject" type="text" maxLength={180} value={form.subject} onChange={onChange} placeholder="What do you want to talk about?" />
-            <Field disabled={status === 'sending'} number="04" label="Message" id="message" name="message" as="textarea" rows={5} maxLength={5000} value={form.message} onChange={onChange} placeholder="Tell me about your project" />
-
-            {/* Honeypot anti-spam: invisibile a chi usa il sito */}
-            <div aria-hidden="true" className="absolute -left-[9999px]">
-              <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={onChange} /></label>
-            </div>
-
-            <div className="flex flex-col items-start gap-4">
-              <button
-                type="submit"
-                disabled={status === 'sending'}
-                aria-busy={status === 'sending'}
-                className="site-action primary-action disabled:cursor-wait"
-              >
-                <span className="inline-flex">
-                  <RollText>{status === 'sending' ? 'Sending…' : 'Send message'}</RollText>
-                </span>
-                <Magnetic>
-                  <span className="action-icon">
-                    <ArrowUpRight size={20} weight="bold" aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
-                  </span>
-                </Magnetic>
-              </button>
-              <p aria-live="polite" className="flex items-center gap-2 text-[color:var(--site-ink)]">
-                {status === 'success' && (
-                  <>
-                    <CheckCircle size={22} weight="fill" aria-hidden="true" className="shrink-0" />
-                    Message sent. Thank you, I will get back to you.
-                  </>
-                )}
-              </p>
-              {status === 'invalid' && <p role="alert">Please complete all fields before sending your message.</p>}
-              {status === 'error' && (
-                <p role="alert" className="flex items-start gap-2">
-                  <WarningCircle size={22} weight="bold" aria-hidden="true" className="shrink-0" />
-                  {`Your message wasn't sent. Check your connection and try again${EMAIL ? `, or write to ${EMAIL}` : ''}.`}
-                </p>
-              )}
-            </div>
+            </fieldset>
+            <Action
+              id="submit-btn"
+              type="submit"
+              primary
+              aria-disabled={pending}
+              disabled={!ready || pending}
+            >
+              {pending ? 'Sending…' : labels[mode]}
+            </Action>
           </form>
-        </Reveal>
+          <p role="status" className="form-status">
+            {status === 'success' && 'Message accepted for delivery. Thank you.'}
+            {pending && 'Sending your message…'}
+            {status === 'draft' &&
+              (mode === 'mail'
+                ? 'Review and send the draft in your email app. A copy is available below.'
+                : 'Draft prepared. No message has been sent.')}
+          </p>
+          {status === 'invalid' && <p role="alert">Check the marked fields.</p>}
+          {status === 'error' && (
+            <p role="alert">
+              Delivery could not be confirmed. Keep a copy and check your connection before trying
+              again.
+            </p>
+          )}
+          {copy && (
+            <div className="draft">
+              <label htmlFor="draft">Your draft</label>
+              <textarea
+                ref={draftRef}
+                className="contact-field"
+                id="draft"
+                readOnly
+                wrap="soft"
+                rows={8}
+                value={copy}
+              />
+              <CopyButton text={copy} label="Copy draft" target={draftRef} />
+            </div>
+          )}
+        </section>
       </div>
-    </main>
-  );
+    </div>
+  )
 }

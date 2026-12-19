@@ -1,40 +1,46 @@
-import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
-import useMotionPref from '../hooks/useMotionPref';
+import { useCallback, useEffect, useRef } from 'react'
+import useMotionPref from '../hooks/useMotionPref'
 
-// L'area sensibile resta ferma; soltanto il contenuto segue il puntatore.
-export default function Magnetic({ children, strength = 0.18 }) {
-  const ref = useRef(null);
-  const reduce = useMotionPref();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 260, damping: 18, mass: 0.5 });
+export default function Magnetic({ children, strength = 0.16 }) {
+  const ref = useRef(null)
+  const frame = useRef(0)
+  const reduce = useMotionPref()
+  const reset = useCallback(() => {
+    cancelAnimationFrame(frame.current)
+    frame.current = 0
+    ref.current?.style.removeProperty('transform')
+  }, [])
 
   useEffect(() => {
-    if (reduce) {
-      x.set(0);
-      y.set(0);
-    }
-  }, [reduce, x, y]);
+    if (reduce) reset()
+    return () => cancelAnimationFrame(frame.current)
+  }, [reduce, reset])
 
-  const onMove = (event) => {
-    if (reduce || event.pointerType !== 'mouse' || !ref.current) return;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    x.set((event.clientX - left - width / 2) * strength);
-    y.set((event.clientY - top - height / 2) * strength);
-  };
-
-  const onLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  function move({ currentTarget, clientX, clientY, pointerType }) {
+    if (reduce || pointerType !== 'mouse') return
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => {
+      if (!ref.current) return
+      // Measure the fixed wrapper so the offset never feeds back into the next move.
+      const bounds = currentTarget.getBoundingClientRect()
+      const limit = (v) => Math.min(5, Math.max(-5, v * strength))
+      const x = limit(clientX - bounds.left - bounds.width / 2)
+      const y = limit(clientY - bounds.top - bounds.height / 2)
+      ref.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    })
+  }
 
   return (
-    <span ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave} className="-m-2 inline-flex p-2">
-      <motion.span style={{ x: reduce ? 0 : sx, y: reduce ? 0 : sy }} className="inline-flex">
+    <span
+      className="inline-flex"
+      onPointerMove={move}
+      onPointerCancel={reset}
+      onPointerLeave={reset}
+      onBlur={reset}
+    >
+      <span ref={ref} className="magnetic">
         {children}
-      </motion.span>
+      </span>
     </span>
-  );
+  )
 }

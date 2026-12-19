@@ -1,69 +1,92 @@
-import { useState, useEffect } from 'react';
-import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import Footer from './components/Footer';
-import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Bio from './pages/Bio';
-import Contact from './pages/Contact';
-
-function Layout() {
-    const [navBackground, setNavBackground] = useState(false);
-    const location = useLocation();
-
-    // Fix per iOS: lo scroll viene eseguito dopo un brevissimo delay 
-    // per assicurarsi che il DOM sia stato renderizzato correttamente.
-    useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            window.scrollTo({
-                top: 0,
-                left: 0,
-                behavior: 'instant' // 'instant' evita conflitti con smooth scroll di CSS
-            });
-        }, 10);
-        return () => clearTimeout(timeoutId);
-    }, [location.pathname]);
-
-    useEffect(() => {
-        const handleScroll = () => {
-            // throttle o semplice controllo dello scroll
-            if (window.scrollY > 50) {
-                setNavBackground(true);
-            } else {
-                setNavBackground(false);
-            }
-        };
-
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-return (
-    /* Rimossa la classe 'antialiased' e 'relative' dal wrapper principale 
-       se causano problemi di sfarfallio su Safari */
-    <div className="min-h-screen flex flex-col w-full bg-background">
-            <Navbar navBackground={navBackground} />
-            
-            {/* 'relative z-10' a volte causa problemi di rendering su iOS 
-                se ci sono altri elementi con position fixed. Usalo con cautela. */}
-            <main className="flex-grow">
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/bio" element={<Bio />} />
-                    <Route path="/contact" element={<Contact />} />
-                </Routes>
-            </main>
-            
-            <Footer />
-        </div>
-    );
+import { Component, useEffect, useRef } from 'react'
+import { useLocation, useNavigationType } from 'react-router-dom'
+import usePageTitle from './hooks/usePageTitle'
+import { lookup } from './utils/routes'
+import config from './utils/site'
+import Navbar from './components/Navbar'
+import Home from './pages/Home'
+import Work, { ProjectDetail } from './components/Work'
+import Bio from './pages/Bio'
+import Contact from './pages/Contact'
+import Legal from './pages/Legal'
+import Footer from './components/Footer'
+import NotFound from './pages/NotFound'
+function View({ page }) {
+  if (page.project) return <ProjectDetail project={page.project} />
+  switch (page.path) {
+    case '/':
+      return <Home />
+    case '/projects/':
+      return <Work archive />
+    case '/bio/':
+      return <Bio />
+    case '/contact/':
+      return <Contact />
+    case '/legal/':
+      return <Legal />
+    default:
+      return <NotFound />
+  }
 }
-
-function App() {
-    return (
-        <Router>
-            <Layout />
-        </Router>
-    );
+export class Boundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? (
+      <main className="site-container page-shell" id="main">
+        <h1 className="type-section">This page could not load.</h1>
+        <a href={config.base} className="text-link">
+          Return home
+        </a>
+      </main>
+    ) : (
+      this.props.children
+    )
+  }
 }
-
-export default App;
+export default function App() {
+  const location = useLocation()
+  const page = lookup(location.pathname)
+  const action = useNavigationType()
+  const previous = useRef(null)
+  usePageTitle(page)
+  useEffect(() => {
+    const before = previous.current
+    previous.current = location
+    if (before?.key === location.key) return
+    if (
+      before &&
+      before.pathname === location.pathname &&
+      before.hash === location.hash &&
+      location.search !== before.search
+    )
+      return
+    const hash = location.hash.slice(1) || location.state?.scrollTo
+    if (!before && !hash) return
+    if (before && before.pathname !== location.pathname)
+      document.getElementById('main')?.setAttribute('data-transition', '')
+    const frame = requestAnimationFrame(() => {
+      const back = action === 'POP' && before && lookup(before.pathname).project
+      const target =
+        (back && document.getElementById('card-' + back.slug)) ||
+        (hash && document.getElementById(hash)) ||
+        document.getElementById('main')
+      if (!target) return
+      target.focus({ preventScroll: true })
+      if (target.id === 'main') window.scrollTo(0, 0)
+      else target.scrollIntoView({ block: back ? 'center' : 'start', behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [location, action])
+  return (
+    <>
+      <Navbar page={page} />
+      <main id="main" tabIndex={-1} key={page.path}>
+        <View page={page} />
+      </main>
+      <Footer />
+    </>
+  )
+}

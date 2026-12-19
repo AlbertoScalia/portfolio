@@ -1,20 +1,47 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight } from '@phosphor-icons/react';
-import Reveal from './Reveal';
-import RollText from './RollText';
+import { Action, Index } from './ui/Actions'
+import Reveal from './Reveal'
+import Media from './ui/Media'
+import Guides from './Guides'
 
 export default function StudioAbout() {
-  const [failed, setFailed] = useState(false);
-  return <section id="about-intro" aria-labelledby="about-intro-title" className="site-container studio-section folio-about">
-    <div className="studio-index type-meta"><span>01</span><span>( About )</span><span>Alberto Scalia</span></div>
-    <div className="studio-about-grid">
-      <Reveal as="h2" id="about-intro-title" className="studio-statement">Design that works <span className="studio-marked">from print to screen.</span></Reveal>
-      <Reveal className="studio-portrait-frame" delay={.06}>
-        {failed ? <span className="studio-portrait-fallback">AS.</span> : <img src={`${import.meta.env.BASE_URL}assets/images/profile.webp`} alt="Portrait of Alberto Scalia" width="448" height="448" loading="lazy" decoding="async" onError={() => setFailed(true)} />}
-        <span className="studio-portrait-tag type-meta">Alberto Scalia / Visual designer</span>
-      </Reveal>
-      <Reveal className="studio-about-copy" delay={.1}><p className="reading-copy">My background brings together editorial design, visual identity, digital interfaces and structured production workflows.</p><Link to="/bio" className="site-action studio-link"><RollText>More about me</RollText><span className="action-icon"><ArrowUpRight size={20} weight="bold" aria-hidden="true" /></span></Link></Reveal>
-    </div>
-  </section>;
+  return (
+    <section
+      id="about-intro"
+      aria-labelledby="about-intro-title"
+      className="site-container studio-section folio-about"
+    >
+      <Index number="01" name="About" detail="Alberto Scalia" />
+      <div className="studio-about-grid">
+        <div>
+          <Reveal as="h2" id="about-intro-title" className="type-display">
+            I start with the <span className="studio-marked">reader.</span>
+          </Reveal>
+          <p className="reading-copy">
+            Working with publishers taught me how a margin, a line break or a caption can change
+            what someone sees first. I bring the same attention to a product box or a checkout
+            screen.
+          </p>
+          <Action to="/bio/">Experience &amp; CV</Action>
+        </div>
+        <Reveal className="portrait-mount">
+          <Guides marks />
+          <div className="studio-portrait-frame">
+            <Media
+              file="profile.webp"
+              alt="Portrait of Alberto Scalia"
+              sizes="(max-width: 480px) 90vw, (max-width: 767px) 416px, (min-width: 1600px) 510px, 32vw"
+              fallback={
+                <>
+                  <Guides />
+                  <span className="studio-portrait-fallback" aria-hidden>
+                    AS<span>.</span>
+                  </span>
+                </>
+              }
+            />
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
 }

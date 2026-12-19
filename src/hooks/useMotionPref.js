@@ -1,45 +1,53 @@
-import { useSyncExternalStore } from 'react';
-import { useReducedMotion } from 'framer-motion';
-
-// "Reduce motion" del sito: si somma all'impostazione del sistema operativo
-// e viene ricordata nel browser. Aggiunge anche la classe "no-motion" su <html> per il CSS.
-const KEY = 'reduce-motion';
-const listeners = new Set();
-
-const read = () => {
-  try {
-    return localStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
+import { useSyncExternalStore } from 'react'
+const KEY = 'reduce-motion'
+const listeners = new Set()
+const query =
+  typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+let preference = false
+try {
+  preference = window.localStorage.getItem(KEY) === '1'
+} catch {}
+function notify() {
+  document.documentElement.classList.toggle('no-motion', preference)
+  for (const callback of listeners) callback()
+}
+function onStorage(e) {
+  if (e.key === KEY || e.key === null) {
+    preference = e.newValue === '1'
+    notify()
   }
-};
-
-let off = typeof window !== 'undefined' ? read() : false;
-if (typeof document !== 'undefined') document.documentElement.classList.toggle('no-motion', off);
-
+}
+function subscribe(fn) {
+  if (!listeners.size) {
+    query?.addEventListener('change', notify)
+    window.addEventListener('storage', onStorage)
+  }
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+    if (!listeners.size) {
+      query?.removeEventListener('change', notify)
+      window.removeEventListener('storage', onStorage)
+    }
+  }
+}
+if (query) notify()
 export function setMotionOff(value) {
-  off = value;
+  preference = Boolean(value)
   try {
-    localStorage.setItem(KEY, value ? '1' : '0');
-  } catch {
-    /* archiviazione non disponibile: la scelta vale solo per questa visita */
-  }
-  document.documentElement.classList.toggle('no-motion', value);
-  listeners.forEach((l) => l());
+    if (preference) localStorage.setItem(KEY, '1')
+    else localStorage.removeItem(KEY)
+  } catch {}
+  notify()
 }
-
-const subscribe = (cb) => {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-};
-
+const server = () => true
 export function useMotionOff() {
-  return useSyncExternalStore(subscribe, () => off, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => preference,
+    () => false,
+  )
 }
-
-// true se il sistema chiede meno movimento oppure l'utente l'ha disattivato dal sito
 export default function useMotionPref() {
-  const system = useReducedMotion();
-  const user = useMotionOff();
-  return Boolean(system || user);
+  return useSyncExternalStore(subscribe, () => preference || !!query?.matches, server)
 }
