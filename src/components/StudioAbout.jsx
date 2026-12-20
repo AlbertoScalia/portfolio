@@ -1,3 +1,4 @@
+// @ts-check
 import { Action, Index } from './ui/Actions'
 import Reveal from './Reveal'
 import Media from './ui/Media'
@@ -29,11 +30,11 @@ export default function StudioAbout() {
             <Media
               file="profile.webp"
               alt="Portrait of Alberto Scalia"
-              sizes="(max-width: 480px) 90vw, (max-width: 767px) 416px, (min-width: 1600px) 510px, 32vw"
+              sizes="(max-width: 480px) 88vw, (max-width: 767px) 416px, (min-width: 1600px) 490px, 31vw"
               fallback={
                 <>
                   <Guides />
-                  <span className="studio-portrait-fallback" aria-hidden>
+                  <span className="studio-portrait-fallback" aria-hidden="true">
                     AS<span>.</span>
                   </span>
                 </>

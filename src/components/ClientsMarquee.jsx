@@ -1,3 +1,5 @@
+// @ts-check
+import { SectionTitle } from './Reveal'
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from '@phosphor-icons/react'
 import { clients } from '../data/clients'
@@ -29,7 +31,7 @@ function ClientReel() {
   const reduce = useMotionPref()
   const ready = useReady()
   const [play, setPlay] = useState(false)
-  const viewport = useRef(null)
+  const viewport = useRef(/** @type {HTMLDivElement | null} */ (null))
   const moving = play && !reduce
   const canPlay = ready && !reduce && clients.length > 1
 
@@ -40,12 +42,19 @@ function ClientReel() {
     }
     if (!moving || !window.IntersectionObserver) return
     const node = viewport.current
+    if (!node) return
+    let visible = false
+    const sync = () => node.classList.toggle('reel-paused', document.hidden || !visible)
+    document.addEventListener('visibilitychange', sync)
     const observer = new IntersectionObserver(([entry]) => {
-      node.classList.toggle('reel-paused', !entry.isIntersecting)
+      if (!entry) return
+      visible = entry.isIntersecting
+      sync()
     })
     observer.observe(node)
     return () => {
       observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
       node.classList.remove('reel-paused')
     }
   }, [moving, reduce])
@@ -57,12 +66,7 @@ function ClientReel() {
     >
       <Index number="05" name="Collaborations" detail="Clients" />
       <div className="split-heading">
-        <h2 id="clients-title" className="type-display">
-          Selected clients
-          <span aria-hidden className="hero-period">
-            .
-          </span>
-        </h2>
+        <SectionTitle id="clients-title">Selected clients</SectionTitle>
         {canPlay && (
           <button
             type="button"
@@ -82,7 +86,11 @@ function ClientReel() {
       <div className="client-window" id="client-logos" ref={viewport}>
         <div
           className={moving ? 'marquee-track' : 'static-logos'}
-          style={{ '--reel-time': Math.max(22, clients.length * 4) + 's' }}
+          style={
+            /** @type {import('react').CSSProperties & { '--reel-time': string }} */ ({
+              '--reel-time': Math.max(22, clients.length * 4) + 's',
+            })
+          }
         >
           <ClientLogos />
           {moving && <ClientLogos duplicate />}

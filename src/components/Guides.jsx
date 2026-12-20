@@ -1,3 +1,5 @@
+// @ts-check
+/** @param {{ className?: string; marks?: boolean }} props */
 export default function Guides({ className = '', marks = false }) {
   return (
     <div

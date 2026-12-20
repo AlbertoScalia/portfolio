@@ -1,11 +1,12 @@
+// @ts-check
 import { experiences } from '../data/profile'
 import { Action, Index } from './ui/Actions'
-import Reveal from './Reveal'
+import Reveal, { SectionTitle } from './Reveal'
 
-const highlights = [
+const highlights = /** @type {const} */ ([
   ['50', 'Editorial and brand projects'],
   ['12', 'Publishers and academic institutions'],
-]
+])
 
 export default function Stats() {
   return (
@@ -17,12 +18,7 @@ export default function Stats() {
       <div className="site-container">
         <Index number="04" name="Experience" detail="Selected roles" />
         <div className="split-heading">
-          <h2 id="stats-title" className="type-display">
-            Experience
-            <span className="hero-period" aria-hidden>
-              .
-            </span>
-          </h2>
+          <SectionTitle id="stats-title">Experience</SectionTitle>
           <Action to="/bio/">Full CV</Action>
         </div>
         <dl className="stats-grid">
@@ -38,7 +34,7 @@ export default function Stats() {
         </dl>
         {experiences.slice(0, 3).map(({ date, company, title }) => (
           <Reveal as="article" className="folio-career-row" key={[company, title, date].join('-')}>
-            <p className="type-meta">{date}</p>
+            {date && <p className="type-meta">{date}</p>}
             <h3 className="type-project">{company || title}</h3>
             {company && <p>{title}</p>}
           </Reveal>

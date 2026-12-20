@@ -1,7 +1,9 @@
+// @ts-check
 import { disciplines } from '../data/projects'
 import { Action, Index } from './ui/Actions'
-import Reveal from './Reveal'
+import Reveal, { SectionTitle } from './Reveal'
 
+/** @param {{ id: string; className?: string }} props */
 export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
   return (
     <svg
@@ -32,7 +34,9 @@ export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
   )
 }
 
+/** @param {{ items?: typeof disciplines }} props */
 export default function Manifesto({ items = disciplines }) {
+  if (!items.length) return null
   return (
     <section
       id="expertise"
@@ -40,12 +44,7 @@ export default function Manifesto({ items = disciplines }) {
       aria-labelledby="approach-title"
     >
       <Index number="03" name="Expertise" detail="Disciplines" />
-      <h2 id="approach-title" className="type-display">
-        How I work
-        <span className="hero-period" aria-hidden>
-          .
-        </span>
-      </h2>
+      <SectionTitle id="approach-title">How I work</SectionTitle>
       <div className="folio-disciplines-grid">
         {items.map(({ id, label, title, copy }, index) => (
           <Reveal as="article" className="folio-discipline-card" key={id} delay={index * 0.045}>
@@ -56,7 +55,7 @@ export default function Manifesto({ items = disciplines }) {
               </span>
             </div>
             <h3 className="type-project">{label}</h3>
-            <p className="reading-copy">{copy}</p>
+            {copy && <p className="reading-copy">{copy}</p>}
             <Action to={'/projects/?discipline=' + encodeURIComponent(id)}>
               {'View ' + (id === 'ui' ? 'digital' : (title || label).toLowerCase()) + ' work'}
             </Action>

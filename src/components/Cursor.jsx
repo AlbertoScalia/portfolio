@@ -1,10 +1,13 @@
+// @ts-check
 import { useEffect, useRef } from 'react'
 
 export default function Cursor() {
-  const element = useRef(null)
+  const element = useRef(/** @type {HTMLSpanElement | null} */ (null))
 
   useEffect(() => {
-    const node = element.current
+    const current = element.current
+    if (!current) return
+    const node = current
     let frame = 0
     let x = 0
     let y = 0
@@ -27,12 +30,13 @@ export default function Cursor() {
       node.style.transform = `translate3d(${Math.max(4, left)}px, ${Math.max(4, top)}px, 0)`
     }
 
+    /** @param {PointerEvent} event */
     function move(event) {
       const label =
         event.pointerType === 'mouse' &&
         !event.buttons &&
         event.target instanceof Element &&
-        event.target.closest('[data-cursor]')?.dataset.cursor
+        event.target.closest('[data-cursor]')?.getAttribute('data-cursor')
       if (!label) {
         if (frame || !node.hidden) hide()
         return
@@ -47,6 +51,7 @@ export default function Cursor() {
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('pointerdown', hide, { passive: true })
     window.addEventListener('blur', hide)
+    document.addEventListener('visibilitychange', hide)
     window.addEventListener('scroll', hide, { passive: true, capture: true })
     window.addEventListener('resize', hide)
     root.addEventListener('pointerleave', hide)
@@ -55,6 +60,7 @@ export default function Cursor() {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerdown', hide)
       window.removeEventListener('blur', hide)
+      document.removeEventListener('visibilitychange', hide)
       window.removeEventListener('scroll', hide, true)
       window.removeEventListener('resize', hide)
       root.removeEventListener('pointerleave', hide)

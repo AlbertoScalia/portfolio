@@ -1,3 +1,5 @@
+// @ts-check
+import { number } from './Reveal'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react'
@@ -7,6 +9,7 @@ import { DisciplineSign } from './Manifesto'
 import Guides from './Guides'
 import LocalTime from './LocalTime'
 
+/** @param {{ active: string | null }} props */
 function HeroMark({ active }) {
   return (
     <div className="hero-mark" aria-hidden="true">
@@ -29,9 +32,10 @@ function HeroMark({ active }) {
   )
 }
 
+/** @param {{ items?: typeof disciplines }} props */
 export default function HeroParallax({ items = disciplines }) {
-  const [hovered, setHovered] = useState(null)
-  const [focused, setFocused] = useState(null)
+  const [hovered, setHovered] = useState(/** @type {string | null} */ (null))
+  const [focused, setFocused] = useState(/** @type {string | null} */ (null))
 
   return (
     <section className="site-container folio-hero" aria-labelledby="hero-title">
@@ -50,29 +54,32 @@ export default function HeroParallax({ items = disciplines }) {
             </span>
           </span>
         </h1>
-        <HeroMark active={hovered || focused} />
-        <nav className="folio-disciplines type-meta" aria-label="Projects by discipline">
-          {items.map(({ id, label }, i) => (
-            <Link
-              key={id}
-              to={'/projects/?discipline=' + encodeURIComponent(id)}
-              onPointerEnter={(event) => {
-                if (event.pointerType === 'mouse') setHovered(id)
-              }}
-              onPointerLeave={() => setHovered(null)}
-              onFocus={(event) => {
-                if (event.target.matches(':focus-visible')) setFocused(id)
-              }}
-              onBlur={() => setFocused(null)}
-            >
-              <span className="discipline-number" aria-hidden>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="discipline-name">{label}</span>
-              <ArrowUpRight size={16} aria-hidden />
-            </Link>
-          ))}
-        </nav>
+        <HeroMark active={focused || hovered} />
+        {items.length > 0 && (
+          <nav className="folio-disciplines type-meta" aria-label="Projects by discipline">
+            {items.map(({ id, label }, i) => (
+              <Link
+                key={id}
+                to={'/projects/?discipline=' + encodeURIComponent(id)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setHovered(id)
+                }}
+                onPointerLeave={() => setHovered(null)}
+                onPointerCancel={() => setHovered(null)}
+                onFocus={(event) => {
+                  if (event.target.matches(':focus-visible')) setFocused(id)
+                }}
+                onBlur={() => setFocused(null)}
+              >
+                <span className="discipline-number" aria-hidden>
+                  {number(i + 1)}
+                </span>
+                <span className="discipline-name">{label}</span>
+                <ArrowUpRight size={16} aria-hidden />
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
       <div className="folio-hero-bottom">
         <p className="folio-payoff">
@@ -85,9 +92,12 @@ export default function HeroParallax({ items = disciplines }) {
           find their way through complex information.
         </p>
         <div className="folio-hero-actions">
-          <Action to="/#work" primary icon={ArrowDown}>
-            Explore my work
-          </Action>
+          <a className="site-action primary-action" href="#work">
+            Explore my work{' '}
+            <span className="action-icon">
+              <ArrowDown aria-hidden size={19} />
+            </span>
+          </a>
           <Action to="/bio/">About me</Action>
         </div>
       </div>

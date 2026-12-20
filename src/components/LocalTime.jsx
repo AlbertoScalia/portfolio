@@ -1,3 +1,4 @@
+// @ts-check
 import { useEffect, useState } from 'react'
 
 const clock = new Intl.DateTimeFormat('en-GB', {
@@ -7,10 +8,12 @@ const clock = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
+/** @param {{ className?: string }} props */
 export default function LocalTime({ className = '' }) {
-  const [now, setNow] = useState(null)
+  const [now, setNow] = useState(/** @type {Date | null} */ (null))
 
   useEffect(() => {
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
     let timer
     function sync() {
       clearTimeout(timer)

@@ -1,12 +1,40 @@
-import { ArrowUpRight, Check, Copy as CopyIcon } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+// @ts-check
+import { useEffect, useState, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import config, { EMAIL, SOCIALS, intents } from '../utils/site'
+import { Check, Copy as CopyIcon } from '@phosphor-icons/react'
+import config, { intents } from '../utils/site'
+import {
+  contactEmail as EMAIL,
+  socials as SOCIALS,
+  ExternalLink,
+  contactMeta,
+  usePageHead,
+} from '../components/Navbar'
+import { PageBoundary } from '../components/Reveal'
 import { Heading, Action } from '../components/ui/Actions'
 import { useReady } from '../hooks/useReady'
 import { empty, fields, validate, draft } from '../js/form-handler'
 
-const mode = config.emailjs ? 'send' : EMAIL ? 'mail' : 'draft'
+/** @typedef {readonly [ service: string, template: string, publicKey: string ]} MailKeys */
+
+/** @typedef {readonly [ name: string, label: string, limit: number, kind?: 'text' | 'email' | 'textarea' | 'tel' | 'url', autoComplete?: string ]} Field */
+
+/** @typedef {Record<string, string> & { subject: string; website: string }} Values */
+
+/** @typedef {Partial<Record<string, string>>} Errors */
+
+// Load the transport only when the configured channel needs it.
+
+/** @typedef {{ mode: 'draft' } | { mode: 'mail'; email: string } | { mode: 'send'; keys: MailKeys }} Delivery */
+
+/** @returns {Delivery} */
+function chooseDelivery() {
+  const keys = config.emailjs
+  if (keys && keys.length === 3 && keys.every((k) => typeof k === 'string' && k.trim()))
+    return { mode: 'send', keys }
+  return EMAIL ? { mode: 'mail', email: EMAIL } : { mode: 'draft' }
+}
+const delivery = chooseDelivery()
 const labels = { send: 'Send message', mail: 'Open email app', draft: 'Prepare draft' }
 const explanations = {
   draft: 'Prepare a draft you can copy on this device. Nothing is sent.',
@@ -14,19 +42,208 @@ const explanations = {
   send: 'EmailJS processes your details to deliver this message. Please leave out sensitive information.',
 }
 
+/** @typedef {typeof import('@emailjs/browser')} Client */
+
+/** @type {Promise<Client> | undefined} */
+let client
+function loadClient() {
+  client ??= import('@emailjs/browser').catch(
+    /** @param {unknown} error */
+    (error) => {
+      client = undefined
+      throw error
+    },
+  )
+  return client
+}
+function prepareClient() {
+  if (delivery.mode === 'send') void loadClient().catch(() => undefined)
+}
+/**
+ * @param {MailKeys} keys
+ * @param {Record<string, string>} values
+ */
+async function sendMessage(keys, values) {
+  const [service, template, publicKey] = keys
+  const { default: emailjs } = await loadClient()
+  return emailjs.send(
+    service,
+    template,
+    { ...values, current_time: new Date().toISOString() },
+    { publicKey },
+  )
+}
+/**
+ * @param {string} email
+ * @param {string} subject
+ * @param {string} body
+ */
+function composeMail(email, subject, body) {
+  const url =
+    'mailto:' +
+    email +
+    '?subject=' +
+    encodeURIComponent(subject.replace(/[\r\n]/g, ' ')) +
+    '&body=' +
+    encodeURIComponent(body)
+  window.location.assign(url)
+}
+
+// Form state and delivery lifecycle.
+
+/** @typedef {{ status: 'idle' | 'sending' | 'success' } | { status: 'invalid'; errors: Errors } | { status: 'draft' | 'error'; copy: string }} Outcome */
+
+const names = new Set([...fields.map(([name]) => name), 'website'])
+/** @param {string} name */
+const safeName = (name) =>
+  names.has(name) && !['__proto__', 'constructor', 'prototype'].includes(name)
+
+/**
+ * @param {HTMLFormElement} element
+ * @param {Values} base
+ * @returns {Values}
+ */
+function readForm(element, base) {
+  // Include autofill even if it did not dispatch an input event.
+  const data = new FormData(element)
+  const input = { ...base }
+  for (const name of names) {
+    const value = data.get(name)
+    if (safeName(name) && typeof value === 'string') input[name] = value
+  }
+  return input
+}
+function useContact() {
+  const { search } = useLocation()
+  const ready = useReady()
+  const requested = new URLSearchParams(search).get('intent')
+  const intent = ready ? intents.find(([value]) => value === requested) : undefined
+  const subject = intent?.[1] ?? ''
+  const [form, setForm] = useState(/** @type {()=>Values} */ (() => ({ ...empty })))
+  const [custom, setCustom] = useState(false)
+  const [result, setResult] = useState(/** @type {Outcome} */ ({ status: 'idle' }))
+  const focusInvalid = useRef(false)
+  const locked = useRef(false)
+  const revision = useRef(0)
+  const formRef = useRef(/** @type {HTMLFormElement | null} */ (null))
+  const draftRef = useRef(/** @type {HTMLTextAreaElement | null} */ (null))
+  const statusRef = useRef(/** @type {HTMLParagraphElement | null} */ (null))
+  const values = custom ? form : { ...form, subject }
+  const previous = useRef(subject)
+  useEffect(() => {
+    if (previous.current !== subject && !custom && !locked.current) setResult({ status: 'idle' })
+    previous.current = subject
+  }, [subject, custom])
+  useEffect(
+    () => () => {
+      revision.current++
+    },
+    [],
+  )
+  useEffect(() => {
+    if (result.status === 'invalid' && focusInvalid.current) {
+      focusInvalid.current = false
+      const invalidField = /** @type {HTMLElement|null|undefined} */ (
+        formRef.current?.querySelector('[aria-invalid=true]')
+      )
+      invalidField?.focus()
+    }
+    if (result.status === 'draft' && delivery.mode === 'draft') draftRef.current?.focus()
+    if (result.status === 'success') statusRef.current?.focus()
+  }, [result])
+  /** @param {import('react').ChangeEvent<HTMLInputElement | HTMLTextAreaElement>} event */
+  function edit(event) {
+    const { name, value } = event.currentTarget
+    if (locked.current || !safeName(name)) return
+    if (name === 'subject') setCustom(true)
+    setForm((prev) => ({ ...prev, [name]: value }))
+    setResult((prev) => {
+      if (prev.status !== 'invalid') return { status: 'idle' }
+      const errors = { ...prev.errors }
+      delete errors[name]
+      return Object.keys(errors).length ? { status: 'invalid', errors } : { status: 'idle' }
+    })
+  }
+  /** @param {import('react').FormEvent<HTMLFormElement>} event */
+  async function submit(event) {
+    event.preventDefault()
+    if (!ready || locked.current) return
+    const input = readForm(event.currentTarget, values)
+    if (input.website) {
+      setResult({ status: 'error', copy: '' })
+      return
+    }
+    const current = ++revision.current
+    let body = ''
+    try {
+      const checked = validate(input)
+      const errors = { ...checked.errors }
+      for (const [name, label, max, kind] of fields) {
+        const value = input[name] ?? ''
+        if (max > 0 && value.length > max) errors[name] = label + ' is too long.'
+        if (kind !== 'textarea' && /[\r\n]/.test(value)) errors[name] = 'Enter a single line.'
+      }
+      if (input.subject !== subject) setCustom(true)
+      setForm(input)
+      if (Object.keys(errors).length) {
+        focusInvalid.current = true
+        setResult({ status: 'invalid', errors })
+        return
+      }
+      body = draft(checked.values)
+      if (delivery.mode !== 'send') {
+        setResult({ status: 'draft', copy: body })
+        if (delivery.mode === 'mail') composeMail(delivery.email, checked.values.subject, body)
+        return
+      }
+      locked.current = true
+      setResult({ status: 'sending' })
+      // Wait for acknowledgement before clearing personal input.
+      await sendMessage(delivery.keys, checked.values)
+      if (current !== revision.current) return
+      setForm({ ...empty })
+      setCustom(false)
+      setResult({ status: 'success' })
+    } catch {
+      if (current === revision.current) setResult({ status: 'error', copy: body })
+    } finally {
+      locked.current = false
+    }
+  }
+  /** @type {Errors} */
+  const errors = result.status === 'invalid' ? result.errors : {}
+  return {
+    ready,
+    intent,
+    form: values,
+    formRef,
+    draftRef,
+    statusRef,
+    edit,
+    submit,
+    errors,
+    status: result.status,
+    copy: 'copy' in result ? result.copy : '',
+    pending: result.status === 'sending',
+  }
+}
+
+/** @param {{ text: string; label: string; target: { readonly current: HTMLAnchorElement | HTMLTextAreaElement | null } }} props */
 function CopyButton({ text, label, target }) {
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(
+    /** @type {'idle' | 'copying' | 'copied' | 'manual'} */ ('idle'),
+  )
   const operation = useRef(0)
   const ready = useReady()
 
   useEffect(() => {
-    if (!status) return
-    const timer = setTimeout(() => setStatus(''), 5000)
+    if (status === 'idle' || status === 'copying') return
+    const timer = setTimeout(() => setStatus('idle'), 5000)
     return () => clearTimeout(timer)
   }, [status])
 
   useEffect(() => {
-    setStatus('')
+    setStatus('idle')
     return () => {
       operation.current += 1
     }
@@ -34,14 +251,14 @@ function CopyButton({ text, label, target }) {
 
   async function copy() {
     const current = ++operation.current
-    setStatus('')
+    setStatus('copying')
     try {
       await navigator.clipboard.writeText(text)
-      if (current === operation.current) setStatus('Copied.')
+      if (current === operation.current) setStatus('copied')
     } catch {
       if (current !== operation.current) return
       const element = target.current
-      if (element?.select) {
+      if (element instanceof HTMLTextAreaElement) {
         element.focus()
         element.select()
       } else if (element) {
@@ -51,15 +268,15 @@ function CopyButton({ text, label, target }) {
         selection?.removeAllRanges()
         selection?.addRange(range)
       }
-      setStatus('Use your device’s Copy command to copy the selected text.')
+      setStatus('manual')
     }
   }
 
   return (
     <div className="copy-control">
       {ready && (
-        <button type="button" className="text-link" onClick={copy}>
-          {status === 'Copied.' ? (
+        <button type="button" className="text-link" onClick={copy} disabled={status === 'copying'}>
+          {status === 'copied' ? (
             <Check size={17} aria-hidden />
           ) : (
             <CopyIcon size={17} aria-hidden />
@@ -68,14 +285,20 @@ function CopyButton({ text, label, target }) {
         </button>
       )}
       <span className="block text-sm" role="status">
-        {status}
+        {status === 'copying'
+          ? 'Copying…'
+          : status === 'copied'
+            ? 'Copied.'
+            : status === 'manual'
+              ? 'Use your device’s Copy command to copy the selected text.'
+              : ''}
       </span>
     </div>
   )
 }
 
 function DirectChannels() {
-  const address = useRef(null)
+  const address = useRef(/** @type {HTMLAnchorElement | null} */ (null))
   if (!EMAIL && !SOCIALS.length) return null
   return (
     <aside className="contact-sidebar on-dark" aria-labelledby="direct-channels">
@@ -91,25 +314,33 @@ function DirectChannels() {
         </>
       )}
       {SOCIALS.map(({ name, href }) => (
-        <a
-          key={href}
-          className="contact-social"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={href}
-        >
-          {name} <ArrowUpRight aria-hidden size={18} />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        <ExternalLink key={href} href={href} className="contact-social">
+          {name}
+        </ExternalLink>
       ))}
     </aside>
   )
 }
 
+/** @param {{ field: Field; index: number; value: string; error?: string | undefined; onChange: import('react').ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> }} props */
 function ContactField({ field, index, value, error, onChange }) {
   const [id, label, max, type, autoComplete] = field
   const multiline = type === 'textarea'
-  const Tag = multiline ? 'textarea' : 'input'
+  const described = [multiline && max > 0 && id + '-count', error && id + '-error']
+    .filter(Boolean)
+    .join(' ')
+  const props = {
+    className: 'contact-field',
+    id,
+    name: id,
+    required: true,
+    maxLength: max > 0 ? max : undefined,
+    autoComplete,
+    value,
+    onChange,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': described || undefined,
+  }
   return (
     <div className={index > 1 || multiline ? 'wide' : undefined}>
       <div className="field-heading">
@@ -126,19 +357,7 @@ function ContactField({ field, index, value, error, onChange }) {
           </span>
         )}
       </div>
-      <Tag
-        className="contact-field"
-        id={id}
-        name={id}
-        required
-        maxLength={max}
-        autoComplete={autoComplete}
-        {...(multiline ? { rows: 6 } : { type })}
-        value={value}
-        onChange={onChange}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? id + '-error' : multiline && max > 0 ? id + '-count' : undefined}
-      />
+      {multiline ? <textarea {...props} rows={6} /> : <input {...props} type={type || 'text'} />}
       {error && (
         <p className="field-error" id={id + '-error'}>
           {error}
@@ -148,111 +367,25 @@ function ContactField({ field, index, value, error, onChange }) {
   )
 }
 
-export default function Contact() {
-  const { search } = useLocation()
-  const ready = useReady()
-  const requested = new URLSearchParams(search).get('intent')
-  const intent = ready && intents.find(([value]) => value === requested)
-  const [form, setForm] = useState(empty)
-  const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('idle')
-  const [copy, setCopy] = useState('')
-  const formRef = useRef(null)
-  const draftRef = useRef(null)
-  const customSubject = useRef(false)
-  const locked = useRef(false)
-  const pending = status === 'sending'
-
-  useEffect(() => {
-    if (!ready || customSubject.current || locked.current) return
-    const subject = intent?.[1] || ''
-    setForm((previous) => (previous.subject === subject ? previous : { ...previous, subject }))
-    setCopy('')
-    setStatus('idle')
-    setErrors({})
-  }, [intent, ready])
-
-  useEffect(() => {
-    if (status === 'invalid') formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
-    if (status === 'draft' && mode === 'draft') draftRef.current?.focus()
-  }, [errors, status])
-
-  function edit(event) {
-    const { name, value } = event.target
-    if (name === 'subject') customSubject.current = true
-    setForm((previous) => ({ ...previous, [name]: value }))
-    if (errors[name]) {
-      setErrors((previous) => {
-        const next = { ...previous }
-        delete next[name]
-        return next
-      })
-    }
-    setStatus('idle')
-    setCopy('')
-  }
-
-  async function submit(event) {
-    event.preventDefault()
-    if (!ready || locked.current) return
-    // Include values populated by the browser's autofill just before submission.
-    const valuesFromForm = new FormData(event.currentTarget)
-    const input = { ...form }
-    for (const [name, value] of valuesFromForm) {
-      if (Object.prototype.hasOwnProperty.call(input, name) && typeof value === 'string')
-        input[name] = value
-    }
-    if (input.website) {
-      setStatus('error')
-      return
-    }
-    const { values, errors: next } = validate(input)
-    setErrors(next)
-    if (Object.keys(next).length) {
-      setStatus('invalid')
-      return
-    }
-    const body = draft(values)
-    setCopy('')
-    if (mode !== 'send') {
-      setCopy(body)
-      setStatus('draft')
-      if (mode === 'mail') {
-        window.location.href =
-          'mailto:' +
-          EMAIL +
-          '?subject=' +
-          encodeURIComponent(values.subject) +
-          '&body=' +
-          encodeURIComponent(body)
-      }
-      return
-    }
-
-    locked.current = true
-    setStatus('sending')
-    try {
-      const { default: emailjs } = await import('@emailjs/browser')
-      const [service, template, publicKey] = config.emailjs
-      await emailjs.send(
-        service,
-        template,
-        { ...values, current_time: new Date().toISOString() },
-        { publicKey },
-      )
-      customSubject.current = false
-      setForm({ ...empty, subject: intent?.[1] || '' })
-      setStatus('success')
-    } catch {
-      setStatus('error')
-      setCopy(body)
-    } finally {
-      locked.current = false
-    }
-  }
-
+function Content() {
+  usePageHead(contactMeta)
+  const { mode } = delivery
+  const {
+    ready,
+    intent,
+    form,
+    formRef,
+    draftRef,
+    statusRef,
+    edit,
+    submit,
+    errors,
+    status,
+    copy,
+    pending,
+  } = useContact()
   return (
-    <div className="site-container page-shell contact-page">
+    <article className="site-container page-shell contact-page">
       <Heading title="Let’s talk" label="Contact / Enquiries">
         <p>
           {intent?.[2] ||
@@ -276,6 +409,7 @@ export default function Contact() {
             id="contact-form"
             ref={formRef}
             onSubmit={submit}
+            onFocus={prepareClient}
             method="post"
             noValidate
             aria-busy={pending}
@@ -316,7 +450,7 @@ export default function Contact() {
               {pending ? 'Sending…' : labels[mode]}
             </Action>
           </form>
-          <p role="status" className="form-status">
+          <p role="status" ref={statusRef} tabIndex={-1} className="form-status">
             {status === 'success' && 'Message accepted for delivery. Thank you.'}
             {pending && 'Sending your message…'}
             {status === 'draft' &&
@@ -326,10 +460,7 @@ export default function Contact() {
           </p>
           {status === 'invalid' && <p role="alert">Check the marked fields.</p>}
           {status === 'error' && (
-            <p role="alert">
-              Delivery could not be confirmed. Keep a copy and check your connection before trying
-              again.
-            </p>
+            <p role="alert">We couldn’t confirm delivery. Keep a copy before trying again.</p>
           )}
           {copy && (
             <div className="draft">
@@ -348,6 +479,13 @@ export default function Contact() {
           )}
         </section>
       </div>
-    </div>
+    </article>
+  )
+}
+export default function Contact() {
+  return (
+    <PageBoundary>
+      <Content />
+    </PageBoundary>
   )
 }

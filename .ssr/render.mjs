@@ -1,9 +1,9 @@
 import { jsxs, jsx, Fragment } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
 import { useLocation, Link, useSearchParams, NavLink, useNavigationType, StaticRouter } from "react-router-dom";
-import { useEffect, Children, useRef, useSyncExternalStore, useState, useCallback } from "react";
-import { X, ArrowUpRight, List, ArrowDown, ArrowLeft, SquaresFour, Rows, ArrowRight, Pause, Play, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
-const base = "/portfolio/";
+import { useEffect, Children, useRef, useSyncExternalStore, useState, useCallback, Suspense, Component, useMemo } from "react";
+import { ArrowUpRight, List, X, ArrowDown, ArrowLeft, SquaresFour, Rows, ArrowRight, Pause, Play, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
+const base$1 = "/portfolio/";
 const origin = "https://albertoscalia.github.io";
 const indexable = true;
 const email = "albscalia@gmail.com";
@@ -13,7 +13,7 @@ const emailjs = null;
 const year = 2026;
 const media = /* @__PURE__ */ JSON.parse('{"cover-project1.webp":{"src":"/portfolio/assets/images/cover-project1.webp","width":4000,"height":2250,"webp":"/portfolio/generated/cover-project1-400.webp 400w, /portfolio/generated/cover-project1-800.webp 800w, /portfolio/generated/cover-project1-1280.webp 1280w, /portfolio/generated/cover-project1-1920.webp 1920w, /portfolio/generated/cover-project1-2048.webp 2048w","avif":"/portfolio/generated/cover-project1-400.avif 400w, /portfolio/generated/cover-project1-800.avif 800w, /portfolio/generated/cover-project1-1280.avif 1280w, /portfolio/generated/cover-project1-1920.avif 1920w, /portfolio/generated/cover-project1-2048.avif 2048w","alt":"Isola Bio logo over a field of wheat."},"cover-project2.webp":{"src":"/portfolio/assets/images/cover-project2.webp","width":4000,"height":2250,"webp":"/portfolio/generated/cover-project2-400.webp 400w, /portfolio/generated/cover-project2-800.webp 800w, /portfolio/generated/cover-project2-1280.webp 1280w, /portfolio/generated/cover-project2-1920.webp 1920w, /portfolio/generated/cover-project2-2048.webp 2048w","avif":"/portfolio/generated/cover-project2-400.avif 400w, /portfolio/generated/cover-project2-800.avif 800w, /portfolio/generated/cover-project2-1280.avif 1280w, /portfolio/generated/cover-project2-1920.avif 1920w, /portfolio/generated/cover-project2-2048.avif 2048w","alt":"Glacier travel app screens under a teal title treatment."},"cover-project3.webp":{"src":"/portfolio/assets/images/cover-project3.webp","width":4000,"height":2250,"webp":"/portfolio/generated/cover-project3-400.webp 400w, /portfolio/generated/cover-project3-800.webp 800w, /portfolio/generated/cover-project3-1280.webp 1280w, /portfolio/generated/cover-project3-1920.webp 1920w, /portfolio/generated/cover-project3-2048.webp 2048w","avif":"/portfolio/generated/cover-project3-400.avif 400w, /portfolio/generated/cover-project3-800.avif 800w, /portfolio/generated/cover-project3-1280.avif 1280w, /portfolio/generated/cover-project3-1920.avif 1920w, /portfolio/generated/cover-project3-2048.avif 2048w","alt":"White Forward masthead on a textured orange field."},"cover-project4.webp":{"src":"/portfolio/assets/images/cover-project4.webp","width":4000,"height":2500,"webp":"/portfolio/generated/cover-project4-400.webp 400w, /portfolio/generated/cover-project4-800.webp 800w, /portfolio/generated/cover-project4-1280.webp 1280w, /portfolio/generated/cover-project4-1920.webp 1920w, /portfolio/generated/cover-project4-2048.webp 2048w","avif":"/portfolio/generated/cover-project4-400.avif 400w, /portfolio/generated/cover-project4-800.avif 800w, /portfolio/generated/cover-project4-1280.avif 1280w, /portfolio/generated/cover-project4-1920.avif 1920w, /portfolio/generated/cover-project4-2048.avif 2048w","alt":"White lay0ut magazine wordmark on a blue photographic background."},"cover-project5.webp":{"src":"/portfolio/assets/images/cover-project5.webp","width":4000,"height":2500,"webp":"/portfolio/generated/cover-project5-400.webp 400w, /portfolio/generated/cover-project5-800.webp 800w, /portfolio/generated/cover-project5-1280.webp 1280w, /portfolio/generated/cover-project5-1920.webp 1920w, /portfolio/generated/cover-project5-2048.webp 2048w","avif":"/portfolio/generated/cover-project5-400.avif 400w, /portfolio/generated/cover-project5-800.avif 800w, /portfolio/generated/cover-project5-1280.avif 1280w, /portfolio/generated/cover-project5-1920.avif 1920w, /portfolio/generated/cover-project5-2048.avif 2048w","alt":"Bilingual title of Le chitarre del Pedrollo over the wood grain of a guitar."},"cover-project6.webp":{"src":"/portfolio/assets/images/cover-project6.webp","width":4000,"height":2500,"webp":"/portfolio/generated/cover-project6-400.webp 400w, /portfolio/generated/cover-project6-800.webp 800w, /portfolio/generated/cover-project6-1280.webp 1280w, /portfolio/generated/cover-project6-1920.webp 1920w, /portfolio/generated/cover-project6-2048.webp 2048w","avif":"/portfolio/generated/cover-project6-400.avif 400w, /portfolio/generated/cover-project6-800.avif 800w, /portfolio/generated/cover-project6-1280.avif 1280w, /portfolio/generated/cover-project6-1920.avif 1920w, /portfolio/generated/cover-project6-2048.avif 2048w","alt":"Flacowski wordmark over a diagonal grid of book covers."},"cover-project7.webp":{"src":"/portfolio/assets/images/cover-project7.webp","width":4000,"height":2250,"webp":"/portfolio/generated/cover-project7-400.webp 400w, /portfolio/generated/cover-project7-800.webp 800w, /portfolio/generated/cover-project7-1280.webp 1280w, /portfolio/generated/cover-project7-1920.webp 1920w, /portfolio/generated/cover-project7-2048.webp 2048w","avif":"/portfolio/generated/cover-project7-400.avif 400w, /portfolio/generated/cover-project7-800.avif 800w, /portfolio/generated/cover-project7-1280.avif 1280w, /portfolio/generated/cover-project7-1920.avif 1920w, /portfolio/generated/cover-project7-2048.avif 2048w","alt":"Cassandra lettering superimposed on a dark installation photograph."},"cover-project8.webp":{"src":"/portfolio/assets/images/cover-project8.webp","width":4000,"height":2500,"webp":"/portfolio/generated/cover-project8-400.webp 400w, /portfolio/generated/cover-project8-800.webp 800w, /portfolio/generated/cover-project8-1280.webp 1280w, /portfolio/generated/cover-project8-1920.webp 1920w, /portfolio/generated/cover-project8-2048.webp 2048w","avif":"/portfolio/generated/cover-project8-400.avif 400w, /portfolio/generated/cover-project8-800.avif 800w, /portfolio/generated/cover-project8-1280.avif 1280w, /portfolio/generated/cover-project8-1920.avif 1920w, /portfolio/generated/cover-project8-2048.avif 2048w","alt":"Teal Sócrates festival identity with a football motif on yellow."},"cover-project9.webp":{"src":"/portfolio/assets/images/cover-project9.webp","width":4000,"height":2500,"webp":"/portfolio/generated/cover-project9-400.webp 400w, /portfolio/generated/cover-project9-800.webp 800w, /portfolio/generated/cover-project9-1280.webp 1280w, /portfolio/generated/cover-project9-1920.webp 1920w, /portfolio/generated/cover-project9-2048.webp 2048w","avif":"/portfolio/generated/cover-project9-400.avif 400w, /portfolio/generated/cover-project9-800.avif 800w, /portfolio/generated/cover-project9-1280.avif 1280w, /portfolio/generated/cover-project9-1920.avif 1920w, /portfolio/generated/cover-project9-2048.avif 2048w","alt":"Life Electronics lettering over red and white catalogue spreads."},"cover-project10.webp":{"src":"/portfolio/assets/images/cover-project10.webp","width":4000,"height":2500,"webp":"/portfolio/generated/cover-project10-400.webp 400w, /portfolio/generated/cover-project10-800.webp 800w, /portfolio/generated/cover-project10-1280.webp 1280w, /portfolio/generated/cover-project10-1920.webp 1920w, /portfolio/generated/cover-project10-2048.webp 2048w","avif":"/portfolio/generated/cover-project10-400.avif 400w, /portfolio/generated/cover-project10-800.avif 800w, /portfolio/generated/cover-project10-1280.avif 1280w, /portfolio/generated/cover-project10-1920.avif 1920w, /portfolio/generated/cover-project10-2048.avif 2048w","alt":"Exhibition title in white over a dark halftone portrait."},"detail1.webp":{"src":"/portfolio/assets/images/detail1.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail1-400.webp 400w, /portfolio/generated/detail1-800.webp 800w, /portfolio/generated/detail1-1280.webp 1280w, /portfolio/generated/detail1-1920.webp 1920w, /portfolio/generated/detail1-2048.webp 2048w","avif":"/portfolio/generated/detail1-400.avif 400w, /portfolio/generated/detail1-800.avif 800w, /portfolio/generated/detail1-1280.avif 1280w, /portfolio/generated/detail1-1920.avif 1920w, /portfolio/generated/detail1-2048.avif 2048w","alt":"Isola Bio discovery board with survey charts and a competitor comparison."},"detail2.webp":{"src":"/portfolio/assets/images/detail2.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail2-400.webp 400w, /portfolio/generated/detail2-800.webp 800w, /portfolio/generated/detail2-1280.webp 1280w, /portfolio/generated/detail2-1920.webp 1920w, /portfolio/generated/detail2-2048.webp 2048w","avif":"/portfolio/generated/detail2-400.avif 400w, /portfolio/generated/detail2-800.avif 800w, /portfolio/generated/detail2-1280.avif 1280w, /portfolio/generated/detail2-1920.avif 1920w, /portfolio/generated/detail2-2048.avif 2048w","alt":"Navigation hierarchy and wireframe sequences for the online shop."},"detail3.webp":{"src":"/portfolio/assets/images/detail3.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail3-400.webp 400w, /portfolio/generated/detail3-800.webp 800w, /portfolio/generated/detail3-1280.webp 1280w, /portfolio/generated/detail3-1920.webp 1920w, /portfolio/generated/detail3-2048.webp 2048w","avif":"/portfolio/generated/detail3-400.avif 400w, /portfolio/generated/detail3-800.avif 800w, /portfolio/generated/detail3-1280.avif 1280w, /portfolio/generated/detail3-1920.avif 1920w, /portfolio/generated/detail3-2048.avif 2048w","alt":"Design system reference with type samples, colour scales and reusable components."},"detail4.webp":{"src":"/portfolio/assets/images/detail4.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail4-400.webp 400w, /portfolio/generated/detail4-800.webp 800w, /portfolio/generated/detail4-1280.webp 1280w, /portfolio/generated/detail4-1920.webp 1920w, /portfolio/generated/detail4-2048.webp 2048w","avif":"/portfolio/generated/detail4-400.avif 400w, /portfolio/generated/detail4-800.avif 800w, /portfolio/generated/detail4-1280.avif 1280w, /portfolio/generated/detail4-1920.avif 1920w, /portfolio/generated/detail4-2048.avif 2048w","alt":"Annotated shopping flow and summary of the moderated usability tests."},"detail5.webp":{"src":"/portfolio/assets/images/detail5.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail5-400.webp 400w, /portfolio/generated/detail5-800.webp 800w, /portfolio/generated/detail5-1280.webp 1280w, /portfolio/generated/detail5-1920.webp 1920w, /portfolio/generated/detail5-2048.webp 2048w","avif":"/portfolio/generated/detail5-400.avif 400w, /portfolio/generated/detail5-800.avif 800w, /portfolio/generated/detail5-1280.avif 1280w, /portfolio/generated/detail5-1920.avif 1920w, /portfolio/generated/detail5-2048.avif 2048w","alt":"Desktop and mobile views of the shop against a wheat field."},"detail6.webp":{"src":"/portfolio/assets/images/detail6.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail6-400.webp 400w, /portfolio/generated/detail6-800.webp 800w, /portfolio/generated/detail6-1280.webp 1280w, /portfolio/generated/detail6-1920.webp 1920w, /portfolio/generated/detail6-2048.webp 2048w","avif":"/portfolio/generated/detail6-400.avif 400w, /portfolio/generated/detail6-800.avif 800w, /portfolio/generated/detail6-1280.avif 1280w, /portfolio/generated/detail6-1920.avif 1920w, /portfolio/generated/detail6-2048.avif 2048w","alt":"Glacier user research charts and two persona boards."},"detail7.webp":{"src":"/portfolio/assets/images/detail7.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail7-400.webp 400w, /portfolio/generated/detail7-800.webp 800w, /portfolio/generated/detail7-1280.webp 1280w, /portfolio/generated/detail7-1920.webp 1920w, /portfolio/generated/detail7-2048.webp 2048w","avif":"/portfolio/generated/detail7-400.avif 400w, /portfolio/generated/detail7-800.avif 800w, /portfolio/generated/detail7-1280.avif 1280w, /portfolio/generated/detail7-1920.avif 1920w, /portfolio/generated/detail7-2048.avif 2048w","alt":"App navigation diagrams alongside initial sketches and wireframes."},"detail8.webp":{"src":"/portfolio/assets/images/detail8.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail8-400.webp 400w, /portfolio/generated/detail8-800.webp 800w, /portfolio/generated/detail8-1280.webp 1280w, /portfolio/generated/detail8-1920.webp 1920w, /portfolio/generated/detail8-2048.webp 2048w","avif":"/portfolio/generated/detail8-400.avif 400w, /portfolio/generated/detail8-800.avif 800w, /portfolio/generated/detail8-1280.avif 1280w, /portfolio/generated/detail8-1920.avif 1920w, /portfolio/generated/detail8-2048.avif 2048w","alt":"Green colour scales, icons and interface components for Glacier."},"detail9.webp":{"src":"/portfolio/assets/images/detail9.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail9-400.webp 400w, /portfolio/generated/detail9-800.webp 800w, /portfolio/generated/detail9-1280.webp 1280w, /portfolio/generated/detail9-1920.webp 1920w, /portfolio/generated/detail9-2048.webp 2048w","avif":"/portfolio/generated/detail9-400.avif 400w, /portfolio/generated/detail9-800.avif 800w, /portfolio/generated/detail9-1280.avif 1280w, /portfolio/generated/detail9-1920.avif 1920w, /portfolio/generated/detail9-2048.avif 2048w","alt":"Angled grid of phones showing the expedition feed and destination pages."},"detail10.webp":{"src":"/portfolio/assets/images/detail10.webp","width":8000,"height":4500,"webp":"/portfolio/generated/detail10-400.webp 400w, /portfolio/generated/detail10-800.webp 800w, /portfolio/generated/detail10-1280.webp 1280w, /portfolio/generated/detail10-1920.webp 1920w, /portfolio/generated/detail10-2048.webp 2048w","avif":"/portfolio/generated/detail10-400.avif 400w, /portfolio/generated/detail10-800.avif 800w, /portfolio/generated/detail10-1280.avif 1280w, /portfolio/generated/detail10-1920.avif 1920w, /portfolio/generated/detail10-2048.avif 2048w","alt":"Eight Forward covers in two rows, each with a distinct colour and vertical title."},"detail11.webp":{"src":"/portfolio/assets/images/detail11.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail11-400.webp 400w, /portfolio/generated/detail11-800.webp 800w, /portfolio/generated/detail11-1280.webp 1280w, /portfolio/generated/detail11-1920.webp 1920w, /portfolio/generated/detail11-2048.webp 2048w","avif":"/portfolio/generated/detail11-400.avif 400w, /portfolio/generated/detail11-800.avif 800w, /portfolio/generated/detail11-1280.avif 1280w, /portfolio/generated/detail11-1920.avif 1920w, /portfolio/generated/detail11-2048.avif 2048w","alt":"Forward spread combining a headline about the future with green and red charts."},"detail12.webp":{"src":"/portfolio/assets/images/detail12.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail12-400.webp 400w, /portfolio/generated/detail12-800.webp 800w, /portfolio/generated/detail12-1280.webp 1280w, /portfolio/generated/detail12-1920.webp 1920w, /portfolio/generated/detail12-2048.webp 2048w","avif":"/portfolio/generated/detail12-400.avif 400w, /portfolio/generated/detail12-800.avif 800w, /portfolio/generated/detail12-1280.avif 1280w, /portfolio/generated/detail12-1920.avif 1920w, /portfolio/generated/detail12-2048.avif 2048w","alt":"Two-page feature on pharmaceutical spending with a red headline and line chart."},"detail13.webp":{"src":"/portfolio/assets/images/detail13.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail13-400.webp 400w, /portfolio/generated/detail13-800.webp 800w, /portfolio/generated/detail13-1280.webp 1280w, /portfolio/generated/detail13-1920.webp 1920w, /portfolio/generated/detail13-2048.webp 2048w","avif":"/portfolio/generated/detail13-400.avif 400w, /portfolio/generated/detail13-800.avif 800w, /portfolio/generated/detail13-1280.avif 1280w, /portfolio/generated/detail13-1920.avif 1920w, /portfolio/generated/detail13-2048.avif 2048w","alt":"Facing articles with orange and blue headlines and highlighted quotations."},"detail14.webp":{"src":"/portfolio/assets/images/detail14.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail14-400.webp 400w, /portfolio/generated/detail14-800.webp 800w, /portfolio/generated/detail14-1280.webp 1280w, /portfolio/generated/detail14-1920.webp 1920w, /portfolio/generated/detail14-2048.webp 2048w","avif":"/portfolio/generated/detail14-400.avif 400w, /portfolio/generated/detail14-800.avif 800w, /portfolio/generated/detail14-1280.avif 1280w, /portfolio/generated/detail14-1920.avif 1920w, /portfolio/generated/detail14-2048.avif 2048w","alt":"Close-up of the print grid and a yellow-to-red timeline."},"detail15.webp":{"src":"/portfolio/assets/images/detail15.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail15-400.webp 400w, /portfolio/generated/detail15-800.webp 800w, /portfolio/generated/detail15-1280.webp 1280w, /portfolio/generated/detail15-1920.webp 1920w, /portfolio/generated/detail15-2048.webp 2048w","avif":"/portfolio/generated/detail15-400.avif 400w, /portfolio/generated/detail15-800.avif 800w, /portfolio/generated/detail15-1280.avif 1280w, /portfolio/generated/detail15-1920.avif 1920w, /portfolio/generated/detail15-2048.avif 2048w","alt":"Three lay0ut magazine covers arranged on a blue background."},"detail16.webp":{"src":"/portfolio/assets/images/detail16.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail16-400.webp 400w, /portfolio/generated/detail16-800.webp 800w, /portfolio/generated/detail16-1280.webp 1280w, /portfolio/generated/detail16-1920.webp 1920w, /portfolio/generated/detail16-2048.webp 2048w","avif":"/portfolio/generated/detail16-400.avif 400w, /portfolio/generated/detail16-800.avif 800w, /portfolio/generated/detail16-1280.avif 1280w, /portfolio/generated/detail16-1920.avif 1920w, /portfolio/generated/detail16-2048.avif 2048w","alt":"Photographic cover alongside a spread pairing a single column of text with an illustration."},"detail17.webp":{"src":"/portfolio/assets/images/detail17.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail17-400.webp 400w, /portfolio/generated/detail17-800.webp 800w, /portfolio/generated/detail17-1280.webp 1280w, /portfolio/generated/detail17-1920.webp 1920w, /portfolio/generated/detail17-2048.webp 2048w","avif":"/portfolio/generated/detail17-400.avif 400w, /portfolio/generated/detail17-800.avif 800w, /portfolio/generated/detail17-1280.avif 1280w, /portfolio/generated/detail17-1920.avif 1920w, /portfolio/generated/detail17-2048.avif 2048w","alt":"Cover and interior spread with oversized black type and a multicolour image."},"detail18.webp":{"src":"/portfolio/assets/images/detail18.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail18-400.webp 400w, /portfolio/generated/detail18-800.webp 800w, /portfolio/generated/detail18-1280.webp 1280w, /portfolio/generated/detail18-1920.webp 1920w, /portfolio/generated/detail18-2048.webp 2048w","avif":"/portfolio/generated/detail18-400.avif 400w, /portfolio/generated/detail18-800.avif 800w, /portfolio/generated/detail18-1280.avif 1280w, /portfolio/generated/detail18-1920.avif 1920w, /portfolio/generated/detail18-2048.avif 2048w","alt":"Pale blue cover and an interior layout with a cyan image and bold headline."},"detail19.webp":{"src":"/portfolio/assets/images/detail19.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail19-400.webp 400w, /portfolio/generated/detail19-800.webp 800w, /portfolio/generated/detail19-1280.webp 1280w, /portfolio/generated/detail19-1920.webp 1920w, /portfolio/generated/detail19-2048.webp 2048w","avif":"/portfolio/generated/detail19-400.avif 400w, /portfolio/generated/detail19-800.avif 800w, /portfolio/generated/detail19-1280.avif 1280w, /portfolio/generated/detail19-1920.avif 1920w, /portfolio/generated/detail19-2048.avif 2048w","alt":"Wood-grain guitar book cover and open spread with instrument photographs and captions."},"detail20.webp":{"src":"/portfolio/assets/images/detail20.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail20-400.webp 400w, /portfolio/generated/detail20-800.webp 800w, /portfolio/generated/detail20-1280.webp 1280w, /portfolio/generated/detail20-1920.webp 1920w, /portfolio/generated/detail20-2048.webp 2048w","avif":"/portfolio/generated/detail20-400.avif 400w, /portfolio/generated/detail20-800.avif 800w, /portfolio/generated/detail20-1280.avif 1280w, /portfolio/generated/detail20-1920.avif 1920w, /portfolio/generated/detail20-2048.avif 2048w","alt":"Sample interior pages and a grid of Flacowski covers on purple wood."},"detail21.webp":{"src":"/portfolio/assets/images/detail21.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail21-400.webp 400w, /portfolio/generated/detail21-800.webp 800w, /portfolio/generated/detail21-1280.webp 1280w, /portfolio/generated/detail21-1920.webp 1920w, /portfolio/generated/detail21-2048.webp 2048w","avif":"/portfolio/generated/detail21-400.avif 400w, /portfolio/generated/detail21-800.avif 800w, /portfolio/generated/detail21-1280.avif 1280w, /portfolio/generated/detail21-1920.avif 1920w, /portfolio/generated/detail21-2048.avif 2048w","alt":"Cassandra identity and folded poster design over a dark installation view."},"detail22.webp":{"src":"/portfolio/assets/images/detail22.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail22-400.webp 400w, /portfolio/generated/detail22-800.webp 800w, /portfolio/generated/detail22-1280.webp 1280w, /portfolio/generated/detail22-1920.webp 1920w, /portfolio/generated/detail22-2048.webp 2048w","avif":"/portfolio/generated/detail22-400.avif 400w, /portfolio/generated/detail22-800.avif 800w, /portfolio/generated/detail22-1280.avif 1280w, /portfolio/generated/detail22-1920.avif 1920w, /portfolio/generated/detail22-2048.avif 2048w","alt":"Two views of the folded programme showing text panels and the photographic front."},"detail23.webp":{"src":"/portfolio/assets/images/detail23.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail23-400.webp 400w, /portfolio/generated/detail23-800.webp 800w, /portfolio/generated/detail23-1280.webp 1280w, /portfolio/generated/detail23-1920.webp 1920w, /portfolio/generated/detail23-2048.webp 2048w","avif":"/portfolio/generated/detail23-400.avif 400w, /portfolio/generated/detail23-800.avif 800w, /portfolio/generated/detail23-1280.avif 1280w, /portfolio/generated/detail23-1920.avif 1920w, /portfolio/generated/detail23-2048.avif 2048w","alt":"Sócrates logo beside the yellow and teal football festival poster."},"detail24.webp":{"src":"/portfolio/assets/images/detail24.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail24-400.webp 400w, /portfolio/generated/detail24-800.webp 800w, /portfolio/generated/detail24-1280.webp 1280w, /portfolio/generated/detail24-1920.webp 1920w, /portfolio/generated/detail24-2048.webp 2048w","avif":"/portfolio/generated/detail24-400.avif 400w, /portfolio/generated/detail24-800.avif 800w, /portfolio/generated/detail24-1280.avif 1280w, /portfolio/generated/detail24-1920.avif 1920w, /portfolio/generated/detail24-2048.avif 2048w","alt":"Festival programme with a green portrait, event schedule and football illustration."},"detail25.webp":{"src":"/portfolio/assets/images/detail25.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail25-400.webp 400w, /portfolio/generated/detail25-800.webp 800w, /portfolio/generated/detail25-1280.webp 1280w, /portfolio/generated/detail25-1920.webp 1920w, /portfolio/generated/detail25-2048.webp 2048w","avif":"/portfolio/generated/detail25-400.avif 400w, /portfolio/generated/detail25-800.avif 800w, /portfolio/generated/detail25-1280.avif 1280w, /portfolio/generated/detail25-1920.avif 1920w, /portfolio/generated/detail25-2048.avif 2048w","alt":"Life Electronics printed brochures and red-framed technical sheets."},"detail26.webp":{"src":"/portfolio/assets/images/detail26.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail26-400.webp 400w, /portfolio/generated/detail26-800.webp 800w, /portfolio/generated/detail26-1280.webp 1280w, /portfolio/generated/detail26-1920.webp 1920w, /portfolio/generated/detail26-2048.webp 2048w","avif":"/portfolio/generated/detail26-400.avif 400w, /portfolio/generated/detail26-800.avif 800w, /portfolio/generated/detail26-1280.avif 1280w, /portfolio/generated/detail26-1920.avif 1920w, /portfolio/generated/detail26-2048.avif 2048w","alt":"Stacked Life product packaging and a technical device box."},"detail27.webp":{"src":"/portfolio/assets/images/detail27.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail27-400.webp 400w, /portfolio/generated/detail27-800.webp 800w, /portfolio/generated/detail27-1280.webp 1280w, /portfolio/generated/detail27-1920.webp 1920w, /portfolio/generated/detail27-2048.webp 2048w","avif":"/portfolio/generated/detail27-400.avif 400w, /portfolio/generated/detail27-800.avif 800w, /portfolio/generated/detail27-1280.avif 1280w, /portfolio/generated/detail27-1920.avif 1920w, /portfolio/generated/detail27-2048.avif 2048w","alt":"Black, white and red exhibition wordmark with monochrome variations."},"detail28.webp":{"src":"/portfolio/assets/images/detail28.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail28-400.webp 400w, /portfolio/generated/detail28-800.webp 800w, /portfolio/generated/detail28-1280.webp 1280w, /portfolio/generated/detail28-1920.webp 1920w, /portfolio/generated/detail28-2048.webp 2048w","avif":"/portfolio/generated/detail28-400.avif 400w, /portfolio/generated/detail28-800.avif 800w, /portfolio/generated/detail28-1280.avif 1280w, /portfolio/generated/detail28-1920.avif 1920w, /portfolio/generated/detail28-2048.avif 2048w","alt":"Dark exhibition poster with a halftone portrait in a red street frame."},"detail29.webp":{"src":"/portfolio/assets/images/detail29.webp","width":4000,"height":2250,"webp":"/portfolio/generated/detail29-400.webp 400w, /portfolio/generated/detail29-800.webp 800w, /portfolio/generated/detail29-1280.webp 1280w, /portfolio/generated/detail29-1920.webp 1920w, /portfolio/generated/detail29-2048.webp 2048w","avif":"/portfolio/generated/detail29-400.avif 400w, /portfolio/generated/detail29-800.avif 800w, /portfolio/generated/detail29-1280.avif 1280w, /portfolio/generated/detail29-1920.avif 1920w, /portfolio/generated/detail29-2048.avif 2048w","alt":"Exhibition banners, signboards and printed stationery shown in elevation."},"Logo1.webp":{"src":"/portfolio/assets/images/Logo1.webp","width":300,"height":60,"webp":"/portfolio/generated/Logo1-300.webp 300w","avif":"/portfolio/generated/Logo1-300.avif 300w","alt":""},"Logo2.webp":{"src":"/portfolio/assets/images/Logo2.webp","width":701,"height":225,"webp":"/portfolio/generated/Logo2-400.webp 400w, /portfolio/generated/Logo2-701.webp 701w","avif":"/portfolio/generated/Logo2-400.avif 400w, /portfolio/generated/Logo2-701.avif 701w","alt":""},"Logo3.webp":{"src":"/portfolio/assets/images/Logo3.webp","width":500,"height":52,"webp":"/portfolio/generated/Logo3-400.webp 400w, /portfolio/generated/Logo3-500.webp 500w","avif":"/portfolio/generated/Logo3-400.avif 400w, /portfolio/generated/Logo3-500.avif 500w","alt":""},"Logo4.webp":{"src":"/portfolio/assets/images/Logo4.webp","width":534,"height":200,"webp":"/portfolio/generated/Logo4-400.webp 400w, /portfolio/generated/Logo4-534.webp 534w","avif":"/portfolio/generated/Logo4-400.avif 400w, /portfolio/generated/Logo4-534.avif 534w","alt":""},"Logo5.webp":{"src":"/portfolio/assets/images/Logo5.webp","width":400,"height":134,"webp":"/portfolio/generated/Logo5-400.webp 400w","avif":"/portfolio/generated/Logo5-400.avif 400w","alt":""},"Logo6.webp":{"src":"/portfolio/assets/images/Logo6.webp","width":1800,"height":273,"webp":"/portfolio/generated/Logo6-400.webp 400w, /portfolio/generated/Logo6-800.webp 800w, /portfolio/generated/Logo6-1280.webp 1280w, /portfolio/generated/Logo6-1800.webp 1800w","avif":"/portfolio/generated/Logo6-400.avif 400w, /portfolio/generated/Logo6-800.avif 800w, /portfolio/generated/Logo6-1280.avif 1280w, /portfolio/generated/Logo6-1800.avif 1800w","alt":""},"Logo7.webp":{"src":"/portfolio/assets/images/Logo7.webp","width":757,"height":387,"webp":"/portfolio/generated/Logo7-400.webp 400w, /portfolio/generated/Logo7-757.webp 757w","avif":"/portfolio/generated/Logo7-400.avif 400w, /portfolio/generated/Logo7-757.avif 757w","alt":""},"Logo8.webp":{"src":"/portfolio/assets/images/Logo8.webp","width":1177,"height":395,"webp":"/portfolio/generated/Logo8-400.webp 400w, /portfolio/generated/Logo8-800.webp 800w, /portfolio/generated/Logo8-1177.webp 1177w","avif":"/portfolio/generated/Logo8-400.avif 400w, /portfolio/generated/Logo8-800.avif 800w, /portfolio/generated/Logo8-1177.avif 1177w","alt":""},"Logo9.webp":{"src":"/portfolio/assets/images/Logo9.webp","width":177,"height":77,"webp":"/portfolio/generated/Logo9-177.webp 177w","avif":"/portfolio/generated/Logo9-177.avif 177w","alt":""},"Logo10.webp":{"src":"/portfolio/assets/images/Logo10.webp","width":472,"height":237,"webp":"/portfolio/generated/Logo10-400.webp 400w, /portfolio/generated/Logo10-472.webp 472w","avif":"/portfolio/generated/Logo10-400.avif 400w, /portfolio/generated/Logo10-472.avif 472w","alt":""},"Logo12.webp":{"src":"/portfolio/assets/images/Logo12.webp","width":1773,"height":231,"webp":"/portfolio/generated/Logo12-400.webp 400w, /portfolio/generated/Logo12-800.webp 800w, /portfolio/generated/Logo12-1280.webp 1280w, /portfolio/generated/Logo12-1773.webp 1773w","avif":"/portfolio/generated/Logo12-400.avif 400w, /portfolio/generated/Logo12-800.avif 800w, /portfolio/generated/Logo12-1280.avif 1280w, /portfolio/generated/Logo12-1773.avif 1773w","alt":""},"Logo13.webp":{"src":"/portfolio/assets/images/Logo13.webp","width":1299,"height":353,"webp":"/portfolio/generated/Logo13-400.webp 400w, /portfolio/generated/Logo13-800.webp 800w, /portfolio/generated/Logo13-1280.webp 1280w, /portfolio/generated/Logo13-1299.webp 1299w","avif":"/portfolio/generated/Logo13-400.avif 400w, /portfolio/generated/Logo13-800.avif 800w, /portfolio/generated/Logo13-1280.avif 1280w, /portfolio/generated/Logo13-1299.avif 1299w","alt":""},"profile.webp":{"src":"/portfolio/assets/images/profile.webp","width":1298,"height":1294,"webp":"/portfolio/generated/profile-400.webp 400w, /portfolio/generated/profile-800.webp 800w, /portfolio/generated/profile-1280.webp 1280w, /portfolio/generated/profile-1298.webp 1298w","avif":"/portfolio/generated/profile-400.avif 400w, /portfolio/generated/profile-800.avif 800w, /portfolio/generated/profile-1280.avif 1280w, /portfolio/generated/profile-1298.avif 1298w","alt":""}}');
 const config = {
-  base,
+  base: base$1,
   origin,
   indexable,
   email,
@@ -375,9 +375,14 @@ function RollText({ children, className = "" }) {
   ] });
 }
 function Cursor() {
-  const element = useRef(null);
+  const element = useRef(
+    /** @type {HTMLSpanElement | null} */
+    null
+  );
   useEffect(() => {
-    const node = element.current;
+    const current = element.current;
+    if (!current) return;
+    const node = current;
     let frame = 0;
     let x = 0;
     let y = 0;
@@ -398,7 +403,7 @@ function Cursor() {
       node.style.transform = `translate3d(${Math.max(4, left)}px, ${Math.max(4, top)}px, 0)`;
     }
     function move(event) {
-      const label = event.pointerType === "mouse" && !event.buttons && event.target instanceof Element && event.target.closest("[data-cursor]")?.dataset.cursor;
+      const label = event.pointerType === "mouse" && !event.buttons && event.target instanceof Element && event.target.closest("[data-cursor]")?.getAttribute("data-cursor");
       if (!label) {
         if (frame || !node.hidden) hide();
         return;
@@ -412,6 +417,7 @@ function Cursor() {
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", hide, { passive: true });
     window.addEventListener("blur", hide);
+    document.addEventListener("visibilitychange", hide);
     window.addEventListener("scroll", hide, { passive: true, capture: true });
     window.addEventListener("resize", hide);
     root.addEventListener("pointerleave", hide);
@@ -420,66 +426,13 @@ function Cursor() {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", hide);
       window.removeEventListener("blur", hide);
+      document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("scroll", hide, true);
       window.removeEventListener("resize", hide);
       root.removeEventListener("pointerleave", hide);
     };
   }, []);
   return /* @__PURE__ */ jsx("span", { ref: element, hidden: true, "aria-hidden": true, className: "cursor-ring" });
-}
-function Modal({ id, title, open, onClose, children, onNavigate }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!open) return;
-    const opener = document.activeElement;
-    node.showModal();
-    node.querySelector("button").focus();
-    return () => {
-      node.close();
-      if (opener?.isConnected && (document.activeElement === document.body || document.activeElement === opener))
-        opener.focus({ preventScroll: true });
-    };
-  }, [open]);
-  function keys(event) {
-    if (event.key === "Tab") {
-      const els = Array.from(ref.current.querySelectorAll("a[href],button:not(:disabled)")).filter(
-        (el) => el.getClientRects().length
-      );
-      const first = els[0], last = els.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    } else if (event.key === "ArrowRight") onNavigate?.(1);
-    else if (event.key === "ArrowLeft") onNavigate?.(-1);
-  }
-  return /* @__PURE__ */ jsx(
-    "dialog",
-    {
-      id,
-      ref,
-      "aria-labelledby": id + "-title",
-      onKeyDown: keys,
-      onCancel: (e) => {
-        e.preventDefault();
-        onClose();
-      },
-      onClick: (e) => {
-        if (e.target === ref.current) onClose();
-      },
-      children: /* @__PURE__ */ jsxs("div", { className: "dialog-inner", children: [
-        /* @__PURE__ */ jsxs("div", { className: "dialog-head", children: [
-          /* @__PURE__ */ jsx("h2", { className: "type-meta", id: id + "-title", children: title }),
-          /* @__PURE__ */ jsx("button", { className: "icon-button", type: "button", "aria-label": "Close", onClick: onClose, children: /* @__PURE__ */ jsx(X, { "aria-hidden": true, size: 24 }) })
-        ] }),
-        open && children
-      ] })
-    }
-  );
 }
 const KEY = "reduce-motion";
 const listeners = /* @__PURE__ */ new Set();
@@ -539,7 +492,147 @@ function useReady() {
   useEffect(() => setReady(true), []);
   return ready;
 }
-const menuLinks = LINKS.filter(([to]) => to !== "/");
+const base = "https://local.invalid/";
+const invalid = (s) => /[\\\u0000-\u001f\u007f]/u.test(s) || s.startsWith("//");
+function webURL(raw, local = false) {
+  const value = raw?.trim();
+  if (!value || invalid(value)) return;
+  try {
+    const url = new URL(value, base);
+    if (url.username || url.password || url.protocol !== "https:") return;
+    if (/^https:\/\//i.test(value)) return url.href;
+    if (local && url.origin === new URL(base).origin && !/^[a-z][a-z\d+.\-]*:/i.test(value))
+      return value;
+  } catch {
+    return;
+  }
+}
+function internal(path) {
+  return path.startsWith("/") && !invalid(path) && !/%(?:0a|0d|5c)/i.test(path);
+}
+function plainClick(event) {
+  return !event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
+const contactEmail = EMAIL && /^[^\s@?&#%:,;<>]+@[^\s@?&#%:,;<>]+\.[^\s@?&#%:,;<>]+$/u.test(EMAIL) && !invalid(EMAIL) ? EMAIL : "";
+const socials = SOCIALS.flatMap(({ name, href }) => {
+  const link = webURL(href);
+  return link ? [{ name, href: link }] : [];
+});
+const navLinks = LINKS.filter(([to]) => internal(to));
+const archiveLink = webURL(ARCHIVE);
+const cvLink = webURL(CV_URL, true);
+function asset(file) {
+  if (!Object.hasOwn(config.media, file)) return;
+  const media2 = config.media[file];
+  return media2 && webURL(media2.src, true) ? media2 : void 0;
+}
+function ExternalLink({ href, children, className }) {
+  const safe = webURL(href, true);
+  if (!safe) return null;
+  return /* @__PURE__ */ jsxs("a", { className, href: safe, target: "_blank", rel: "noopener noreferrer", children: [
+    children,
+    " ",
+    /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true }),
+    /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" })
+  ] });
+}
+function Wordmark({ current = false }) {
+  return /* @__PURE__ */ jsxs(
+    Link,
+    {
+      to: "/",
+      className: "nav-wordmark",
+      "aria-label": NAME + ", home",
+      "aria-current": current ? "page" : void 0,
+      children: [
+        NAME.toLowerCase(),
+        /* @__PURE__ */ jsx("span", { className: "wordmark-mark", "aria-hidden": true, children: "." })
+      ]
+    }
+  );
+}
+function canDialog() {
+  return typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function";
+}
+function Dialog({ id, title, open, onClose, onNavigate, children }) {
+  const element = useRef(
+    /** @type {HTMLDialogElement | null} */
+    null
+  );
+  const close = useRef(
+    /** @type {HTMLButtonElement | null} */
+    null
+  );
+  useEffect(() => {
+    const dialog = element.current;
+    if (!open || !dialog || !canDialog()) return;
+    const origin2 = document.activeElement;
+    if (!dialog.open) dialog.showModal();
+    close.current?.focus({ preventScroll: true });
+    return () => {
+      const restore = dialog.contains(document.activeElement);
+      if (dialog.open) dialog.close();
+      if (restore && origin2 instanceof HTMLElement && origin2.isConnected)
+        origin2.focus({ preventScroll: true });
+    };
+  }, [open]);
+  function onKeyDown(event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Tab") {
+      const targets = (
+        /** @type {NodeListOf<HTMLElement>} */
+        event.currentTarget.querySelectorAll('a[href],button:enabled,[tabindex="0"]')
+      );
+      const first = targets[0], last = targets[targets.length - 1];
+      if (event.shiftKey && first === document.activeElement) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && last === document.activeElement) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+    if (!onNavigate || event.shiftKey) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      onNavigate(event.key === "ArrowRight" ? 1 : -1);
+    }
+  }
+  return /* @__PURE__ */ jsx(
+    "dialog",
+    {
+      id,
+      ref: element,
+      onKeyDown,
+      "aria-labelledby": open ? id + "-title" : void 0,
+      onCancel: (event) => {
+        event.preventDefault();
+        onClose();
+      },
+      onClick: (event) => {
+        if (event.target === event.currentTarget) onClose();
+      },
+      children: open && /* @__PURE__ */ jsxs("div", { className: "dialog-inner", children: [
+        /* @__PURE__ */ jsxs("div", { className: "dialog-head", children: [
+          /* @__PURE__ */ jsx("h2", { id: id + "-title", className: "type-project", children: title }),
+          /* @__PURE__ */ jsx(
+            "button",
+            {
+              ref: close,
+              className: "icon-button",
+              type: "button",
+              "aria-label": "Close dialog",
+              onClick: onClose,
+              children: /* @__PURE__ */ jsx(X, { "aria-hidden": true, size: 22 })
+            }
+          )
+        ] }),
+        children
+      ] })
+    }
+  );
+}
+const menuLinks = navLinks.filter(([to]) => to !== "/");
 const normalize = (path) => path.replace(/\/+$/, "") || "/";
 function skipToContent(event) {
   const main = document.getElementById("main");
@@ -576,13 +669,13 @@ function Navbar({ page }) {
   const links = menuLinks.map(([to, label]) => {
     const target = normalize(to);
     const contact = target === "/contact";
-    const inProjects = target === "/projects" && (page?.project || path.startsWith("/projects/"));
+    const inProjects = target === "/projects" && (Boolean(page?.project) || path.startsWith("/projects/"));
     return /* @__PURE__ */ jsxs(
       Link,
       {
         to,
         onClick: (event) => {
-          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
+          if (plainClick(event)) close();
         },
         "aria-current": inProjects ? "location" : path === target ? "page" : void 0,
         className: contact ? "nav-contact" : "nav-link",
@@ -598,26 +691,17 @@ function Navbar({ page }) {
     /* @__PURE__ */ jsx("a", { className: "skip", href: "#main", onClick: skipToContent, children: "Skip to content" }),
     /* @__PURE__ */ jsxs("header", { className: "site-nav", children: [
       /* @__PURE__ */ jsxs("nav", { "aria-label": "Main", className: "site-container nav-inner", children: [
-        /* @__PURE__ */ jsxs(
-          Link,
-          {
-            to: "/",
-            className: "nav-wordmark",
-            "aria-label": NAME + ", home",
-            "aria-current": path === "/" ? "page" : void 0,
-            children: [
-              "alberto scalia",
-              /* @__PURE__ */ jsx("span", { className: "wordmark-mark", "aria-hidden": true, children: "." })
-            ]
-          }
-        ),
+        /* @__PURE__ */ jsx(Wordmark, { current: path === "/" }),
         /* @__PURE__ */ jsx("div", { className: "desktop-nav-links", children: links }),
-        ready ? /* @__PURE__ */ jsxs(
+        ready && canDialog() ? /* @__PURE__ */ jsxs(
           "button",
           {
             type: "button",
             className: "menu-toggle",
-            onClick: () => setOpen(true),
+            onClick: (event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setOpen(true);
+            },
             "aria-expanded": open,
             "aria-haspopup": "dialog",
             "aria-controls": open ? "mobile-menu" : void 0,
@@ -626,16 +710,348 @@ function Navbar({ page }) {
               /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
             ]
           }
-        ) : /* @__PURE__ */ jsx(Link, { to: "/projects/", className: "menu-toggle", children: "Projects" })
+        ) : /* @__PURE__ */ jsxs("details", { className: "native-menu", children: [
+          /* @__PURE__ */ jsxs("summary", { className: "menu-toggle", children: [
+            "Menu ",
+            /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
+          ] }),
+          /* @__PURE__ */ jsx("div", { children: links })
+        ] }, key)
       ] }),
       !reduce && /* @__PURE__ */ jsx("div", { className: "progress", "aria-hidden": true })
     ] }),
-    /* @__PURE__ */ jsx(Modal, { id: "mobile-menu", title: "Menu", open, onClose: close, children: /* @__PURE__ */ jsx("nav", { "aria-label": "Mobile", children: links }) }),
+    /* @__PURE__ */ jsx(Dialog, { id: "mobile-menu", title: "Menu", open, onClose: close, children: /* @__PURE__ */ jsx("nav", { "aria-label": "Mobile", children: links }) }),
     fine && !reduce && !open && /* @__PURE__ */ jsx(Cursor, {}, key)
   ] });
 }
+const homeMeta = {
+  path: "/",
+  title: NAME + " — Visual Designer in Italy",
+  kind: "WebPage",
+  description: "Books, identities, packaging and interfaces by " + NAME + ", an independent visual designer based in Italy. Explore selected projects and collaborations."
+};
+const bioMeta = {
+  path: "/bio/",
+  title: "About & CV — " + NAME,
+  kind: "ProfilePage",
+  cover: "profile.webp",
+  description: "Explore the experience, education, skills and tools of " + NAME + ", a visual designer working with publishers, brands and digital teams."
+};
+const contactMeta = {
+  path: "/contact/",
+  title: "Contact — " + NAME,
+  kind: "ContactPage",
+  description: "Contact " + NAME + " to discuss a design project, a collaboration or a role. Share your brief, timing and contact details."
+};
+function archiveMeta(items) {
+  return {
+    path: "/projects/",
+    title: "Design projects — " + NAME,
+    kind: "CollectionPage",
+    items,
+    description: "Browse the design portfolio of " + NAME + " by discipline, from editorial work and visual identities to packaging and interfaces."
+  };
+}
+function projectMeta(project2, path) {
+  return {
+    path,
+    kind: "ItemPage",
+    title: project2.title + " — " + NAME,
+    cover: project2.image,
+    description: project2.subtitle?.trim() || project2.constraint?.trim() || project2.title + ", a design project by " + NAME + ". Explore the brief, the decisions and the outcome."
+  };
+}
+const safeJSON = (object) => JSON.stringify(object).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+function tags(page, options) {
+  const root = new URL(options.origin);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(root.hostname);
+  if (root.protocol !== "https:" && !(local && root.protocol === "http:") || root.username || root.password || !internal(page.path)) {
+    throw new Error("Provide a trusted public origin and a root-relative route.");
+  }
+  const home = root.origin + "/";
+  const url = new URL(page.path, home);
+  url.search = "";
+  url.hash = "";
+  const canonical = url.href;
+  const cover = page.cover ? asset(page.cover) : void 0;
+  const src = webURL(cover?.src || options.shareImage, true);
+  const image = src ? new URL(src, canonical).href : void 0;
+  const alt = cover ? cover.alt || page.title : options.shareAlt || NAME + " — Visual Designer";
+  const person2 = { "@id": home + "#person" };
+  const site = { "@id": home + "#site" };
+  const content = { "@id": canonical + "#work" };
+  const list = { "@id": canonical + "#list" };
+  const { title, description, kind } = page;
+  const common = { name: title, description, url: canonical, inLanguage: "en-GB", image };
+  const graph2 = [
+    { "@type": "WebSite", ...site, url: home, name: NAME, publisher: person2, inLanguage: "en-GB" },
+    {
+      "@type": "Person",
+      ...person2,
+      name: NAME,
+      jobTitle: "Visual Designer",
+      url: home,
+      sameAs: socials.map((s) => s.href)
+    },
+    {
+      "@type": kind,
+      "@id": canonical + "#page",
+      ...common,
+      isPartOf: site,
+      about: person2,
+      mainEntity: kind === "ItemPage" ? content : page.items ? list : kind === "ProfilePage" ? person2 : void 0,
+      breadcrumb: canonical !== home ? { "@id": canonical + "#breadcrumbs" } : void 0
+    }
+  ];
+  if (kind === "ItemPage")
+    graph2.push({ "@type": "CreativeWork", ...content, ...common, creator: person2 });
+  if (page.items)
+    graph2.push({
+      "@type": "ItemList",
+      ...list,
+      itemListElement: page.items.filter((item) => internal(item.path)).map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        url: new URL(item.path, home).href
+      }))
+    });
+  if (canonical !== home) {
+    const trail = [{ name: "Home", item: home }];
+    if (kind === "ItemPage") trail.push({ name: "Projects", item: home + "projects/" });
+    trail.push({ name: title, item: canonical });
+    graph2.push({
+      "@type": "BreadcrumbList",
+      "@id": canonical + "#breadcrumbs",
+      itemListElement: trail.map((v, i) => ({ "@type": "ListItem", position: i + 1, ...v }))
+    });
+  }
+  const entries = {
+    description,
+    author: NAME,
+    "og:type": "website",
+    "og:locale": "en_GB",
+    "og:site_name": NAME,
+    "og:title": title,
+    "og:description": description,
+    "og:url": canonical,
+    "twitter:card": image ? "summary_large_image" : "summary",
+    "twitter:title": title,
+    "twitter:description": description
+  };
+  if (image) {
+    entries["og:image"] = image;
+    entries["og:image:alt"] = alt;
+    entries["twitter:image"] = image;
+    entries["twitter:image:alt"] = alt;
+    if (cover?.width && cover.height) {
+      entries["og:image:width"] = String(cover.width);
+      entries["og:image:height"] = String(cover.height);
+    }
+  }
+  const result = [
+    { name: "title", attrs: {}, text: title },
+    { name: "link", attrs: { rel: "canonical", href: canonical } }
+  ];
+  for (const [key, value] of Object.entries(entries)) {
+    result.push({
+      name: "meta",
+      attrs: { [key.startsWith("og:") ? "property" : "name"]: key, content: value }
+    });
+  }
+  result.push({
+    name: "script",
+    attrs: { type: "application/ld+json" },
+    text: safeJSON({ "@context": "https://schema.org", "@graph": graph2 })
+  });
+  return result;
+}
+function usePageHead(page) {
+  useEffect(() => {
+    const { siteOrigin, shareImage, shareAlt } = document.documentElement.dataset;
+    const origin2 = siteOrigin || location.origin;
+    let list;
+    try {
+      list = tags(page, { origin: origin2, shareImage, shareAlt });
+    } catch {
+      const previous2 = document.title;
+      document.title = page.title;
+      return () => {
+        document.title = previous2;
+      };
+    }
+    const selectors = [
+      "[data-portfolio-head]",
+      "title",
+      'link[rel="canonical"]',
+      'meta[name="description"]',
+      'meta[name="author"]',
+      ...[
+        "type",
+        "locale",
+        "site_name",
+        "title",
+        "description",
+        "url",
+        "image",
+        "image:alt",
+        "image:width",
+        "image:height"
+      ].map((key) => 'meta[property="og:' + key + '"]'),
+      ...["card", "title", "description", "image", "image:alt"].map(
+        (key) => 'meta[name="twitter:' + key + '"]'
+      )
+    ];
+    const previous = Array.from(document.head.querySelectorAll(selectors.join(",")));
+    const replacements = previous.map((node) => {
+      const slot = document.createComment("portfolio");
+      node.replaceWith(slot);
+      return { node, slot };
+    });
+    const nodes = list.map(({ name, attrs, text }) => {
+      const element = document.createElement(name);
+      element.dataset.portfolioHead = "";
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (text !== void 0) element.textContent = text;
+      return element;
+    });
+    document.head.append(...nodes);
+    return () => {
+      nodes.forEach((el) => el.remove());
+      replacements.forEach(({ node, slot }) => slot.replaceWith(node));
+    };
+  }, [page]);
+}
+const number = (value) => String(value).padStart(2, "0");
+function Period() {
+  return /* @__PURE__ */ jsx("span", { className: "hero-period", "aria-hidden": true, children: "." });
+}
+function SectionTitle({ id, children }) {
+  return /* @__PURE__ */ jsxs("h2", { id, className: "type-display", children: [
+    children,
+    /* @__PURE__ */ jsx(Period, {})
+  ] });
+}
+function ErrorPanel({ retry }) {
+  const title = useRef(
+    /** @type {HTMLHeadingElement | null} */
+    null
+  );
+  useEffect(() => {
+    title.current?.focus();
+  }, []);
+  return /* @__PURE__ */ jsxs("section", { className: "site-container page-shell", children: [
+    /* @__PURE__ */ jsx("h1", { className: "type-section", tabIndex: -1, ref: title, children: "This page couldn’t be displayed." }),
+    /* @__PURE__ */ jsx("p", { children: "Try again or reload the page." }),
+    /* @__PURE__ */ jsxs("div", { className: "boundary-actions", children: [
+      /* @__PURE__ */ jsx("button", { className: "text-link", type: "button", onClick: retry, children: "Try again" }),
+      /* @__PURE__ */ jsx("button", { className: "text-link", type: "button", onClick: () => window.location.reload(), children: "Reload page" })
+    ] })
+  ] });
+}
+class CatchRender extends Component {
+  /** @override */
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  /** @override */
+  render() {
+    return this.state.failed ? /* @__PURE__ */ jsx(ErrorPanel, { retry: () => this.setState({ failed: false }) }) : this.props.children;
+  }
+}
+function PageBoundary({ children }) {
+  const { pathname } = useLocation();
+  return /* @__PURE__ */ jsx(CatchRender, { children: /* @__PURE__ */ jsx(
+    Suspense,
+    {
+      fallback: /* @__PURE__ */ jsx("div", { className: "site-container page-shell", role: "status", children: "Loading page…" }),
+      children
+    }
+  ) }, pathname);
+}
+const pending = /* @__PURE__ */ new Map();
+let observer;
+function observe(node, show) {
+  if (!observer)
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) pending.get(entry.target)?.(entry);
+    });
+  let first = true;
+  function stop() {
+    if (pending.get(node) !== receive) return;
+    pending.delete(node);
+    observer?.unobserve(node);
+    if (!pending.size) {
+      observer?.disconnect();
+      observer = void 0;
+    }
+  }
+  function receive(entry) {
+    const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
+    if (first && entry.boundingClientRect.top < bottom) {
+      stop();
+      return;
+    }
+    first = false;
+    if (!entry.isIntersecting) return;
+    stop();
+    if (!document.hidden && !node.matches(":focus-within")) show();
+  }
+  pending.set(node, receive);
+  observer.observe(node);
+  return stop;
+}
+function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest }) {
+  const ref = useRef(
+    /** @type {HTMLElement | null} */
+    null
+  );
+  const reduce = useMotionPref();
+  useEffect(() => {
+    const node = ref.current;
+    if (reduce || !window.IntersectionObserver || !node?.animate) return;
+    let animation;
+    const cancel = () => animation?.cancel();
+    const stop = observe(node, () => {
+      const style = getComputedStyle(node);
+      const duration = Number.parseFloat(style.getPropertyValue("--motion-reveal"));
+      if (!(duration > 0)) return;
+      animation = node.animate([{ transform: "translateY(14px)" }, { transform: "none" }], {
+        duration,
+        delay: Number.isFinite(delay) ? Math.max(0, Math.min(delay * 1e3, 120)) : 0,
+        easing: style.getPropertyValue("--site-ease").trim() || "ease-out",
+        fill: "backwards"
+      });
+      node.addEventListener("focusin", cancel, { once: true });
+      animation.onfinish = () => node.removeEventListener("focusin", cancel);
+    });
+    return () => {
+      stop();
+      node.removeEventListener("focusin", cancel);
+      cancel();
+    };
+  }, [Tag, reduce, delay]);
+  return /* @__PURE__ */ jsx(
+    Tag,
+    {
+      ref: (
+        /** @param {HTMLElement | null} node */
+        ((node) => {
+          ref.current = node;
+        })
+      ),
+      className: ("reveal " + className).trim(),
+      ...rest,
+      children
+    }
+  );
+}
 function Magnetic({ children, strength = 0.16 }) {
-  const ref = useRef(null);
+  const ref = useRef(
+    /** @type {HTMLSpanElement | null} */
+    null
+  );
   const frame = useRef(0);
   const reduce = useMotionPref();
   const reset = useCallback(() => {
@@ -648,7 +1064,7 @@ function Magnetic({ children, strength = 0.16 }) {
     return () => cancelAnimationFrame(frame.current);
   }, [reduce, reset]);
   function move({ currentTarget, clientX, clientY, pointerType }) {
-    if (reduce || pointerType !== "mouse") return;
+    if (reduce || pointerType !== "mouse" || !Number.isFinite(strength)) return;
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       if (!ref.current) return;
@@ -714,65 +1130,6 @@ function Heading({ label, children, title }) {
     /* @__PURE__ */ jsx("div", { className: "reading-copy", children })
   ] });
 }
-const pending = /* @__PURE__ */ new WeakMap();
-let observer;
-function observe(element, reveal) {
-  if (!observer) {
-    observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) pending.get(entry.target)?.(entry);
-    });
-  }
-  function stop() {
-    pending.delete(element);
-    observer.unobserve(element);
-  }
-  let initial = true;
-  pending.set(element, (entry) => {
-    const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
-    if (initial && entry.boundingClientRect.top < bottom) {
-      stop();
-      return;
-    }
-    initial = false;
-    if (!entry.isIntersecting) return;
-    stop();
-    if (!document.hidden && !element.matches(":focus-within")) reveal();
-  });
-  observer.observe(element);
-  return stop;
-}
-function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest }) {
-  const ref = useRef(null);
-  const reduce = useMotionPref();
-  useEffect(() => {
-    const element = ref.current;
-    if (reduce || !window.IntersectionObserver || !element?.animate) return;
-    let animation;
-    const cancel = () => animation?.cancel();
-    const stop = observe(element, () => {
-      animation = element.animate(
-        [
-          { transform: "translateY(14px)", opacity: 0.8 },
-          { transform: "none", opacity: 1 }
-        ],
-        {
-          easing: "cubic-bezier(.16,1,.3,1)",
-          duration: 460,
-          delay: Math.max(0, Math.min(delay * 1e3, 120)),
-          fill: "backwards"
-        }
-      );
-      element.addEventListener("focusin", cancel, { once: true });
-      animation.onfinish = () => element.removeEventListener("focusin", cancel);
-    });
-    return () => {
-      stop();
-      element.removeEventListener("focusin", cancel);
-      cancel();
-    };
-  }, [Tag, reduce, delay]);
-  return /* @__PURE__ */ jsx(Tag, { ref, className: ("reveal " + className).trim(), ...rest, children });
-}
 function DisciplineSign({ id, className = "folio-discipline-sign" }) {
   return /* @__PURE__ */ jsx(
     "svg",
@@ -797,6 +1154,7 @@ function DisciplineSign({ id, className = "folio-discipline-sign" }) {
   );
 }
 function Manifesto({ items = disciplines }) {
+  if (!items.length) return null;
   return /* @__PURE__ */ jsxs(
     "section",
     {
@@ -805,10 +1163,7 @@ function Manifesto({ items = disciplines }) {
       "aria-labelledby": "approach-title",
       children: [
         /* @__PURE__ */ jsx(Index, { number: "03", name: "Expertise", detail: "Disciplines" }),
-        /* @__PURE__ */ jsxs("h2", { id: "approach-title", className: "type-display", children: [
-          "How I work",
-          /* @__PURE__ */ jsx("span", { className: "hero-period", "aria-hidden": true, children: "." })
-        ] }),
+        /* @__PURE__ */ jsx(SectionTitle, { id: "approach-title", children: "How I work" }),
         /* @__PURE__ */ jsx("div", { className: "folio-disciplines-grid", children: items.map(({ id, label, title, copy }, index) => /* @__PURE__ */ jsxs(Reveal, { as: "article", className: "folio-discipline-card", delay: index * 0.045, children: [
           /* @__PURE__ */ jsxs("div", { className: "discipline-heading", children: [
             /* @__PURE__ */ jsx(DisciplineSign, { id }),
@@ -818,7 +1173,7 @@ function Manifesto({ items = disciplines }) {
             ] })
           ] }),
           /* @__PURE__ */ jsx("h3", { className: "type-project", children: label }),
-          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: copy }),
+          copy && /* @__PURE__ */ jsx("p", { className: "reading-copy", children: copy }),
           /* @__PURE__ */ jsx(Action, { to: "/projects/?discipline=" + encodeURIComponent(id), children: "View " + (id === "ui" ? "digital" : (title || label).toLowerCase()) + " work" })
         ] }, id)) })
       ]
@@ -847,7 +1202,10 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23"
 });
 function LocalTime({ className = "" }) {
-  const [now, setNow] = useState(null);
+  const [now, setNow] = useState(
+    /** @type {Date | null} */
+    null
+  );
   useEffect(() => {
     let timer;
     function sync() {
@@ -890,8 +1248,14 @@ function HeroMark({ active }) {
   ] });
 }
 function HeroParallax({ items = disciplines }) {
-  const [hovered, setHovered] = useState(null);
-  const [focused, setFocused] = useState(null);
+  const [hovered, setHovered] = useState(
+    /** @type {string | null} */
+    null
+  );
+  const [focused, setFocused] = useState(
+    /** @type {string | null} */
+    null
+  );
   return /* @__PURE__ */ jsxs("section", { className: "site-container folio-hero", "aria-labelledby": "hero-title", children: [
     /* @__PURE__ */ jsxs("div", { className: "folio-hero-top type-meta", children: [
       /* @__PURE__ */ jsx("span", { children: "Independent designer" }),
@@ -906,8 +1270,8 @@ function HeroParallax({ items = disciplines }) {
           /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "hero-period", children: "." })
         ] })
       ] }),
-      /* @__PURE__ */ jsx(HeroMark, { active: hovered || focused }),
-      /* @__PURE__ */ jsx("nav", { className: "folio-disciplines type-meta", "aria-label": "Projects by discipline", children: items.map(({ id, label }, i) => /* @__PURE__ */ jsxs(
+      /* @__PURE__ */ jsx(HeroMark, { active: focused || hovered }),
+      items.length > 0 && /* @__PURE__ */ jsx("nav", { className: "folio-disciplines type-meta", "aria-label": "Projects by discipline", children: items.map(({ id, label }, i) => /* @__PURE__ */ jsxs(
         Link,
         {
           to: "/projects/?discipline=" + encodeURIComponent(id),
@@ -915,12 +1279,13 @@ function HeroParallax({ items = disciplines }) {
             if (event.pointerType === "mouse") setHovered(id);
           },
           onPointerLeave: () => setHovered(null),
+          onPointerCancel: () => setHovered(null),
           onFocus: (event) => {
             if (event.target.matches(":focus-visible")) setFocused(id);
           },
           onBlur: () => setFocused(null),
           children: [
-            /* @__PURE__ */ jsx("span", { className: "discipline-number", "aria-hidden": true, children: String(i + 1).padStart(2, "0") }),
+            /* @__PURE__ */ jsx("span", { className: "discipline-number", "aria-hidden": true, children: number(i + 1) }),
             /* @__PURE__ */ jsx("span", { className: "discipline-name", children: label }),
             /* @__PURE__ */ jsx(ArrowUpRight, { size: 16, "aria-hidden": true })
           ]
@@ -936,7 +1301,11 @@ function HeroParallax({ items = disciplines }) {
       ] }),
       /* @__PURE__ */ jsx("p", { className: "folio-hero-intro", children: "I’m Alberto Scalia. I design books, identities, packaging and interfaces that help people find their way through complex information." }),
       /* @__PURE__ */ jsxs("div", { className: "folio-hero-actions", children: [
-        /* @__PURE__ */ jsx(Action, { to: "/#work", primary: true, icon: ArrowDown, children: "Explore my work" }),
+        /* @__PURE__ */ jsxs("a", { className: "site-action primary-action", href: "#work", children: [
+          "Explore my work",
+          " ",
+          /* @__PURE__ */ jsx("span", { className: "action-icon", children: /* @__PURE__ */ jsx(ArrowDown, { "aria-hidden": true, size: 19 }) })
+        ] }),
         /* @__PURE__ */ jsx(Action, { to: "/bio/", children: "About me" })
       ] })
     ] })
@@ -1004,10 +1373,10 @@ function StudioAbout() {
               {
                 file: "profile.webp",
                 alt: "Portrait of Alberto Scalia",
-                sizes: "(max-width: 480px) 90vw, (max-width: 767px) 416px, (min-width: 1600px) 510px, 32vw",
+                sizes: "(max-width: 480px) 88vw, (max-width: 767px) 416px, (min-width: 1600px) 490px, 31vw",
                 fallback: /* @__PURE__ */ jsxs(Fragment, { children: [
                   /* @__PURE__ */ jsx(Guides, {}),
-                  /* @__PURE__ */ jsxs("span", { className: "studio-portrait-fallback", "aria-hidden": true, children: [
+                  /* @__PURE__ */ jsxs("span", { className: "studio-portrait-fallback", "aria-hidden": "true", children: [
                     "AS",
                     /* @__PURE__ */ jsx("span", { children: "." })
                   ] })
@@ -1074,12 +1443,52 @@ function IndexArt({ project: project2 }) {
     ] })
   ] });
 }
-const number = (n) => String(n).padStart(2, "0");
-const filters = [{ id: "", title: "All" }, ...disciplines].map(({ id, title, label }) => ({
-  id,
-  label: title || label,
-  count: id ? projects.filter((project2) => project2.group === id).length : projects.length
-}));
+const byGroup = /* @__PURE__ */ new Map();
+for (const project2 of projects) {
+  const group = byGroup.get(project2.group);
+  if (group) group.push(project2);
+  else byGroup.set(project2.group, [project2]);
+}
+const filters = [
+  { id: "", label: "All", count: projects.length },
+  ...disciplines.map(({ id, title, label }) => ({
+    id,
+    label: title || label,
+    count: byGroup.get(id)?.length ?? 0
+  }))
+];
+function selection(query2) {
+  const id = filterOf(query2);
+  const current = filters.some((item) => item.id === id) && id ? id : "";
+  return {
+    current,
+    compact: query2.get("view") === "list",
+    visible: current ? byGroup.get(current) ?? [] : projects
+  };
+}
+function archiveReturn(state) {
+  const input = state && typeof state === "object" ? state : {};
+  const current = "filter" in input ? input.filter : void 0;
+  const filter = filters.find((item) => item.id && item.id === current);
+  const list = "view" in input && input.view === "list";
+  const query2 = new URLSearchParams();
+  if (filter) query2.set("discipline", filter.id);
+  if (list) query2.set("view", "list");
+  const suffix = query2.toString();
+  return { filter, list, back: "/projects/" + (suffix ? "?" + suffix : "") };
+}
+function relatedTo(project2) {
+  const start = projects.findIndex((item) => item.slug === project2.slug);
+  const same = [];
+  const others = [];
+  for (let offset = 1; offset <= projects.length && same.length < 2; offset++) {
+    const item = projects[(start + offset) % projects.length];
+    if (!item || item.slug === project2.slug) continue;
+    if (item.group === project2.group) same.push(item);
+    else if (others.length < 2) others.push(item);
+  }
+  return same.concat(others).slice(0, 2);
+}
 function coverSizes(compact, featuredCard, index) {
   if (compact) return "(max-width: 767px) 76px, 128px";
   if (!featuredCard) return "(max-width: 767px) 92vw, (min-width: 1600px) 718px, 45vw";
@@ -1096,17 +1505,20 @@ function ProjectCard({
   returnView = compact ? "list" : "grid"
 }) {
   const Title = archive ? "h2" : "h3";
+  const path = projectURL(project2);
+  if (!internal(path)) return null;
+  const cover = asset(project2.image);
   return /* @__PURE__ */ jsx(Reveal, { as: "article", className: "studio-project-card", children: /* @__PURE__ */ jsxs(
     Link,
     {
-      to: projectURL(project2),
+      to: path,
       id: "card-" + project2.slug,
       className: "studio-project-link",
       state: { filter, view: returnView },
       "data-cursor": compact ? void 0 : "View",
       children: [
         /* @__PURE__ */ jsxs("div", { className: "project-cover", children: [
-          /* @__PURE__ */ jsx(
+          cover ? /* @__PURE__ */ jsx(
             Media,
             {
               file: project2.image,
@@ -1116,8 +1528,8 @@ function ProjectCard({
               sizes: coverSizes(compact, featuredCard, index),
               fallback: /* @__PURE__ */ jsx(IndexArt, { project: project2 })
             }
-          ),
-          !compact && !featuredCard && config.media[project2.image] && /* @__PURE__ */ jsxs("span", { className: "folio-cover-number type-meta", "aria-hidden": true, children: [
+          ) : /* @__PURE__ */ jsx(IndexArt, { project: project2 }),
+          !compact && !featuredCard && cover && /* @__PURE__ */ jsxs("span", { className: "folio-cover-number type-meta", "aria-hidden": true, children: [
             "/",
             numberOf(project2)
           ] })
@@ -1140,66 +1552,233 @@ function ProjectCard({
     }
   ) });
 }
-function GalleryImage({ src, alt, onNavigate }) {
-  const [failed, setFailed] = useState(false);
-  const start = useRef(null);
-  function swipe(event) {
-    const origin2 = start.current;
-    start.current = null;
-    if (!origin2 || event.touches.length || event.changedTouches.length !== 1) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - origin2.clientX;
-    const dy = end.clientY - origin2.clientY;
-    if (window.visualViewport?.scale > 1 || Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5)
-      return;
-    event.stopPropagation();
-    onNavigate(dx < 0 ? 1 : -1);
+function SelectedWork() {
+  return /* @__PURE__ */ jsxs(
+    "section",
+    {
+      id: "work",
+      "aria-labelledby": "work-title",
+      tabIndex: -1,
+      className: "site-container studio-section studio-selected",
+      children: [
+        /* @__PURE__ */ jsx(Index, { number: "02", name: "Projects", detail: "Selection" }),
+        /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
+          /* @__PURE__ */ jsx(SectionTitle, { id: "work-title", children: "Selected work" }),
+          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "A selection of digital products, publications, visual identities and packaging." })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { id: "project-results", className: "studio-project-grid studio-feature-grid", children: [
+          featured.map((project2, index) => /* @__PURE__ */ jsx(ProjectCard, { project: project2, index, featuredCard: true }, project2.slug)),
+          !featured.length && /* @__PURE__ */ jsx("p", { className: "wide", children: "Visit the archive for the full list of projects." })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "studio-work-end", children: /* @__PURE__ */ jsx(Action, { to: "/projects/", primary: true, children: "All projects" }) })
+      ]
+    }
+  );
+}
+function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
+  return /* @__PURE__ */ jsxs("div", { className: "archive-tools", children: [
+    /* @__PURE__ */ jsx("div", { className: "work-filters", role: "group", "aria-label": "Filter projects by discipline", children: filters.map(({ id, label, count }) => /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        className: "work-filter",
+        disabled: !ready,
+        "aria-pressed": current === id,
+        "aria-controls": "project-results",
+        onClick: () => onChange("discipline", id),
+        children: [
+          label,
+          " ",
+          /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: number(count) })
+        ]
+      },
+      id
+    )) }),
+    /* @__PURE__ */ jsx("div", {
+      className: "work-views",
+      role: "group",
+      "aria-label": "Project layout",
+      /** @type {const} */
+      children: [
+        [false, "Grid view", SquaresFour],
+        [true, "List view", Rows]
+      ].map(([isList, label, Icon]) => /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          title: label,
+          "aria-label": label,
+          "aria-controls": "project-results",
+          "aria-pressed": compact === isList,
+          disabled: !ready,
+          onClick: () => onChange("view", isList ? "list" : ""),
+          children: /* @__PURE__ */ jsx(Icon, { size: 22, "aria-hidden": true, weight: compact === isList ? "fill" : "regular" })
+        },
+        label
+      ))
+    }),
+    /* @__PURE__ */ jsxs("p", { role: "status", "aria-atomic": "true", className: "type-meta work-result", children: [
+      "Showing ",
+      visibleCount,
+      " of ",
+      projects.length,
+      " projects",
+      current && " · " + filters.find(({ id }) => id === current)?.label
+    ] })
+  ] });
+}
+const metadata = archiveMeta(projects.map((p) => ({ name: p.title, path: projectURL(p) })));
+function Archive({ initialSearch = "" }) {
+  usePageHead(metadata);
+  const [query2, setQuery] = useSearchParams();
+  const ready = useReady();
+  const { current, compact, visible } = selection(
+    ready ? query2 : new URLSearchParams(initialSearch)
+  );
+  function changeOption(key, value) {
+    if ((query2.get(key) || "") === value && query2.getAll(key).length < 2) return;
+    const next = new URLSearchParams(query2);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setQuery(next, { replace: true, preventScrollReset: true });
   }
-  return /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsxs(
+    "section",
+    {
+      id: "work",
+      "aria-labelledby": "work-title",
+      tabIndex: -1,
+      className: "site-container page-shell studio-archive",
+      children: [
+        /* @__PURE__ */ jsx(Index, { number: number(projects.length) + " works", name: "Archive", detail: "All disciplines" }),
+        /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
+          /* @__PURE__ */ jsxs("h1", { id: "work-title", className: "studio-page-title", children: [
+            "Projects",
+            /* @__PURE__ */ jsx(Period, {})
+          ] }),
+          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "Browse by discipline or open a project to see the brief, the design decisions and the outcome." })
+        ] }),
+        /* @__PURE__ */ jsx(
+          ArchiveControls,
+          {
+            current,
+            compact,
+            visibleCount: visible.length,
+            onChange: changeOption,
+            ready
+          }
+        ),
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            id: "project-results",
+            className: compact ? "studio-project-list" : "studio-project-grid studio-archive-grid",
+            children: [
+              visible.map((project2, index) => /* @__PURE__ */ jsx(
+                ProjectCard,
+                {
+                  archive: true,
+                  filter: current,
+                  project: project2,
+                  compact,
+                  index
+                },
+                project2.slug
+              )),
+              !visible.length && /* @__PURE__ */ jsxs("div", { className: "wide work-empty", children: [
+                /* @__PURE__ */ jsx("p", { children: current ? "No projects in this discipline yet." : "No projects have been published yet." }),
+                current && /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    className: "text-link",
+                    type: "button",
+                    onClick: () => changeOption("discipline", ""),
+                    children: "Show all projects"
+                  }
+                )
+              ] })
+            ]
+          }
+        ),
+        archiveLink && /* @__PURE__ */ jsx("div", { className: "studio-work-end", children: /* @__PURE__ */ jsx(ExternalLink, { href: archiveLink, className: "site-action", children: "Full archive on Behance" }) })
+      ]
+    }
+  );
+}
+function galleryItems(project2) {
+  const available = [...new Set(project2.details ?? [])].flatMap((file) => {
+    const data = asset(file);
+    return data ? [{ file, ...data }] : [];
+  });
+  return available.map(({ file, src, alt }, index) => ({
+    file,
+    src,
+    alt: alt?.trim() || project2.title + ", detail " + (index + 1) + " of " + available.length
+  }));
+}
+function GalleryImage({ photo, onNavigate }) {
+  const [status, setStatus] = useState(
+    /** @type {'loading' | 'ready' | 'error'} */
+    "loading"
+  );
+  const start = useRef(
+    /** @type {{ x: number; y: number } | null} */
+    null
+  );
+  function swipe(event) {
+    const from = start.current;
+    start.current = null;
+    const to = event.changedTouches[0];
+    if (!from || !to || event.touches.length || event.changedTouches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1)
+      return;
+    const dx = to.clientX - from.x, dy = to.clientY - from.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) onNavigate(dx < 0 ? 1 : -1);
+  }
+  return /* @__PURE__ */ jsxs(
     "div",
     {
       className: "lightbox-stage",
       onTouchStart: (event) => {
-        start.current = event.touches.length === 1 ? event.touches[0] : null;
+        const touch = event.touches[0];
+        start.current = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
       },
       onTouchCancel: () => {
         start.current = null;
       },
       onTouchEnd: swipe,
-      children: failed ? /* @__PURE__ */ jsx("p", { role: "status", children: "Image unavailable. Try opening the original file." }) : /* @__PURE__ */ jsx(
-        "img",
-        {
-          src,
-          alt,
-          className: "lightbox-image",
-          decoding: "async",
-          onError: () => setFailed(true)
-        }
-      )
+      children: [
+        status !== "ready" && /* @__PURE__ */ jsx("p", { role: "status", children: status === "error" ? "Image unavailable. Try opening the original file." : "Loading image…" }),
+        status !== "error" && /* @__PURE__ */ jsx(
+          "img",
+          {
+            className: "lightbox-image",
+            src: photo.src,
+            alt: photo.alt,
+            decoding: "async",
+            onLoad: () => setStatus("ready"),
+            onError: () => setStatus("error")
+          }
+        )
+      ]
     }
   );
 }
 function ProjectGallery({ project: project2, files }) {
-  const [active, setActive] = useState(null);
+  const [active, setActive] = useState(
+    /** @type {number | null} */
+    null
+  );
   const ready = useReady();
+  const enabled = ready && canDialog();
   const count = files.length;
   const close = useCallback(() => setActive(null), []);
-  const step = useCallback(
-    (direction) => {
-      setActive(
-        (index) => index === null || count < 2 ? index : (index + direction + count) % count
-      );
-    },
-    [count]
-  );
-  if (!count) {
-    return /* @__PURE__ */ jsxs("section", { className: "case-section", "aria-labelledby": "project-gallery", children: [
+  const step = (direction) => setActive((i) => i === null || count < 2 ? i : (i + direction + count) % count);
+  const current = active === null ? void 0 : files[active];
+  if (!count)
+    return archiveLink ? /* @__PURE__ */ jsxs("section", { className: "case-section", "aria-labelledby": "project-gallery", children: [
       /* @__PURE__ */ jsx("h2", { id: "project-gallery", className: "type-meta", children: "Portfolio" }),
-      /* @__PURE__ */ jsx(Action, { href: ARCHIVE, target: "_blank", rel: "noopener noreferrer", children: "Explore the portfolio on Behance" })
-    ] });
-  }
-  const alt = (i) => config.media[files[i]].alt || `${project2.title}, detail ${i + 1} of ${count}`;
-  const selected = active === null ? null : config.media[files[active]];
+      /* @__PURE__ */ jsx(ExternalLink, { href: archiveLink, className: "site-action", children: "Explore the portfolio on Behance" })
+    ] }) : null;
   return /* @__PURE__ */ jsxs("section", { "aria-labelledby": "project-gallery", className: "case-gallery", children: [
     /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
       /* @__PURE__ */ jsx("h2", { className: "type-section", id: "project-gallery", tabIndex: -1, children: "Project details" }),
@@ -1209,33 +1788,35 @@ function ProjectGallery({ project: project2, files }) {
         count === 1 ? "image" : "images"
       ] })
     ] }),
-    /* @__PURE__ */ jsx("div", { className: "gallery-grid", children: files.map((file, i) => {
-      const wide = i === 0 || count % 2 === 0 && i === count - 1;
+    /* @__PURE__ */ jsx("div", { className: "gallery-grid", children: files.map(({ file, src, alt }, index) => {
+      const wide = index === 0 || count % 2 === 0 && index === count - 1;
       return /* @__PURE__ */ jsx("figure", { className: wide ? "wide" : "", children: /* @__PURE__ */ jsxs(
         "a",
         {
-          href: config.media[file].src,
-          "aria-haspopup": ready ? "dialog" : void 0,
+          href: src,
+          "aria-haspopup": enabled ? "dialog" : void 0,
           onClick: (event) => {
-            if (!ready || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-              return;
+            if (!enabled || !plainClick(event)) return;
             event.preventDefault();
             event.currentTarget.focus({ preventScroll: true });
-            setActive(i);
+            setActive(index);
           },
           children: [
             /* @__PURE__ */ jsx(
               Media,
               {
                 file,
-                alt: alt(i),
+                alt,
                 sizes: wide ? "(min-width: 1600px) 1472px, 92vw" : "(max-width: 767px) 92vw, (min-width: 1600px) 718px, 45vw",
-                fallback: /* @__PURE__ */ jsx("span", { children: "Image unavailable" })
+                fallback: /* @__PURE__ */ jsxs("span", { children: [
+                  "Image unavailable — ",
+                  alt
+                ] })
               }
             ),
             /* @__PURE__ */ jsxs("span", { className: "type-meta", children: [
               "Enlarge detail ",
-              number(i + 1),
+              number(index + 1),
               " ",
               /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": true, size: 17 })
             ] })
@@ -1244,30 +1825,22 @@ function ProjectGallery({ project: project2, files }) {
       ) }, file);
     }) }),
     /* @__PURE__ */ jsx(
-      Modal,
+      Dialog,
       {
-        open: Boolean(selected),
         id: "gallery-dialog",
         title: project2.title,
+        open: Boolean(current),
         onClose: close,
         onNavigate: step,
-        children: selected && /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx(
-            GalleryImage,
-            {
-              src: selected.src,
-              alt: alt(active),
-              onNavigate: step
-            },
-            files[active]
-          ),
+        children: current && active !== null && /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx(GalleryImage, { photo: current, onNavigate: step }, current.file),
           /* @__PURE__ */ jsxs("div", { className: "lightbox-toolbar", children: [
             /* @__PURE__ */ jsxs("div", { className: "gallery-controls", children: [
               count > 1 && /* @__PURE__ */ jsx(
                 "button",
                 {
-                  type: "button",
                   className: "icon-button",
+                  type: "button",
                   "aria-label": "Previous image",
                   onClick: () => step(-1),
                   children: /* @__PURE__ */ jsx(ArrowLeft, { "aria-hidden": true, size: 20 })
@@ -1280,68 +1853,46 @@ function ProjectGallery({ project: project2, files }) {
                 number(count),
                 /* @__PURE__ */ jsxs("span", { className: "sr-only", children: [
                   " — ",
-                  alt(active)
+                  current.alt
                 ] })
               ] }),
               count > 1 && /* @__PURE__ */ jsx(
                 "button",
                 {
-                  type: "button",
                   className: "icon-button",
+                  type: "button",
                   "aria-label": "Next image",
                   onClick: () => step(1),
                   children: /* @__PURE__ */ jsx(ArrowRight, { "aria-hidden": true, size: 20 })
                 }
               )
             ] }),
-            /* @__PURE__ */ jsxs(
-              "a",
-              {
-                href: selected.src,
-                target: "_blank",
-                rel: "noopener noreferrer",
-                className: "text-link",
-                children: [
-                  "Original file ",
-                  /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": true, size: 16, className: "inline-block" }),
-                  /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" })
-                ]
-              }
-            )
+            /* @__PURE__ */ jsx(ExternalLink, { href: current.src, className: "text-link", children: "Original file" })
           ] })
         ] })
       }
     )
   ] });
 }
-function relatedTo(project2) {
-  const index = projects.findIndex((item) => item.slug === project2.slug);
-  const next = [...projects.slice(index + 1), ...projects.slice(0, Math.max(index, 0))];
-  return [
-    ...next.filter((item) => item.group === project2.group),
-    ...next.filter((item) => item.group !== project2.group)
-  ].slice(0, 2);
-}
-function ProjectDetail({ project: p }) {
+function CaseStudy({ project: p }) {
   const { state } = useLocation();
-  const filter = filters.find((item) => item.id && item.id === state?.filter);
-  const list = state?.view === "list";
-  const query2 = new URLSearchParams();
-  if (filter) query2.set("discipline", filter.id);
-  if (list) query2.set("view", "list");
-  const suffix = query2.toString();
-  const back = "/projects/" + (suffix ? "?" + suffix : "");
+  const meta = useMemo(() => projectMeta(p, projectURL(p)), [p]);
+  usePageHead(meta);
+  const { filter, list, back } = archiveReturn(state);
   const related = relatedTo(p);
-  const original = config.media[p.image];
-  const files = [...new Set(p.details || [])].filter((file) => config.media[file]?.src);
+  const original = asset(p.image);
+  const files = galleryItems(p);
   const roles = (p.badges || []).filter(Boolean);
-  const sections2 = [
-    ["The challenge", p.constraint],
-    ["Design decisions", p.process],
-    ["Outcome", p.outcome]
-  ];
+  const sections2 = (
+    /** @type {const} */
+    [
+      ["The challenge", p.constraint],
+      ["Design decisions", p.process],
+      ["Outcome", p.outcome]
+    ]
+  );
   return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell studio-case", children: [
-    /* @__PURE__ */ jsxs("div", { className: "case-nav", children: [
+    /* @__PURE__ */ jsxs("nav", { className: "case-nav", "aria-label": "Project", children: [
       /* @__PURE__ */ jsx(Action, { icon: ArrowLeft, to: back, className: "studio-back", children: filter ? filter.label + " projects" : "All projects" }),
       files.length > 0 && /* @__PURE__ */ jsxs("a", { href: "#project-gallery", className: "case-jump", children: [
         "Project details ",
@@ -1358,7 +1909,7 @@ function ProjectDetail({ project: p }) {
     ),
     /* @__PURE__ */ jsxs("h1", { className: "studio-page-title studio-case-title", children: [
       p.title,
-      !/[.!?…]$/.test(p.title) && /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "hero-period", children: "." })
+      !/[.!?…]$/.test(p.title) && /* @__PURE__ */ jsx(Period, {})
     ] }),
     p.subtitle && /* @__PURE__ */ jsx("p", { className: "case-intro", children: p.subtitle }),
     /* @__PURE__ */ jsx("figure", { className: "studio-case-cover", children: original ? /* @__PURE__ */ jsx(
@@ -1402,136 +1953,11 @@ function ProjectDetail({ project: p }) {
     ] })
   ] });
 }
-function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
-  return /* @__PURE__ */ jsxs("div", { className: "archive-tools", children: [
-    /* @__PURE__ */ jsx("div", { className: "work-filters", role: "group", "aria-label": "Filter projects by discipline", children: filters.map(({ id, label, count }) => /* @__PURE__ */ jsxs(
-      "button",
-      {
-        type: "button",
-        className: "work-filter",
-        disabled: !ready,
-        "aria-pressed": current === id,
-        "aria-controls": "project-results",
-        onClick: () => onChange("discipline", id),
-        children: [
-          label,
-          " ",
-          /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: number(count) })
-        ]
-      },
-      id
-    )) }),
-    /* @__PURE__ */ jsx("div", { className: "work-views", role: "group", "aria-label": "Project layout", children: [
-      [false, "Grid view", SquaresFour],
-      [true, "List view", Rows]
-    ].map(([isList, label, Icon]) => /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        title: label,
-        "aria-label": label,
-        "aria-controls": "project-results",
-        "aria-pressed": compact === isList,
-        disabled: !ready,
-        onClick: () => onChange("view", isList ? "list" : ""),
-        children: /* @__PURE__ */ jsx(Icon, { size: 22, "aria-hidden": true, weight: compact === isList ? "fill" : "regular" })
-      },
-      label
-    )) }),
-    /* @__PURE__ */ jsxs("p", { role: "status", "aria-atomic": "true", className: "type-meta work-result", children: [
-      "Showing ",
-      visibleCount,
-      " of ",
-      projects.length,
-      " projects",
-      current && " · " + filters.find(({ id }) => id === current)?.label
-    ] })
-  ] });
+function ProjectDetail({ project: project2 }) {
+  return /* @__PURE__ */ jsx(PageBoundary, { children: /* @__PURE__ */ jsx(CaseStudy, { project: project2 }) });
 }
-function Work({ archive = false }) {
-  const [query2, setQuery] = useSearchParams();
-  const ready = useReady();
-  const current = archive && ready ? filterOf(query2) || "" : "";
-  const compact = archive && ready && query2.get("view") === "list";
-  const visible = archive ? projects.filter((p) => !current || p.group === current) : featured;
-  const Title = archive ? "h1" : "h2";
-  function changeOption(key, value) {
-    if ((query2.get(key) || "") === value) return;
-    const next = new URLSearchParams(query2);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    setQuery(next, { replace: true, preventScrollReset: true });
-  }
-  return /* @__PURE__ */ jsxs(
-    "section",
-    {
-      id: "work",
-      "aria-labelledby": "work-title",
-      tabIndex: -1,
-      className: "site-container " + (archive ? "page-shell studio-archive" : "studio-section studio-selected"),
-      children: [
-        /* @__PURE__ */ jsx(
-          Index,
-          {
-            number: archive ? number(projects.length) + " works" : void 0,
-            name: archive ? "Archive" : "Projects",
-            detail: archive ? "All disciplines" : "Selection"
-          }
-        ),
-        /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
-          /* @__PURE__ */ jsxs(Title, { id: "work-title", className: archive ? "studio-page-title" : "type-display", children: [
-            archive ? "Projects" : "Selected work",
-            /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "hero-period", children: "." })
-          ] }),
-          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: archive ? "Browse by discipline or open a project to see the brief, the design decisions and the outcome." : "A selection of digital products, publications, visual identities and packaging." })
-        ] }),
-        archive && /* @__PURE__ */ jsx(
-          ArchiveControls,
-          {
-            current,
-            compact,
-            visibleCount: visible.length,
-            onChange: changeOption,
-            ready
-          }
-        ),
-        /* @__PURE__ */ jsxs(
-          "div",
-          {
-            id: "project-results",
-            className: compact ? "studio-project-list" : "studio-project-grid " + (archive ? "studio-archive-grid" : "studio-feature-grid"),
-            children: [
-              visible.map((project2, index) => /* @__PURE__ */ jsx(
-                ProjectCard,
-                {
-                  archive,
-                  filter: current,
-                  project: project2,
-                  featuredCard: !archive,
-                  compact,
-                  index
-                },
-                project2.slug
-              )),
-              archive && !visible.length && /* @__PURE__ */ jsxs("div", { className: "wide work-empty", children: [
-                /* @__PURE__ */ jsx("p", { children: "No projects in this discipline yet." }),
-                current && /* @__PURE__ */ jsx(
-                  "button",
-                  {
-                    className: "text-link",
-                    type: "button",
-                    onClick: () => changeOption("discipline", ""),
-                    children: "Show all projects"
-                  }
-                )
-              ] })
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx("div", { className: "studio-work-end", children: archive ? /* @__PURE__ */ jsx(Action, { href: ARCHIVE, target: "_blank", rel: "noopener noreferrer", children: "Full archive on Behance" }) : /* @__PURE__ */ jsx(Action, { to: "/projects/", primary: true, children: "All projects" }) })
-      ]
-    }
-  );
+function Work({ archive = false, initialSearch = "" }) {
+  return archive ? /* @__PURE__ */ jsx(PageBoundary, { children: /* @__PURE__ */ jsx(Archive, { initialSearch }) }) : /* @__PURE__ */ jsx(SelectedWork, {});
 }
 const A = ({ href, children }) => /* @__PURE__ */ jsxs("a", { href, target: "_blank", rel: "noopener noreferrer", className: "text-link", children: [
   children,
@@ -1777,10 +2203,13 @@ const education = [
     ]
   }
 ];
-const highlights = [
-  ["50", "Editorial and brand projects"],
-  ["12", "Publishers and academic institutions"]
-];
+const highlights = (
+  /** @type {const} */
+  [
+    ["50", "Editorial and brand projects"],
+    ["12", "Publishers and academic institutions"]
+  ]
+);
 function Stats() {
   return /* @__PURE__ */ jsx(
     "section",
@@ -1791,10 +2220,7 @@ function Stats() {
       children: /* @__PURE__ */ jsxs("div", { className: "site-container", children: [
         /* @__PURE__ */ jsx(Index, { number: "04", name: "Experience", detail: "Selected roles" }),
         /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
-          /* @__PURE__ */ jsxs("h2", { id: "stats-title", className: "type-display", children: [
-            "Experience",
-            /* @__PURE__ */ jsx("span", { className: "hero-period", "aria-hidden": true, children: "." })
-          ] }),
+          /* @__PURE__ */ jsx(SectionTitle, { id: "stats-title", children: "Experience" }),
           /* @__PURE__ */ jsx(Action, { to: "/bio/", children: "Full CV" })
         ] }),
         /* @__PURE__ */ jsx("dl", { className: "stats-grid", children: highlights.map(([value, label], index) => /* @__PURE__ */ jsxs(Reveal, { delay: index * 0.06, children: [
@@ -1805,7 +2231,7 @@ function Stats() {
           ] })
         ] }, label)) }),
         experiences.slice(0, 3).map(({ date, company, title }) => /* @__PURE__ */ jsxs(Reveal, { as: "article", className: "folio-career-row", children: [
-          /* @__PURE__ */ jsx("p", { className: "type-meta", children: date }),
+          date && /* @__PURE__ */ jsx("p", { className: "type-meta", children: date }),
           /* @__PURE__ */ jsx("h3", { className: "type-project", children: company || title }),
           company && /* @__PURE__ */ jsx("p", { children: title })
         ] }, [company, title, date].join("-")))
@@ -1827,9 +2253,9 @@ const clients = [
   { name: "lay0ut magazine", id: 12 },
   { name: "Gyada Cosmetics S.r.l.", id: 13 }
 ];
-function Tape() {
-  if (!disciplines.length) return null;
-  return /* @__PURE__ */ jsx("div", { className: "tape-section type-meta", "aria-hidden": "true", children: [0, 1, 2].map((copy) => /* @__PURE__ */ jsx("div", { className: "tape-track", children: disciplines.map(({ id, label }) => /* @__PURE__ */ jsx("span", { children: label }, id)) }, copy)) });
+function Tape({ items = disciplines }) {
+  if (!items.length) return null;
+  return /* @__PURE__ */ jsx("div", { className: "tape-section type-meta", "aria-hidden": "true", children: [0, 1, 2].map((copy) => /* @__PURE__ */ jsx("div", { className: "tape-track", children: items.map(({ id, label }) => /* @__PURE__ */ jsx("span", { children: label }, id)) }, copy)) });
 }
 function ClientLogos({ duplicate = false }) {
   return /* @__PURE__ */ jsx("ul", { "aria-hidden": duplicate || void 0, children: clients.map(({ id, name }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(
@@ -1846,7 +2272,10 @@ function ClientReel() {
   const reduce = useMotionPref();
   const ready = useReady();
   const [play, setPlay] = useState(false);
-  const viewport = useRef(null);
+  const viewport = useRef(
+    /** @type {HTMLDivElement | null} */
+    null
+  );
   const moving = play && !reduce;
   const canPlay = ready && !reduce && clients.length > 1;
   useEffect(() => {
@@ -1856,12 +2285,19 @@ function ClientReel() {
     }
     if (!moving || !window.IntersectionObserver) return;
     const node = viewport.current;
+    if (!node) return;
+    let visible = false;
+    const sync = () => node.classList.toggle("reel-paused", document.hidden || !visible);
+    document.addEventListener("visibilitychange", sync);
     const observer2 = new IntersectionObserver(([entry]) => {
-      node.classList.toggle("reel-paused", !entry.isIntersecting);
+      if (!entry) return;
+      visible = entry.isIntersecting;
+      sync();
     });
     observer2.observe(node);
     return () => {
       observer2.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       node.classList.remove("reel-paused");
     };
   }, [moving, reduce]);
@@ -1873,10 +2309,7 @@ function ClientReel() {
       children: [
         /* @__PURE__ */ jsx(Index, { number: "05", name: "Collaborations", detail: "Clients" }),
         /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
-          /* @__PURE__ */ jsxs("h2", { id: "clients-title", className: "type-display", children: [
-            "Selected clients",
-            /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "hero-period", children: "." })
-          ] }),
+          /* @__PURE__ */ jsx(SectionTitle, { id: "clients-title", children: "Selected clients" }),
           canPlay && /* @__PURE__ */ jsxs(
             "button",
             {
@@ -1895,7 +2328,12 @@ function ClientReel() {
           "div",
           {
             className: moving ? "marquee-track" : "static-logos",
-            style: { "--reel-time": Math.max(22, clients.length * 4) + "s" },
+            style: (
+              /** @type {import('react').CSSProperties & { '--reel-time': string }} */
+              {
+                "--reel-time": Math.max(22, clients.length * 4) + "s"
+              }
+            ),
             children: [
               /* @__PURE__ */ jsx(ClientLogos, {}),
               moving && /* @__PURE__ */ jsx(ClientLogos, { duplicate: true })
@@ -1926,15 +2364,19 @@ const homeDisciplines = [
   ...disciplines.filter(({ id }) => id !== "ui"),
   ...disciplines.filter(({ id }) => id === "ui")
 ];
-function Home() {
+function Content$2() {
+  usePageHead(homeMeta);
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(HeroParallax, { items: homeDisciplines }),
     /* @__PURE__ */ jsx(StudioAbout, {}),
-    /* @__PURE__ */ jsx(Work, {}),
+    /* @__PURE__ */ jsx(SelectedWork, {}),
     /* @__PURE__ */ jsx(Manifesto, { items: homeDisciplines }),
     /* @__PURE__ */ jsx(Stats, {}),
     /* @__PURE__ */ jsx(ClientsMarquee, {})
   ] });
+}
+function Home() {
+  return /* @__PURE__ */ jsx(PageBoundary, { children: /* @__PURE__ */ jsx(Content$2, {}) });
 }
 function EntryDetails({ item }) {
   if (item.groups) {
@@ -1946,23 +2388,26 @@ function EntryDetails({ item }) {
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     item.sub && /* @__PURE__ */ jsx("p", { className: "cv-subtitle", children: item.sub }),
     item.place && /* @__PURE__ */ jsx("p", { className: "text-sm", children: item.place }),
-    item.points?.length > 0 && /* @__PURE__ */ jsx("ul", { className: "cv-points", children: item.points.map(([key, text]) => /* @__PURE__ */ jsx("li", { children: text }, key)) })
+    item.points && item.points.length > 0 && /* @__PURE__ */ jsx("ul", { className: "cv-points", children: item.points.map(([key, text]) => /* @__PURE__ */ jsx("li", { children: text }, key)) })
   ] });
 }
 function Entries({ id, items, title }) {
-  const [expanded, setExpanded] = useState(() => /* @__PURE__ */ new Set([0]));
+  const container = useRef(
+    /** @type {HTMLDivElement | null} */
+    null
+  );
+  const [all, setAll] = useState(items.length === 1);
   const ready = useReady();
   if (!items.length) return null;
-  const all = expanded.size === items.length;
   const action = all ? "Collapse all" : "Expand all";
-  function syncEntry(index, open) {
-    setExpanded((previous) => {
-      if (previous.has(index) === open) return previous;
-      const next = new Set(previous);
-      if (open) next.add(index);
-      else next.delete(index);
-      return next;
+  function sync() {
+    if (container.current) setAll(!container.current.querySelector("details:not([open])"));
+  }
+  function toggleAll() {
+    container.current?.querySelectorAll("details").forEach((node) => {
+      node.open = !all;
     });
+    sync();
   }
   return /* @__PURE__ */ jsxs("section", { className: "cv-block", "aria-labelledby": id + "-title", id, children: [
     /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
@@ -1972,18 +2417,18 @@ function Entries({ id, items, title }) {
         {
           type: "button",
           className: "text-link",
-          onClick: () => setExpanded(all ? /* @__PURE__ */ new Set() : new Set(items.keys())),
+          onClick: toggleAll,
           "aria-label": action + " — " + title,
           "aria-controls": id + "-entries",
           children: action
         }
       )
     ] }),
-    /* @__PURE__ */ jsx("div", { id: id + "-entries", children: items.map((item, index) => /* @__PURE__ */ jsxs(
+    /* @__PURE__ */ jsx("div", { ref: container, id: id + "-entries", children: items.map((item, index) => /* @__PURE__ */ jsxs(
       "details",
       {
-        open: expanded.has(index),
-        onToggle: (event) => syncEntry(index, event.currentTarget.open),
+        open: index === 0,
+        onToggle: sync,
         children: [
           /* @__PURE__ */ jsxs("summary", { children: [
             item.date && /* @__PURE__ */ jsx("span", { className: "type-meta", children: item.date }),
@@ -1997,14 +2442,19 @@ function Entries({ id, items, title }) {
     )) })
   ] });
 }
-function Bio() {
+function Content$1() {
+  usePageHead(bioMeta);
   const ready = useReady();
-  const page = useRef(null);
+  const page = useRef(
+    /** @type {HTMLElement | null} */
+    null
+  );
   useEffect(() => {
     let closed = null;
     function prepare() {
       if (closed || !page.current) return;
-      closed = page.current.querySelectorAll(".cv-block details:not([open])");
+      closed = /** @type {NodeListOf<HTMLDetailsElement>} */
+      page.current.querySelectorAll(".cv-block details:not([open])");
       closed.forEach((entry) => {
         entry.open = true;
       });
@@ -2022,17 +2472,17 @@ function Bio() {
       window.removeEventListener("afterprint", restore);
     };
   }, []);
-  return /* @__PURE__ */ jsxs("div", { className: "site-container page-shell bio-page", ref: page, children: [
+  return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell bio-page", ref: page, children: [
     /* @__PURE__ */ jsxs("div", { className: "print-heading", children: [
       /* @__PURE__ */ jsx("strong", { children: NAME }),
       /* @__PURE__ */ jsxs("p", { children: [
         "Visual Designer",
-        EMAIL && " · " + EMAIL
+        contactEmail && " · " + contactEmail
       ] })
     ] }),
     /* @__PURE__ */ jsxs(Heading, { label: "Profile / Curriculum vitae", title: "About me", children: [
       /* @__PURE__ */ jsx("p", { children: "I’m Alberto Scalia, a visual designer based in Italy. I work with publishers, brands and design teams on print and digital projects." }),
-      CV_URL ? /* @__PURE__ */ jsx(Action, { primary: true, href: CV_URL, download: CV_FILE, icon: ArrowDown, children: "Download CV (PDF)" }) : ready && /* @__PURE__ */ jsx(Action, { type: "button", primary: true, icon: Printer, onClick: () => window.print(), children: "Print or save CV" })
+      cvLink ? /* @__PURE__ */ jsx(Action, { primary: true, href: cvLink, download: CV_FILE, icon: ArrowDown, children: "Download CV (PDF)" }) : ready && /* @__PURE__ */ jsx(Action, { type: "button", primary: true, icon: Printer, onClick: () => window.print(), children: "Print or save CV" })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "bio-grid", children: [
       skillCategories.length > 0 && /* @__PURE__ */ jsx("aside", { className: "bio-sidebar on-dark", "aria-label": "Skills and tools", children: /* @__PURE__ */ jsx(Entries, { items: skillCategories, id: "skills", title: "Skills & tools" }) }),
@@ -2043,6 +2493,9 @@ function Bio() {
       ] })
     ] })
   ] });
+}
+function Bio() {
+  return /* @__PURE__ */ jsx(PageBoundary, { children: /* @__PURE__ */ jsx(Content$1, {}) });
 }
 const fields = [
   ["name", "Name", 150, "text", "name"],
@@ -2065,89 +2518,263 @@ function validate(input) {
   return { values, errors };
 }
 const draft = (v) => [v.subject, "", v.message, "", v.name, v.email].join("\n");
-const mode = config.emailjs ? "send" : EMAIL ? "mail" : "draft";
+function chooseDelivery() {
+  const keys = config.emailjs;
+  if (keys && keys.length === 3 && keys.every((k) => typeof k === "string" && k.trim()))
+    return { mode: "send", keys };
+  return contactEmail ? { mode: "mail", email: contactEmail } : { mode: "draft" };
+}
+const delivery = chooseDelivery();
 const labels = { send: "Send message", mail: "Open email app", draft: "Prepare draft" };
 const explanations = {
   draft: "Prepare a draft you can copy on this device. Nothing is sent.",
   mail: "Your email app will open with a draft for you to review and send.",
   send: "EmailJS processes your details to deliver this message. Please leave out sensitive information."
 };
+let client;
+function loadClient() {
+  client ??= import("@emailjs/browser").catch(
+    /** @param {unknown} error */
+    (error) => {
+      client = void 0;
+      throw error;
+    }
+  );
+  return client;
+}
+function prepareClient() {
+  if (delivery.mode === "send") void loadClient().catch(() => void 0);
+}
+async function sendMessage(keys, values) {
+  const [service, template, publicKey] = keys;
+  const { default: emailjs2 } = await loadClient();
+  return emailjs2.send(
+    service,
+    template,
+    { ...values, current_time: (/* @__PURE__ */ new Date()).toISOString() },
+    { publicKey }
+  );
+}
+function composeMail(email2, subject, body) {
+  const url = "mailto:" + email2 + "?subject=" + encodeURIComponent(subject.replace(/[\r\n]/g, " ")) + "&body=" + encodeURIComponent(body);
+  window.location.assign(url);
+}
+const names = /* @__PURE__ */ new Set([...fields.map(([name]) => name), "website"]);
+const safeName = (name) => names.has(name) && !["__proto__", "constructor", "prototype"].includes(name);
+function readForm(element, base2) {
+  const data = new FormData(element);
+  const input = { ...base2 };
+  for (const name of names) {
+    const value = data.get(name);
+    if (safeName(name) && typeof value === "string") input[name] = value;
+  }
+  return input;
+}
+function useContact() {
+  const { search } = useLocation();
+  const ready = useReady();
+  const requested = new URLSearchParams(search).get("intent");
+  const intent = ready ? intents.find(([value]) => value === requested) : void 0;
+  const subject = intent?.[1] ?? "";
+  const [form, setForm] = useState(
+    /** @type {()=>Values} */
+    (() => ({ ...empty }))
+  );
+  const [custom, setCustom] = useState(false);
+  const [result, setResult] = useState(
+    /** @type {Outcome} */
+    { status: "idle" }
+  );
+  const focusInvalid = useRef(false);
+  const locked = useRef(false);
+  const revision = useRef(0);
+  const formRef = useRef(
+    /** @type {HTMLFormElement | null} */
+    null
+  );
+  const draftRef = useRef(
+    /** @type {HTMLTextAreaElement | null} */
+    null
+  );
+  const statusRef = useRef(
+    /** @type {HTMLParagraphElement | null} */
+    null
+  );
+  const values = custom ? form : { ...form, subject };
+  const previous = useRef(subject);
+  useEffect(() => {
+    if (previous.current !== subject && !custom && !locked.current) setResult({ status: "idle" });
+    previous.current = subject;
+  }, [subject, custom]);
+  useEffect(
+    () => () => {
+      revision.current++;
+    },
+    []
+  );
+  useEffect(() => {
+    if (result.status === "invalid" && focusInvalid.current) {
+      focusInvalid.current = false;
+      const invalidField = (
+        /** @type {HTMLElement|null|undefined} */
+        formRef.current?.querySelector("[aria-invalid=true]")
+      );
+      invalidField?.focus();
+    }
+    if (result.status === "draft" && delivery.mode === "draft") draftRef.current?.focus();
+    if (result.status === "success") statusRef.current?.focus();
+  }, [result]);
+  function edit(event) {
+    const { name, value } = event.currentTarget;
+    if (locked.current || !safeName(name)) return;
+    if (name === "subject") setCustom(true);
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setResult((prev) => {
+      if (prev.status !== "invalid") return { status: "idle" };
+      const errors2 = { ...prev.errors };
+      delete errors2[name];
+      return Object.keys(errors2).length ? { status: "invalid", errors: errors2 } : { status: "idle" };
+    });
+  }
+  async function submit(event) {
+    event.preventDefault();
+    if (!ready || locked.current) return;
+    const input = readForm(event.currentTarget, values);
+    if (input.website) {
+      setResult({ status: "error", copy: "" });
+      return;
+    }
+    const current = ++revision.current;
+    let body = "";
+    try {
+      const checked = validate(input);
+      const errors2 = { ...checked.errors };
+      for (const [name, label, max, kind] of fields) {
+        const value = input[name] ?? "";
+        if (max > 0 && value.length > max) errors2[name] = label + " is too long.";
+        if (kind !== "textarea" && /[\r\n]/.test(value)) errors2[name] = "Enter a single line.";
+      }
+      if (input.subject !== subject) setCustom(true);
+      setForm(input);
+      if (Object.keys(errors2).length) {
+        focusInvalid.current = true;
+        setResult({ status: "invalid", errors: errors2 });
+        return;
+      }
+      body = draft(checked.values);
+      if (delivery.mode !== "send") {
+        setResult({ status: "draft", copy: body });
+        if (delivery.mode === "mail") composeMail(delivery.email, checked.values.subject, body);
+        return;
+      }
+      locked.current = true;
+      setResult({ status: "sending" });
+      await sendMessage(delivery.keys, checked.values);
+      if (current !== revision.current) return;
+      setForm({ ...empty });
+      setCustom(false);
+      setResult({ status: "success" });
+    } catch {
+      if (current === revision.current) setResult({ status: "error", copy: body });
+    } finally {
+      locked.current = false;
+    }
+  }
+  const errors = result.status === "invalid" ? result.errors : {};
+  return {
+    ready,
+    intent,
+    form: values,
+    formRef,
+    draftRef,
+    statusRef,
+    edit,
+    submit,
+    errors,
+    status: result.status,
+    copy: "copy" in result ? result.copy : "",
+    pending: result.status === "sending"
+  };
+}
 function CopyButton({ text, label, target }) {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(
+    /** @type {'idle' | 'copying' | 'copied' | 'manual'} */
+    "idle"
+  );
   const operation = useRef(0);
   const ready = useReady();
   useEffect(() => {
-    if (!status) return;
-    const timer = setTimeout(() => setStatus(""), 5e3);
+    if (status === "idle" || status === "copying") return;
+    const timer = setTimeout(() => setStatus("idle"), 5e3);
     return () => clearTimeout(timer);
   }, [status]);
   useEffect(() => {
-    setStatus("");
+    setStatus("idle");
     return () => {
       operation.current += 1;
     };
   }, [text]);
   async function copy() {
     const current = ++operation.current;
-    setStatus("");
+    setStatus("copying");
     try {
       await navigator.clipboard.writeText(text);
-      if (current === operation.current) setStatus("Copied.");
+      if (current === operation.current) setStatus("copied");
     } catch {
       if (current !== operation.current) return;
       const element = target.current;
-      if (element?.select) {
+      if (element instanceof HTMLTextAreaElement) {
         element.focus();
         element.select();
       } else if (element) {
         const range2 = document.createRange();
         range2.selectNodeContents(element);
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range2);
+        const selection2 = window.getSelection();
+        selection2?.removeAllRanges();
+        selection2?.addRange(range2);
       }
-      setStatus("Use your device’s Copy command to copy the selected text.");
+      setStatus("manual");
     }
   }
   return /* @__PURE__ */ jsxs("div", { className: "copy-control", children: [
-    ready && /* @__PURE__ */ jsxs("button", { type: "button", className: "text-link", onClick: copy, children: [
-      status === "Copied." ? /* @__PURE__ */ jsx(Check, { size: 17, "aria-hidden": true }) : /* @__PURE__ */ jsx(Copy, { size: 17, "aria-hidden": true }),
+    ready && /* @__PURE__ */ jsxs("button", { type: "button", className: "text-link", onClick: copy, disabled: status === "copying", children: [
+      status === "copied" ? /* @__PURE__ */ jsx(Check, { size: 17, "aria-hidden": true }) : /* @__PURE__ */ jsx(Copy, { size: 17, "aria-hidden": true }),
       label
     ] }),
-    /* @__PURE__ */ jsx("span", { className: "block text-sm", role: "status", children: status })
+    /* @__PURE__ */ jsx("span", { className: "block text-sm", role: "status", children: status === "copying" ? "Copying…" : status === "copied" ? "Copied." : status === "manual" ? "Use your device’s Copy command to copy the selected text." : "" })
   ] });
 }
 function DirectChannels() {
-  const address = useRef(null);
-  if (!EMAIL && !SOCIALS.length) return null;
+  const address = useRef(
+    /** @type {HTMLAnchorElement | null} */
+    null
+  );
+  if (!contactEmail && !socials.length) return null;
   return /* @__PURE__ */ jsxs("aside", { className: "contact-sidebar on-dark", "aria-labelledby": "direct-channels", children: [
-    /* @__PURE__ */ jsx("h2", { className: "type-section", id: "direct-channels", children: EMAIL ? "Direct channels" : "Elsewhere" }),
-    EMAIL && /* @__PURE__ */ jsxs(Fragment, { children: [
-      /* @__PURE__ */ jsx("a", { ref: address, className: "text-link contact-address", href: "mailto:" + EMAIL, children: EMAIL }),
-      /* @__PURE__ */ jsx(CopyButton, { text: EMAIL, label: "Copy email address", target: address })
+    /* @__PURE__ */ jsx("h2", { className: "type-section", id: "direct-channels", children: contactEmail ? "Direct channels" : "Elsewhere" }),
+    contactEmail && /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("a", { ref: address, className: "text-link contact-address", href: "mailto:" + contactEmail, children: contactEmail }),
+      /* @__PURE__ */ jsx(CopyButton, { text: contactEmail, label: "Copy email address", target: address })
     ] }),
-    SOCIALS.map(({ name, href }) => /* @__PURE__ */ jsxs(
-      "a",
-      {
-        className: "contact-social",
-        target: "_blank",
-        rel: "noopener noreferrer",
-        href,
-        children: [
-          name,
-          " ",
-          /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": true, size: 18 }),
-          /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" })
-        ]
-      },
-      href
-    ))
+    socials.map(({ name, href }) => /* @__PURE__ */ jsx(ExternalLink, { href, className: "contact-social", children: name }, href))
   ] });
 }
 function ContactField({ field, index, value, error, onChange }) {
   const [id, label, max, type, autoComplete] = field;
   const multiline = type === "textarea";
-  const Tag = multiline ? "textarea" : "input";
+  const described = [multiline && max > 0 && id + "-count", error && id + "-error"].filter(Boolean).join(" ");
+  const props = {
+    className: "contact-field",
+    id,
+    name: id,
+    required: true,
+    maxLength: max > 0 ? max : void 0,
+    autoComplete,
+    value,
+    onChange,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": described || void 0
+  };
   return /* @__PURE__ */ jsxs("div", { className: index > 1 || multiline ? "wide" : void 0, children: [
     /* @__PURE__ */ jsxs("div", { className: "field-heading", children: [
       /* @__PURE__ */ jsxs("label", { htmlFor: id, children: [
@@ -2165,116 +2792,28 @@ function ContactField({ field, index, value, error, onChange }) {
         /* @__PURE__ */ jsx("span", { className: "sr-only", children: " characters" })
       ] })
     ] }),
-    /* @__PURE__ */ jsx(
-      Tag,
-      {
-        className: "contact-field",
-        id,
-        name: id,
-        required: true,
-        maxLength: max,
-        autoComplete,
-        ...multiline ? { rows: 6 } : { type },
-        value,
-        onChange,
-        "aria-invalid": Boolean(error),
-        "aria-describedby": error ? id + "-error" : multiline && max > 0 ? id + "-count" : void 0
-      }
-    ),
+    multiline ? /* @__PURE__ */ jsx("textarea", { ...props, rows: 6 }) : /* @__PURE__ */ jsx("input", { ...props, type: type || "text" }),
     error && /* @__PURE__ */ jsx("p", { className: "field-error", id: id + "-error", children: error })
   ] });
 }
-function Contact() {
-  const { search } = useLocation();
-  const ready = useReady();
-  const requested = new URLSearchParams(search).get("intent");
-  const intent = ready && intents.find(([value]) => value === requested);
-  const [form, setForm] = useState(empty);
-  const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle");
-  const [copy, setCopy] = useState("");
-  const formRef = useRef(null);
-  const draftRef = useRef(null);
-  const customSubject = useRef(false);
-  const locked = useRef(false);
-  const pending2 = status === "sending";
-  useEffect(() => {
-    if (!ready || customSubject.current || locked.current) return;
-    const subject = intent?.[1] || "";
-    setForm((previous) => previous.subject === subject ? previous : { ...previous, subject });
-    setCopy("");
-    setStatus("idle");
-    setErrors({});
-  }, [intent, ready]);
-  useEffect(() => {
-    if (status === "invalid") formRef.current?.querySelector('[aria-invalid="true"]')?.focus();
-    if (status === "draft" && mode === "draft") draftRef.current?.focus();
-  }, [errors, status]);
-  function edit(event) {
-    const { name, value } = event.target;
-    if (name === "subject") customSubject.current = true;
-    setForm((previous) => ({ ...previous, [name]: value }));
-    if (errors[name]) {
-      setErrors((previous) => {
-        const next = { ...previous };
-        delete next[name];
-        return next;
-      });
-    }
-    setStatus("idle");
-    setCopy("");
-  }
-  async function submit(event) {
-    event.preventDefault();
-    if (!ready || locked.current) return;
-    const valuesFromForm = new FormData(event.currentTarget);
-    const input = { ...form };
-    for (const [name, value] of valuesFromForm) {
-      if (Object.prototype.hasOwnProperty.call(input, name) && typeof value === "string")
-        input[name] = value;
-    }
-    if (input.website) {
-      setStatus("error");
-      return;
-    }
-    const { values, errors: next } = validate(input);
-    setErrors(next);
-    if (Object.keys(next).length) {
-      setStatus("invalid");
-      return;
-    }
-    const body = draft(values);
-    setCopy("");
-    if (mode !== "send") {
-      setCopy(body);
-      setStatus("draft");
-      if (mode === "mail") {
-        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(values.subject) + "&body=" + encodeURIComponent(body);
-      }
-      return;
-    }
-    locked.current = true;
-    setStatus("sending");
-    try {
-      const { default: emailjs2 } = await import("@emailjs/browser");
-      const [service, template, publicKey] = config.emailjs;
-      await emailjs2.send(
-        service,
-        template,
-        { ...values, current_time: (/* @__PURE__ */ new Date()).toISOString() },
-        { publicKey }
-      );
-      customSubject.current = false;
-      setForm({ ...empty, subject: intent?.[1] || "" });
-      setStatus("success");
-    } catch {
-      setStatus("error");
-      setCopy(body);
-    } finally {
-      locked.current = false;
-    }
-  }
-  return /* @__PURE__ */ jsxs("div", { className: "site-container page-shell contact-page", children: [
+function Content() {
+  usePageHead(contactMeta);
+  const { mode } = delivery;
+  const {
+    ready,
+    intent,
+    form,
+    formRef,
+    draftRef,
+    statusRef,
+    edit,
+    submit,
+    errors,
+    status,
+    copy,
+    pending: pending2
+  } = useContact();
+  return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell contact-page", children: [
     /* @__PURE__ */ jsx(Heading, { title: "Let’s talk", label: "Contact / Enquiries", children: /* @__PURE__ */ jsx("p", { children: intent?.[2] || "Have a project, a collaboration or a design role in mind? Tell me what you need and when you’d like to start." }) }),
     /* @__PURE__ */ jsxs("div", { className: "contact-grid", children: [
       /* @__PURE__ */ jsx(DirectChannels, {}),
@@ -2293,6 +2832,7 @@ function Contact() {
             id: "contact-form",
             ref: formRef,
             onSubmit: submit,
+            onFocus: prepareClient,
             method: "post",
             noValidate: true,
             "aria-busy": pending2,
@@ -2339,13 +2879,13 @@ function Contact() {
             ]
           }
         ),
-        /* @__PURE__ */ jsxs("p", { role: "status", className: "form-status", children: [
+        /* @__PURE__ */ jsxs("p", { role: "status", ref: statusRef, tabIndex: -1, className: "form-status", children: [
           status === "success" && "Message accepted for delivery. Thank you.",
           pending2 && "Sending your message…",
           status === "draft" && (mode === "mail" ? "Review and send the draft in your email app. A copy is available below." : "Draft prepared. No message has been sent.")
         ] }),
         status === "invalid" && /* @__PURE__ */ jsx("p", { role: "alert", children: "Check the marked fields." }),
-        status === "error" && /* @__PURE__ */ jsx("p", { role: "alert", children: "Delivery could not be confirmed. Keep a copy and check your connection before trying again." }),
+        status === "error" && /* @__PURE__ */ jsx("p", { role: "alert", children: "We couldn’t confirm delivery. Keep a copy before trying again." }),
         copy && /* @__PURE__ */ jsxs("div", { className: "draft", children: [
           /* @__PURE__ */ jsx("label", { htmlFor: "draft", children: "Your draft" }),
           /* @__PURE__ */ jsx(
@@ -2365,6 +2905,9 @@ function Contact() {
       ] })
     ] })
   ] });
+}
+function Contact() {
+  return /* @__PURE__ */ jsx(PageBoundary, { children: /* @__PURE__ */ jsx(Content, {}) });
 }
 const sections = [
   ["site-use", "Using this site"],
@@ -2421,6 +2964,54 @@ function Legal() {
     ] })
   ] });
 }
+const storageKey = "portfolio-theme";
+function readTheme() {
+  const initial = document.documentElement.dataset.theme;
+  try {
+    return (localStorage.getItem(storageKey) || initial) === "dark";
+  } catch {
+    return initial === "dark";
+  }
+}
+function ThemeToggle() {
+  const [{ dark, state }, setPreference] = useState(
+    /** @type {Preference} */
+    { dark: false, state: "saved" }
+  );
+  useEffect(() => {
+    const update = () => {
+      const active = readTheme();
+      document.documentElement.dataset.theme = active ? "dark" : "light";
+      setPreference({ dark: active, state: "saved" });
+    };
+    const sync = (event) => {
+      if (event.key === storageKey) update();
+    };
+    update();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  useEffect(() => {
+    if (state !== "optimistic") return;
+    try {
+      localStorage.setItem(storageKey, dark ? "dark" : "light");
+      setPreference({ dark, state: "saved" });
+    } catch {
+      setPreference({ dark, state: "session" });
+    }
+  }, [dark, state]);
+  function toggle() {
+    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    setPreference({ dark: !dark, state: "optimistic" });
+  }
+  return /* @__PURE__ */ jsxs("div", { className: "theme-control", children: [
+    /* @__PURE__ */ jsxs("button", { type: "button", className: "motion-toggle", "aria-pressed": dark, onClick: toggle, children: [
+      "Dark theme ",
+      /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: dark ? "On" : "Off" })
+    ] }),
+    /* @__PURE__ */ jsx("p", { role: "status", children: state === "session" ? "Theme changed for this visit only." : "" })
+  ] });
+}
 function Footer() {
   const reduce = useMotionPref();
   const off = useMotionOff();
@@ -2432,26 +3023,18 @@ function Footer() {
   return /* @__PURE__ */ jsx("footer", { className: "site-footer on-dark", children: /* @__PURE__ */ jsxs("div", { className: "site-container", children: [
     /* @__PURE__ */ jsxs("div", { className: "footer-grid", children: [
       /* @__PURE__ */ jsxs("div", { className: "footer-identity", children: [
-        /* @__PURE__ */ jsxs(Link, { to: "/", className: "nav-wordmark", "aria-label": NAME + ", home", children: [
-          "alberto scalia",
-          /* @__PURE__ */ jsx("span", { className: "wordmark-mark", "aria-hidden": true, children: "." })
-        ] }),
+        /* @__PURE__ */ jsx(Wordmark, {}),
         /* @__PURE__ */ jsx("p", { children: "Visual Designer" }),
-        EMAIL && /* @__PURE__ */ jsx("a", { href: "mailto:" + EMAIL, className: "text-link", children: EMAIL })
+        contactEmail && /* @__PURE__ */ jsx("a", { href: "mailto:" + contactEmail, className: "text-link", children: contactEmail })
       ] }),
       /* @__PURE__ */ jsxs("nav", { "aria-labelledby": "footer-index", children: [
         /* @__PURE__ */ jsx("h2", { className: "type-meta", id: "footer-index", children: "Index" }),
-        LINKS.map(([to, label]) => /* @__PURE__ */ jsx(NavLink, { to, end: true, children: label }, to)),
-        !LINKS.some(([to]) => to === "/legal/") && /* @__PURE__ */ jsx(NavLink, { to: "/legal/", end: true, children: "Privacy & credits" })
+        navLinks.map(([to, label]) => /* @__PURE__ */ jsx(NavLink, { to, end: true, children: label }, to)),
+        !navLinks.some(([to]) => to.replace(/\/+$/, "") === "/legal") && /* @__PURE__ */ jsx(NavLink, { to: "/legal/", end: true, children: "Privacy & credits" })
       ] }),
-      SOCIALS.length > 0 && /* @__PURE__ */ jsxs("div", { children: [
+      socials.length > 0 && /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("h2", { className: "type-meta", id: "footer-social", children: "Elsewhere" }),
-        /* @__PURE__ */ jsx("ul", { "aria-labelledby": "footer-social", children: SOCIALS.map(({ name, href }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs("a", { target: "_blank", rel: "noopener noreferrer", href, children: [
-          name,
-          " ",
-          /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": true, size: 16 }),
-          /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" })
-        ] }) }, href)) })
+        /* @__PURE__ */ jsx("ul", { "aria-labelledby": "footer-social", children: socials.map(({ name, href }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(ExternalLink, { href, children: name }) }, href)) })
       ] })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "footer-baseline", children: [
@@ -2463,6 +3046,7 @@ function Footer() {
         " · P.IVA " + VAT
       ] }),
       ready && /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx(ThemeToggle, {}),
         /* @__PURE__ */ jsxs(
           "button",
           {
@@ -2507,20 +3091,20 @@ function View({ page }) {
   }
 }
 function App() {
-  const location = useLocation();
-  const page = lookup(location.pathname);
+  const location2 = useLocation();
+  const page = lookup(location2.pathname);
   const action = useNavigationType();
   const previous = useRef(null);
   usePageTitle(page);
   useEffect(() => {
     const before = previous.current;
-    previous.current = location;
-    if (before?.key === location.key) return;
-    if (before && before.pathname === location.pathname && before.hash === location.hash && location.search !== before.search)
+    previous.current = location2;
+    if (before?.key === location2.key) return;
+    if (before && before.pathname === location2.pathname && before.hash === location2.hash && location2.search !== before.search)
       return;
-    const hash = location.hash.slice(1) || location.state?.scrollTo;
+    const hash = location2.hash.slice(1) || location2.state?.scrollTo;
     if (!before && !hash) return;
-    if (before && before.pathname !== location.pathname)
+    if (before && before.pathname !== location2.pathname)
       document.getElementById("main")?.setAttribute("data-transition", "");
     const frame = requestAnimationFrame(() => {
       const back = action === "POP" && before && lookup(before.pathname).project;
@@ -2531,7 +3115,7 @@ function App() {
       else target.scrollIntoView({ block: back ? "center" : "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [location, action]);
+  }, [location2, action]);
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(Navbar, { page }),
     /* @__PURE__ */ jsx("main", { id: "main", tabIndex: -1, children: /* @__PURE__ */ jsx(View, { page }) }, page.path),

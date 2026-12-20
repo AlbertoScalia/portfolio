@@ -1,10 +1,16 @@
+// @ts-check
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, Printer } from '@phosphor-icons/react'
 import { skillCategories, education, experiences } from '../data/profile'
-import { CV_URL, CV_FILE, NAME, EMAIL } from '../utils/site'
+import { CV_FILE, NAME } from '../utils/site'
+import { cvLink as CV_URL, contactEmail as EMAIL, bioMeta, usePageHead } from '../components/Navbar'
+import { PageBoundary } from '../components/Reveal'
 import { Heading, Action } from '../components/ui/Actions'
 import { useReady } from '../hooks/useReady'
 
+/** @typedef {{ readonly title: string; readonly date?: string; readonly company?: string; readonly sub?: string; readonly place?: string; readonly points?: readonly (readonly [ string | number, string ])[]; readonly groups?: readonly { label: string; items: readonly string[] }[] }} Entry */
+
+/** @param {{ item: Entry }} props */
 function EntryDetails({ item }) {
   if (item.groups) {
     return item.groups.map(({ label, items }) => (
@@ -22,7 +28,7 @@ function EntryDetails({ item }) {
     <>
       {item.sub && <p className="cv-subtitle">{item.sub}</p>}
       {item.place && <p className="text-sm">{item.place}</p>}
-      {item.points?.length > 0 && (
+      {item.points && item.points.length > 0 && (
         <ul className="cv-points">
           {item.points.map(([key, text]) => (
             <li key={key}>{text}</li>
@@ -33,23 +39,24 @@ function EntryDetails({ item }) {
   )
 }
 
+/** @param {{ id: string; items: readonly Entry[]; title: string }} props */
 function Entries({ id, items, title }) {
-  const [expanded, setExpanded] = useState(() => new Set([0]))
+  const container = useRef(/** @type {HTMLDivElement | null} */ (null))
+  const [all, setAll] = useState(items.length === 1)
   const ready = useReady()
   if (!items.length) return null
-  const all = expanded.size === items.length
   const action = all ? 'Collapse all' : 'Expand all'
 
-  function syncEntry(index, open) {
-    setExpanded((previous) => {
-      if (previous.has(index) === open) return previous
-      const next = new Set(previous)
-      if (open) next.add(index)
-      else next.delete(index)
-      return next
-    })
+  // Native details own their state. The aggregate button only observes the group.
+  function sync() {
+    if (container.current) setAll(!container.current.querySelector('details:not([open])'))
   }
-
+  function toggleAll() {
+    container.current?.querySelectorAll('details').forEach((node) => {
+      node.open = !all
+    })
+    sync()
+  }
   return (
     <section className="cv-block" aria-labelledby={id + '-title'} id={id}>
       <div className="split-heading">
@@ -60,7 +67,7 @@ function Entries({ id, items, title }) {
           <button
             type="button"
             className="text-link"
-            onClick={() => setExpanded(all ? new Set() : new Set(items.keys()))}
+            onClick={toggleAll}
             aria-label={action + ' — ' + title}
             aria-controls={id + '-entries'}
           >
@@ -68,12 +75,12 @@ function Entries({ id, items, title }) {
           </button>
         )}
       </div>
-      <div id={id + '-entries'}>
+      <div ref={container} id={id + '-entries'}>
         {items.map((item, index) => (
           <details
             key={[item.title, item.date, index].join('-')}
-            open={expanded.has(index)}
-            onToggle={(event) => syncEntry(index, event.currentTarget.open)}
+            open={index === 0}
+            onToggle={sync}
           >
             <summary>
               {item.date && <span className="type-meta">{item.date}</span>}
@@ -90,15 +97,19 @@ function Entries({ id, items, title }) {
   )
 }
 
-export default function Bio() {
+function Content() {
+  usePageHead(bioMeta)
   const ready = useReady()
-  const page = useRef(null)
+  const page = useRef(/** @type {HTMLElement | null} */ (null))
 
   useEffect(() => {
+    /** @type {NodeListOf<HTMLDetailsElement> | null} */
     let closed = null
     function prepare() {
       if (closed || !page.current) return
-      closed = page.current.querySelectorAll('.cv-block details:not([open])')
+      closed = /** @type {NodeListOf<HTMLDetailsElement>} */ (
+        page.current.querySelectorAll('.cv-block details:not([open])')
+      )
       closed.forEach((entry) => {
         entry.open = true
       })
@@ -118,7 +129,7 @@ export default function Bio() {
   }, [])
 
   return (
-    <div className="site-container page-shell bio-page" ref={page}>
+    <article className="site-container page-shell bio-page" ref={page}>
       <div className="print-heading">
         <strong>{NAME}</strong>
         <p>Visual Designer{EMAIL && ' · ' + EMAIL}</p>
@@ -154,6 +165,13 @@ export default function Bio() {
           </Action>
         </div>
       </div>
-    </div>
+    </article>
+  )
+}
+export default function Bio() {
+  return (
+    <PageBoundary>
+      <Content />
+    </PageBoundary>
   )
 }

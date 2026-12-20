@@ -1,5 +1,7 @@
+// @ts-check
 import { Children } from 'react'
 
+/** @param {{ children: import('react').ReactNode; className?: string }} props */
 export default function RollText({ children, className = '' }) {
   // Never clone elements with IDs or interactive descendants into the decorative layer.
   const textOnly = Children.toArray(children).every(
