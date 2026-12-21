@@ -1,7 +1,16 @@
 // @ts-check
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { CaretLeft, CaretRight, Plus, Rows, SquaresFour } from '@phosphor-icons/react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUpRight,
+  CaretLeft,
+  CaretRight,
+  Plus,
+  Rows,
+  SquaresFour,
+} from '@phosphor-icons/react'
 import { projects, featured, disciplines, projectURL, numberOf, categoryOf } from '../data/projects'
 import { filterOf } from '../utils/routes'
 import { useReady } from '../hooks/useReady'
@@ -141,22 +150,19 @@ function ProjectCard({
           ) : (
             <IndexArt project={project} />
           )}
-          {!compact && !featuredCard && cover && (
-            <span className="folio-cover-number type-meta" aria-hidden>
-              /{numberOf(project)}
-            </span>
-          )}
         </div>
         <div className="studio-project-caption">
           <div>
             <p className="type-meta">
-              {compact && !featuredCard && <span aria-hidden>/{numberOf(project)} · </span>}
+              <span className="caption-number" aria-hidden>
+                {numberOf(project)}
+              </span>
               {categoryOf(project)}
             </p>
             <Title className="type-project">{project.title}</Title>
           </div>
           <span className="project-open" aria-hidden="true">
-            <Plus size={20} />
+            <ArrowUpRight size={20} />
           </span>
         </div>
       </Link>
@@ -177,9 +183,10 @@ export function SelectedWork() {
         <h2 className="type-section" id="work-title">
           Selected work
         </h2>
-        <Link to="/projects/" className="folio-link">
+        <Link to="/projects/" className="folio-link archive-link">
           All projects
           {projects.length > 0 && <span className="project-count"> ({projects.length})</span>}
+          <ArrowUpRight size={18} aria-hidden />
         </Link>
       </div>
       <div id="project-results" className="studio-project-grid studio-feature-grid">
@@ -243,6 +250,7 @@ function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
       <p role="status" aria-atomic="true" className="type-meta work-result">
         {visibleCount} of {projects.length} {projects.length === 1 ? 'project' : 'projects'}
         {current && ' · ' + filters.find(({ id }) => id === current)?.label}
+        <span className="sr-only">{compact ? ', list view' : ', grid view'}</span>
       </p>
     </div>
   )
@@ -282,7 +290,7 @@ function Archive({ initialSearch = '' }) {
           <Period />
         </h1>
         <p className="reading-copy">
-          From book spreads to checkout screens. Open a project to see what shaped the design.
+          Browse by discipline or switch to the list for a quick overview.
         </p>
       </div>
       <ArchiveControls
@@ -469,7 +477,12 @@ function ProjectGallery({ project, files }) {
                   fallback={<span>Image unavailable — {alt}</span>}
                 />
                 <span className="type-meta">
-                  Enlarge detail {number(index + 1)} <Plus aria-hidden size={18} />
+                  <span>
+                    <span className="sr-only">Enlarge detail </span>
+                    <span aria-hidden>Fig. </span>
+                    {number(index + 1)}
+                  </span>
+                  <Plus aria-hidden size={18} />
                 </span>
               </a>
             </figure>
@@ -547,6 +560,7 @@ function CaseStudy({ project: p }) {
     <article className="site-container page-shell studio-case">
       <nav className="case-nav" aria-label="Project">
         <Link to={back} className="folio-link">
+          <ArrowLeft size={17} aria-hidden />
           {filter ? filter.label + ' projects' : 'All projects'}
         </Link>
         {files.length > 0 && (
@@ -564,7 +578,7 @@ function CaseStudy({ project: p }) {
               target?.scrollIntoView({ block: 'start' })
             }}
           >
-            Project details ({files.length})
+            Project details ({files.length}) <ArrowDown size={17} aria-hidden />
           </Link>
         )}
       </nav>
@@ -577,7 +591,17 @@ function CaseStudy({ project: p }) {
         {p.title}
         {!/[.!?…]$/.test(p.title) && <Period />}
       </h1>
-      {p.subtitle && <p className="case-intro">{p.subtitle}</p>}
+      {(p.subtitle || roles.length > 0) && (
+        <div className="case-brief">
+          {p.subtitle && <p className="case-intro">{p.subtitle}</p>}
+          {roles.length > 0 && (
+            <div className="case-role">
+              <h2 className="type-meta">My role</h2>
+              <p>{roles.join(' / ')}</p>
+            </div>
+          )}
+        </div>
+      )}
       <figure className="studio-case-cover">
         {original ? (
           <Media
@@ -591,13 +615,10 @@ function CaseStudy({ project: p }) {
           <IndexArt project={p} />
         )}
       </figure>
-      {(roles.length > 0 || p.credit) && (
+      {p.credit && (
         <section className="case-section">
-          <h2 className="type-meta">{roles.length ? 'My role' : 'Credits'}</h2>
-          <div>
-            {roles.length > 0 && <p className="type-project">{roles.join(' / ')}</p>}
-            {p.credit && <p className="mt-3">{p.credit}</p>}
-          </div>
+          <h2 className="type-meta">Credits</h2>
+          <div className="reading-copy">{p.credit}</div>
         </section>
       )}
       {sections.map(
@@ -616,7 +637,7 @@ function CaseStudy({ project: p }) {
             {related.length ? 'More projects' : 'Get in touch'}
           </h2>
           <Link className="folio-button" to="/contact/?intent=project">
-            Discuss a project
+            Discuss a project <ArrowUpRight size={18} aria-hidden />
           </Link>
         </div>
         {related.length > 0 && (

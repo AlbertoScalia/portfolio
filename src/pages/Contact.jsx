@@ -1,7 +1,7 @@
 // @ts-check
 import { useEffect, useState, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Check, Copy as CopyIcon } from '@phosphor-icons/react'
+import { ArrowUpRight, Check, Copy as CopyIcon } from '@phosphor-icons/react'
 import config, { intents } from '../utils/site'
 import {
   contactEmail as EMAIL,
@@ -37,9 +37,9 @@ function chooseDelivery() {
 const delivery = chooseDelivery()
 const labels = { send: 'Send message', mail: 'Open email app', draft: 'Prepare draft' }
 const explanations = {
-  draft: 'Prepare a draft you can copy on this device. Nothing is sent.',
-  mail: 'Your email app will open with a draft for you to review and send.',
-  send: 'EmailJS processes your details to deliver this message. Please leave out sensitive information.',
+  draft: 'You can copy the finished draft here. Nothing is sent from this page.',
+  mail: 'Review and send the draft in your email app.',
+  send: 'EmailJS processes your details to deliver your message. Please leave out sensitive information.',
 }
 
 /** @typedef {typeof import('@emailjs/browser')} Client */
@@ -302,8 +302,8 @@ function DirectChannels() {
   if (!EMAIL && !SOCIALS.length) return null
   return (
     <aside className="contact-sidebar on-dark" aria-labelledby="direct-channels">
-      <h2 className="type-section" id="direct-channels">
-        {EMAIL ? 'Direct channels' : 'Elsewhere'}
+      <h2 className="type-meta" id="direct-channels">
+        {EMAIL ? 'Email me directly' : 'Elsewhere'}
       </h2>
       {EMAIL && (
         <>
@@ -315,7 +315,7 @@ function DirectChannels() {
       )}
       {SOCIALS.map(({ name, href }) => (
         <ExternalLink key={href} href={href} className="contact-social">
-          {name}
+          {name} <ArrowUpRight size={18} aria-hidden />
         </ExternalLink>
       ))}
     </aside>
@@ -384,7 +384,7 @@ function Content() {
       <Heading title="Let’s talk" label="Contact / Enquiries">
         <p>
           {intent?.[2] ||
-            'Tell me what you’re working on, who it’s for and when you’d like to start.'}
+            'What are you working on? Tell me who it’s for and when you’d like to start.'}
         </p>
       </Heading>
       <div className="contact-grid">
@@ -394,7 +394,7 @@ function Content() {
             {mode === 'draft' ? 'Prepare a brief' : 'Write to me'}
           </h2>
           <p className="reading-copy" id="form-info">
-            {explanations[mode]} All fields are required.{' '}
+            All fields are required. {explanations[mode]}{' '}
             <Link className="text-link" to="/legal/">
               Privacy &amp; credits
             </Link>

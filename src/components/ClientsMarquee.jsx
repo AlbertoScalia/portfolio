@@ -1,7 +1,7 @@
 // @ts-check
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play } from '@phosphor-icons/react'
+import { ArrowUpRight, Pause, Play } from '@phosphor-icons/react'
 import { clients } from '../data/clients'
 import { intents } from '../utils/site'
 import Media from './ui/Media'
@@ -115,12 +115,12 @@ export default function ClientsMarquee() {
                 key={key}
                 to={'/contact/?intent=' + encodeURIComponent(key)}
               >
-                {title}
+                {title} <ArrowUpRight size="1em" aria-hidden />
               </Link>
             ))}
             {!intents.length && (
               <Link className="intent-link" to="/contact/">
-                Get in touch
+                Get in touch <ArrowUpRight size="1em" aria-hidden />
               </Link>
             )}
           </nav>

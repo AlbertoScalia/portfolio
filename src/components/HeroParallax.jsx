@@ -1,28 +1,33 @@
 // @ts-check
+import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { disciplines } from '../data/projects'
 import { Period } from './Reveal'
 import Tape from './Tape'
 import LocalTime from './LocalTime'
 
-// Each sheet shares one centre. Its relative position determines the angle and scale.
-// Changes of discipline affect only transforms, never the surrounding layout.
-const sheets = Array.from({ length: 19 }, (_, i) => i / 18)
+// The same sheets form a spread, the four axes of the wordmark and a stack of screens.
+const sheets = Array.from({ length: 19 }, (_, index) => ({
+  '--sheet': index / 18,
+  '--axis': ((index % 4) - 1) * 45 + 'deg',
+}))
 
 function PaperStudy() {
   return (
-    <svg className="paper-study" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-      {sheets.map((position) => (
-        <rect
-          key={position}
-          x="50"
-          y="100"
-          width="300"
-          height="200"
-          style={/** @type {import('react').CSSProperties} */ ({ '--sheet': position })}
-        />
-      ))}
-    </svg>
+    <div className="paper-plate" aria-hidden="true">
+      <svg className="paper-study" viewBox="0 0 400 400" focusable="false">
+        {sheets.map((sheet) => (
+          <rect
+            key={sheet['--sheet']}
+            x="50"
+            y="100"
+            width="300"
+            height="200"
+            style={/** @type {import('react').CSSProperties} */ (sheet)}
+          />
+        ))}
+      </svg>
+    </div>
   )
 }
 
@@ -31,35 +36,31 @@ export default function HeroParallax({ items = disciplines }) {
   return (
     <section className="site-container folio-hero" aria-labelledby="hero-title">
       <div className="folio-hero-composition">
+        <div className="folio-context type-meta">
+          <span className="availability">Open to work</span>
+          <LocalTime />
+        </div>
         <h1 id="hero-title" className="folio-title">
-          <span>Visual </span>
+          <span>Books, </span>
+          <span>brands &amp; </span>
           <span>
-            Designer
+            interfaces
             <Period />
           </span>
         </h1>
+        <p className="folio-hero-intro">
+          I’m Alberto Scalia, a visual designer with roots in publishing.
+        </p>
         <PaperStudy />
-        <div className="folio-hero-intro">
-          <p>
-            I’m Alberto Scalia. I bring a typographer’s eye to books, brand identities and digital
-            products.
-          </p>
-          <div className="folio-hero-actions">
-            <a className="folio-button" href="#work">
-              View work
-            </a>
-            <Link className="folio-link" to="/bio/">
-              About me
-            </Link>
-          </div>
+        <div className="folio-hero-actions">
+          <a className="folio-button" href="#work">
+            View work <ArrowDown size={18} aria-hidden />
+          </a>
+          <Link className="folio-link" to="/bio/">
+            About me <ArrowUpRight size={17} aria-hidden />
+          </Link>
         </div>
-      </div>
-      <div className="folio-hero-base">
         <Tape items={items} />
-        <div className="folio-context type-meta">
-          <LocalTime />
-          <span className="availability">Open to work</span>
-        </div>
       </div>
     </section>
   )

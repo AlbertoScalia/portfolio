@@ -2,7 +2,7 @@ import { jsxs, jsx, Fragment } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
 import { useLocation, Link, useSearchParams, NavLink, useNavigationType, StaticRouter } from "react-router-dom";
 import { useEffect, Children, useRef, useSyncExternalStore, useState, useCallback, Suspense, Component, useMemo } from "react";
-import { List, X, ArrowUpRight, SquaresFour, Rows, Plus, CaretLeft, CaretRight, Pause, Play, ArrowDown, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
+import { List, X, ArrowUpRight, ArrowDown, ArrowLeft, SquaresFour, Rows, Plus, CaretLeft, CaretRight, Pause, Play, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
 const base$1 = "/portfolio/";
 const origin = "https://albertoscalia.github.io";
 const indexable = true;
@@ -1081,9 +1081,9 @@ function disciplineName({ id, label }) {
 }
 const disciplinePath = (id) => "/projects/?discipline=" + encodeURIComponent(id);
 const approach = {
-  editorial: "I set the pace of a book with grids, type and the way text and images meet across a spread.",
-  brand: "I develop identities that stay recognisable from the smallest label to a full range of packaging.",
-  interface: "I organise content, navigation and controls so people can find what they need and see what to do next."
+  editorial: "I use type, margins and the sequence of spreads to set the pace of a book.",
+  brand: "I build identities that hold together from a single label to a full range of packaging.",
+  interface: "I use hierarchy, labels and navigation to show people where they are and what they can do next."
 };
 function Manifesto({ items = disciplines }) {
   if (!items.length) return null;
@@ -1091,8 +1091,11 @@ function Manifesto({ items = disciplines }) {
     /* @__PURE__ */ jsx("h3", { id: "approach-title", className: "sr-only", children: "How I work" }),
     /* @__PURE__ */ jsx("dl", { children: items.map((item) => /* @__PURE__ */ jsxs(Reveal, { className: "discipline-entry", children: [
       /* @__PURE__ */ jsx("dt", { children: /* @__PURE__ */ jsxs(Link, { to: disciplinePath(item.id), className: "folio-link", children: [
-        disciplineName(item),
-        /* @__PURE__ */ jsx("span", { className: "sr-only", children: " projects" })
+        /* @__PURE__ */ jsxs("span", { children: [
+          disciplineName(item),
+          /* @__PURE__ */ jsx("span", { className: "sr-only", children: " projects" })
+        ] }),
+        /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
       ] }) }),
       /* @__PURE__ */ jsx("dd", { children: item.copy || approach[studyOf(item.id)] })
     ] }, item.id)) })
@@ -1100,10 +1103,25 @@ function Manifesto({ items = disciplines }) {
 }
 function Tape({ items = disciplines }) {
   if (!items.length) return null;
-  return /* @__PURE__ */ jsx("nav", { className: "folio-disciplines", "aria-label": "Projects by discipline", children: items.map((item) => /* @__PURE__ */ jsxs(Link, { to: disciplinePath(item.id), "data-study": studyOf(item.id), children: [
-    /* @__PURE__ */ jsx(DisciplineSign, { id: item.id }),
-    /* @__PURE__ */ jsx("span", { children: disciplineName(item) })
-  ] }, item.id)) });
+  return /* @__PURE__ */ jsx("nav", { className: "folio-disciplines", "aria-label": "Projects by discipline", children: items.map((item) => {
+    const name = disciplineName(item);
+    return /* @__PURE__ */ jsxs(
+      Link,
+      {
+        to: disciplinePath(item.id),
+        "data-study": studyOf(item.id),
+        "aria-label": name + " projects",
+        children: [
+          /* @__PURE__ */ jsx(DisciplineSign, { id: item.id }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            name.replace(/ design$/i, ""),
+            /* @__PURE__ */ jsx(ArrowUpRight, { size: "0.9em", "aria-hidden": true })
+          ] })
+        ]
+      },
+      item.id
+    );
+  }) });
 }
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Rome",
@@ -1143,9 +1161,12 @@ function LocalTime({ className = "" }) {
     ] })
   ] });
 }
-const sheets = Array.from({ length: 19 }, (_, i) => i / 18);
+const sheets = Array.from({ length: 19 }, (_, index) => ({
+  "--sheet": index / 18,
+  "--axis": (index % 4 - 1) * 45 + "deg"
+}));
 function PaperStudy() {
-  return /* @__PURE__ */ jsx("svg", { className: "paper-study", viewBox: "0 0 400 400", "aria-hidden": "true", focusable: "false", children: sheets.map((position) => /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsx("div", { className: "paper-plate", "aria-hidden": "true", children: /* @__PURE__ */ jsx("svg", { className: "paper-study", viewBox: "0 0 400 400", focusable: "false", children: sheets.map((sheet) => /* @__PURE__ */ jsx(
     "rect",
     {
       x: "50",
@@ -1154,39 +1175,40 @@ function PaperStudy() {
       height: "200",
       style: (
         /** @type {import('react').CSSProperties} */
-        { "--sheet": position }
+        sheet
       )
     },
-    position
-  )) });
+    sheet["--sheet"]
+  )) }) });
 }
 function HeroParallax({ items = disciplines }) {
-  return /* @__PURE__ */ jsxs("section", { className: "site-container folio-hero", "aria-labelledby": "hero-title", children: [
-    /* @__PURE__ */ jsxs("div", { className: "folio-hero-composition", children: [
-      /* @__PURE__ */ jsxs("h1", { id: "hero-title", className: "folio-title", children: [
-        /* @__PURE__ */ jsx("span", { children: "Visual " }),
-        /* @__PURE__ */ jsxs("span", { children: [
-          "Designer",
-          /* @__PURE__ */ jsx(Period, {})
-        ] })
-      ] }),
-      /* @__PURE__ */ jsx(PaperStudy, {}),
-      /* @__PURE__ */ jsxs("div", { className: "folio-hero-intro", children: [
-        /* @__PURE__ */ jsx("p", { children: "I’m Alberto Scalia. I bring a typographer’s eye to books, brand identities and digital products." }),
-        /* @__PURE__ */ jsxs("div", { className: "folio-hero-actions", children: [
-          /* @__PURE__ */ jsx("a", { className: "folio-button", href: "#work", children: "View work" }),
-          /* @__PURE__ */ jsx(Link, { className: "folio-link", to: "/bio/", children: "About me" })
-        ] })
+  return /* @__PURE__ */ jsx("section", { className: "site-container folio-hero", "aria-labelledby": "hero-title", children: /* @__PURE__ */ jsxs("div", { className: "folio-hero-composition", children: [
+    /* @__PURE__ */ jsxs("div", { className: "folio-context type-meta", children: [
+      /* @__PURE__ */ jsx("span", { className: "availability", children: "Open to work" }),
+      /* @__PURE__ */ jsx(LocalTime, {})
+    ] }),
+    /* @__PURE__ */ jsxs("h1", { id: "hero-title", className: "folio-title", children: [
+      /* @__PURE__ */ jsx("span", { children: "Books, " }),
+      /* @__PURE__ */ jsx("span", { children: "brands & " }),
+      /* @__PURE__ */ jsxs("span", { children: [
+        "interfaces",
+        /* @__PURE__ */ jsx(Period, {})
       ] })
     ] }),
-    /* @__PURE__ */ jsxs("div", { className: "folio-hero-base", children: [
-      /* @__PURE__ */ jsx(Tape, { items }),
-      /* @__PURE__ */ jsxs("div", { className: "folio-context type-meta", children: [
-        /* @__PURE__ */ jsx(LocalTime, {}),
-        /* @__PURE__ */ jsx("span", { className: "availability", children: "Open to work" })
+    /* @__PURE__ */ jsx("p", { className: "folio-hero-intro", children: "I’m Alberto Scalia, a visual designer with roots in publishing." }),
+    /* @__PURE__ */ jsx(PaperStudy, {}),
+    /* @__PURE__ */ jsxs("div", { className: "folio-hero-actions", children: [
+      /* @__PURE__ */ jsxs("a", { className: "folio-button", href: "#work", children: [
+        "View work ",
+        /* @__PURE__ */ jsx(ArrowDown, { size: 18, "aria-hidden": true })
+      ] }),
+      /* @__PURE__ */ jsxs(Link, { className: "folio-link", to: "/bio/", children: [
+        "About me ",
+        /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
       ] })
-    ] })
-  ] });
+    ] }),
+    /* @__PURE__ */ jsx(Tape, { items })
+  ] }) });
 }
 function Media({
   file,
@@ -1248,32 +1270,40 @@ function StudioAbout({ children }) {
       "aria-labelledby": "about-intro-title",
       className: "site-container studio-section folio-about",
       children: /* @__PURE__ */ jsxs("div", { className: "studio-about-grid", children: [
-        /* @__PURE__ */ jsxs(Reveal, { className: "portrait-mount", children: [
-          /* @__PURE__ */ jsx(Guides, { marks: true }),
-          /* @__PURE__ */ jsx("div", { className: "studio-portrait-frame", children: /* @__PURE__ */ jsx(
-            Media,
-            {
-              file: "profile.webp",
-              alt: "Portrait of Alberto Scalia",
-              sizes: "(max-width: 480px) 88vw, (max-width: 767px) 416px, (min-width: 1600px) 490px, 31vw",
-              fallback: /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx(Guides, {}),
-                /* @__PURE__ */ jsxs("span", { className: "studio-portrait-fallback", "aria-hidden": "true", children: [
-                  "AS",
-                  /* @__PURE__ */ jsx("span", { children: "." })
+        /* @__PURE__ */ jsxs(Reveal, { as: "figure", className: "about-portrait", children: [
+          /* @__PURE__ */ jsxs("div", { className: "portrait-mount", children: [
+            /* @__PURE__ */ jsx(Guides, { marks: true }),
+            /* @__PURE__ */ jsx("div", { className: "studio-portrait-frame", children: /* @__PURE__ */ jsx(
+              Media,
+              {
+                file: "profile.webp",
+                alt: "Portrait of Alberto Scalia",
+                sizes: "(max-width: 480px) 88vw, (max-width: 767px) 416px, (min-width: 1600px) 490px, 31vw",
+                fallback: /* @__PURE__ */ jsxs(Fragment, { children: [
+                  /* @__PURE__ */ jsx(Guides, {}),
+                  /* @__PURE__ */ jsxs("span", { className: "studio-portrait-fallback", "aria-hidden": "true", children: [
+                    "AS",
+                    /* @__PURE__ */ jsx("span", { children: "." })
+                  ] })
                 ] })
-              ] })
-            }
-          ) })
+              }
+            ) })
+          ] }),
+          /* @__PURE__ */ jsxs("figcaption", { className: "portrait-caption", children: [
+            /* @__PURE__ */ jsx("span", { className: "type-meta", children: "Alberto Scalia" }),
+            /* @__PURE__ */ jsxs(Link, { className: "folio-link", to: "/bio/", children: [
+              "Experience & CV ",
+              /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
+            ] })
+          ] })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "studio-about-copy", children: [
           /* @__PURE__ */ jsxs("h2", { className: "type-display", id: "about-intro-title", children: [
             "I start with the reader",
             /* @__PURE__ */ jsx(Period, {})
           ] }),
-          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "Working with publishers taught me how a line break can change the meaning of a sentence. I bring that same care to the words on a box and the labels on a screen." }),
-          children,
-          /* @__PURE__ */ jsx(Link, { className: "folio-link", to: "/bio/", children: "Experience & CV" })
+          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "Designing books taught me to notice where a reader pauses, skips ahead or loses the thread. I look for those same moments on a shelf and on a screen." }),
+          children
         ] })
       ] })
     }
@@ -1491,36 +1521,26 @@ function ProjectCard({
       className: "studio-project-link",
       state: { filter, view: returnView },
       children: [
-        /* @__PURE__ */ jsxs("div", { className: "project-cover", "data-cursor": compact ? void 0 : "View", children: [
-          cover ? /* @__PURE__ */ jsx(
-            Media,
-            {
-              file: project2.image,
-              alt: "",
-              eager: archive && index < (compact ? 5 : 2) || featuredCard && index === 0,
-              className: "project-image",
-              sizes: coverSizes(compact, featuredCard, index, solo),
-              fallback: /* @__PURE__ */ jsx(IndexArt, { project: project2 })
-            }
-          ) : /* @__PURE__ */ jsx(IndexArt, { project: project2 }),
-          !compact && !featuredCard && cover && /* @__PURE__ */ jsxs("span", { className: "folio-cover-number type-meta", "aria-hidden": true, children: [
-            "/",
-            numberOf(project2)
-          ] })
-        ] }),
+        /* @__PURE__ */ jsx("div", { className: "project-cover", "data-cursor": compact ? void 0 : "View", children: cover ? /* @__PURE__ */ jsx(
+          Media,
+          {
+            file: project2.image,
+            alt: "",
+            eager: archive && index < (compact ? 5 : 2) || featuredCard && index === 0,
+            className: "project-image",
+            sizes: coverSizes(compact, featuredCard, index, solo),
+            fallback: /* @__PURE__ */ jsx(IndexArt, { project: project2 })
+          }
+        ) : /* @__PURE__ */ jsx(IndexArt, { project: project2 }) }),
         /* @__PURE__ */ jsxs("div", { className: "studio-project-caption", children: [
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsxs("p", { className: "type-meta", children: [
-              compact && !featuredCard && /* @__PURE__ */ jsxs("span", { "aria-hidden": true, children: [
-                "/",
-                numberOf(project2),
-                " · "
-              ] }),
+              /* @__PURE__ */ jsx("span", { className: "caption-number", "aria-hidden": true, children: numberOf(project2) }),
               categoryOf(project2)
             ] }),
             /* @__PURE__ */ jsx(Title, { className: "type-project", children: project2.title })
           ] }),
-          /* @__PURE__ */ jsx("span", { className: "project-open", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Plus, { size: 20 }) })
+          /* @__PURE__ */ jsx("span", { className: "project-open", "aria-hidden": "true", children: /* @__PURE__ */ jsx(ArrowUpRight, { size: 20 }) })
         ] })
       ]
     }
@@ -1538,13 +1558,14 @@ function SelectedWork() {
       children: [
         /* @__PURE__ */ jsxs("div", { className: "split-heading selection-heading", children: [
           /* @__PURE__ */ jsx("h2", { className: "type-section", id: "work-title", children: "Selected work" }),
-          /* @__PURE__ */ jsxs(Link, { to: "/projects/", className: "folio-link", children: [
+          /* @__PURE__ */ jsxs(Link, { to: "/projects/", className: "folio-link archive-link", children: [
             "All projects",
             projects.length > 0 && /* @__PURE__ */ jsxs("span", { className: "project-count", children: [
               " (",
               projects.length,
               ")"
-            ] })
+            ] }),
+            /* @__PURE__ */ jsx(ArrowUpRight, { size: 18, "aria-hidden": true })
           ] })
         ] }),
         /* @__PURE__ */ jsxs("div", { id: "project-results", className: "studio-project-grid studio-feature-grid", children: [
@@ -1612,7 +1633,8 @@ function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
       projects.length,
       " ",
       projects.length === 1 ? "project" : "projects",
-      current && " · " + filters.find(({ id }) => id === current)?.label
+      current && " · " + filters.find(({ id }) => id === current)?.label,
+      /* @__PURE__ */ jsx("span", { className: "sr-only", children: compact ? ", list view" : ", grid view" })
     ] })
   ] });
 }
@@ -1644,7 +1666,7 @@ function Archive({ initialSearch = "" }) {
             "Projects",
             /* @__PURE__ */ jsx(Period, {})
           ] }),
-          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "From book spreads to checkout screens. Open a project to see what shaped the design." })
+          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "Browse by discipline or switch to the list for a quick overview." })
         ] }),
         /* @__PURE__ */ jsx(
           ArchiveControls,
@@ -1803,9 +1825,11 @@ function ProjectGallery({ project: project2, files }) {
               }
             ),
             /* @__PURE__ */ jsxs("span", { className: "type-meta", children: [
-              "Enlarge detail ",
-              number(index + 1),
-              " ",
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("span", { className: "sr-only", children: "Enlarge detail " }),
+                /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: "Fig. " }),
+                number(index + 1)
+              ] }),
               /* @__PURE__ */ jsx(Plus, { "aria-hidden": true, size: 18 })
             ] })
           ]
@@ -1881,7 +1905,10 @@ function CaseStudy({ project: p }) {
   );
   return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell studio-case", children: [
     /* @__PURE__ */ jsxs("nav", { className: "case-nav", "aria-label": "Project", children: [
-      /* @__PURE__ */ jsx(Link, { to: back, className: "folio-link", children: filter ? filter.label + " projects" : "All projects" }),
+      /* @__PURE__ */ jsxs(Link, { to: back, className: "folio-link", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 17, "aria-hidden": true }),
+        filter ? filter.label + " projects" : "All projects"
+      ] }),
       files.length > 0 && /* @__PURE__ */ jsxs(
         Link,
         {
@@ -1898,7 +1925,8 @@ function CaseStudy({ project: p }) {
           children: [
             "Project details (",
             files.length,
-            ")"
+            ") ",
+            /* @__PURE__ */ jsx(ArrowDown, { size: 17, "aria-hidden": true })
           ]
         }
       )
@@ -1915,7 +1943,13 @@ function CaseStudy({ project: p }) {
       p.title,
       !/[.!?…]$/.test(p.title) && /* @__PURE__ */ jsx(Period, {})
     ] }),
-    p.subtitle && /* @__PURE__ */ jsx("p", { className: "case-intro", children: p.subtitle }),
+    (p.subtitle || roles.length > 0) && /* @__PURE__ */ jsxs("div", { className: "case-brief", children: [
+      p.subtitle && /* @__PURE__ */ jsx("p", { className: "case-intro", children: p.subtitle }),
+      roles.length > 0 && /* @__PURE__ */ jsxs("div", { className: "case-role", children: [
+        /* @__PURE__ */ jsx("h2", { className: "type-meta", children: "My role" }),
+        /* @__PURE__ */ jsx("p", { children: roles.join(" / ") })
+      ] })
+    ] }),
     /* @__PURE__ */ jsx("figure", { className: "studio-case-cover", children: original ? /* @__PURE__ */ jsx(
       Media,
       {
@@ -1926,12 +1960,9 @@ function CaseStudy({ project: p }) {
         fallback: /* @__PURE__ */ jsx(IndexArt, { project: p })
       }
     ) : /* @__PURE__ */ jsx(IndexArt, { project: p }) }),
-    (roles.length > 0 || p.credit) && /* @__PURE__ */ jsxs("section", { className: "case-section", children: [
-      /* @__PURE__ */ jsx("h2", { className: "type-meta", children: roles.length ? "My role" : "Credits" }),
-      /* @__PURE__ */ jsxs("div", { children: [
-        roles.length > 0 && /* @__PURE__ */ jsx("p", { className: "type-project", children: roles.join(" / ") }),
-        p.credit && /* @__PURE__ */ jsx("p", { className: "mt-3", children: p.credit })
-      ] })
+    p.credit && /* @__PURE__ */ jsxs("section", { className: "case-section", children: [
+      /* @__PURE__ */ jsx("h2", { className: "type-meta", children: "Credits" }),
+      /* @__PURE__ */ jsx("div", { className: "reading-copy", children: p.credit })
     ] }),
     sections2.map(
       ([label, copy]) => copy && /* @__PURE__ */ jsxs(Reveal, { as: "section", className: "case-section", children: [
@@ -1943,7 +1974,10 @@ function CaseStudy({ project: p }) {
     /* @__PURE__ */ jsxs("section", { className: "studio-related", "aria-labelledby": "more-projects", children: [
       /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
         /* @__PURE__ */ jsx("h2", { className: "type-section", id: "more-projects", children: related.length ? "More projects" : "Get in touch" }),
-        /* @__PURE__ */ jsx(Link, { className: "folio-button", to: "/contact/?intent=project", children: "Discuss a project" })
+        /* @__PURE__ */ jsxs(Link, { className: "folio-button", to: "/contact/?intent=project", children: [
+          "Discuss a project ",
+          /* @__PURE__ */ jsx(ArrowUpRight, { size: 18, "aria-hidden": true })
+        ] })
       ] }),
       related.length > 0 && /* @__PURE__ */ jsx("div", { className: "studio-project-grid", children: related.map((next) => /* @__PURE__ */ jsx(
         ProjectCard,
@@ -2352,16 +2386,23 @@ function ClientsMarquee() {
     /* @__PURE__ */ jsx("section", { id: "enquiries", className: "cta-section on-accent", "aria-labelledby": "cta-title", children: /* @__PURE__ */ jsxs("div", { className: "site-container studio-section", children: [
       /* @__PURE__ */ jsx("h2", { className: "type-display", id: "cta-title", children: "Let’s work together." }),
       /* @__PURE__ */ jsxs("nav", { className: "intent-links", "aria-label": "Contact by enquiry type", children: [
-        intents.map(([key, title]) => /* @__PURE__ */ jsx(
+        intents.map(([key, title]) => /* @__PURE__ */ jsxs(
           Link,
           {
             className: "intent-link",
             to: "/contact/?intent=" + encodeURIComponent(key),
-            children: title
+            children: [
+              title,
+              " ",
+              /* @__PURE__ */ jsx(ArrowUpRight, { size: "1em", "aria-hidden": true })
+            ]
           },
           key
         )),
-        !intents.length && /* @__PURE__ */ jsx(Link, { className: "intent-link", to: "/contact/", children: "Get in touch" })
+        !intents.length && /* @__PURE__ */ jsxs(Link, { className: "intent-link", to: "/contact/", children: [
+          "Get in touch ",
+          /* @__PURE__ */ jsx(ArrowUpRight, { size: "1em", "aria-hidden": true })
+        ] })
       ] })
     ] }) })
   ] });
@@ -2532,9 +2573,9 @@ function chooseDelivery() {
 const delivery = chooseDelivery();
 const labels = { send: "Send message", mail: "Open email app", draft: "Prepare draft" };
 const explanations = {
-  draft: "Prepare a draft you can copy on this device. Nothing is sent.",
-  mail: "Your email app will open with a draft for you to review and send.",
-  send: "EmailJS processes your details to deliver this message. Please leave out sensitive information."
+  draft: "You can copy the finished draft here. Nothing is sent from this page.",
+  mail: "Review and send the draft in your email app.",
+  send: "EmailJS processes your details to deliver your message. Please leave out sensitive information."
 };
 let client;
 function loadClient() {
@@ -2756,12 +2797,16 @@ function DirectChannels() {
   );
   if (!contactEmail && !socials.length) return null;
   return /* @__PURE__ */ jsxs("aside", { className: "contact-sidebar on-dark", "aria-labelledby": "direct-channels", children: [
-    /* @__PURE__ */ jsx("h2", { className: "type-section", id: "direct-channels", children: contactEmail ? "Direct channels" : "Elsewhere" }),
+    /* @__PURE__ */ jsx("h2", { className: "type-meta", id: "direct-channels", children: contactEmail ? "Email me directly" : "Elsewhere" }),
     contactEmail && /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx("a", { ref: address, className: "text-link contact-address", href: "mailto:" + contactEmail, children: contactEmail }),
       /* @__PURE__ */ jsx(CopyButton, { text: contactEmail, label: "Copy email address", target: address })
     ] }),
-    socials.map(({ name, href }) => /* @__PURE__ */ jsx(ExternalLink, { href, className: "contact-social", children: name }, href))
+    socials.map(({ name, href }) => /* @__PURE__ */ jsxs(ExternalLink, { href, className: "contact-social", children: [
+      name,
+      " ",
+      /* @__PURE__ */ jsx(ArrowUpRight, { size: 18, "aria-hidden": true })
+    ] }, href))
   ] });
 }
 function ContactField({ field, index, value, error, onChange }) {
@@ -2812,14 +2857,14 @@ function Content() {
     pending: pending2
   } = useContact();
   return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell contact-page", children: [
-    /* @__PURE__ */ jsx(Heading, { title: "Let’s talk", label: "Contact / Enquiries", children: /* @__PURE__ */ jsx("p", { children: intent?.[2] || "Tell me what you’re working on, who it’s for and when you’d like to start." }) }),
+    /* @__PURE__ */ jsx(Heading, { title: "Let’s talk", label: "Contact / Enquiries", children: /* @__PURE__ */ jsx("p", { children: intent?.[2] || "What are you working on? Tell me who it’s for and when you’d like to start." }) }),
     /* @__PURE__ */ jsxs("div", { className: "contact-grid", children: [
       /* @__PURE__ */ jsx(DirectChannels, {}),
       /* @__PURE__ */ jsxs("section", { className: "contact-form-panel", "aria-labelledby": "form-heading", children: [
         /* @__PURE__ */ jsx("h2", { className: "type-section", id: "form-heading", children: mode === "draft" ? "Prepare a brief" : "Write to me" }),
         /* @__PURE__ */ jsxs("p", { className: "reading-copy", id: "form-info", children: [
+          "All fields are required. ",
           explanations[mode],
-          " All fields are required.",
           " ",
           /* @__PURE__ */ jsx(Link, { className: "text-link", to: "/legal/", children: "Privacy & credits" })
         ] }),

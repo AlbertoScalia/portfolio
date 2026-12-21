@@ -1,5 +1,6 @@
 // @ts-check
 import { disciplines } from '../data/projects'
+import { ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
 
@@ -53,12 +54,10 @@ export function disciplineName({ id, label }) {
 export const disciplinePath = (id) => '/projects/?discipline=' + encodeURIComponent(id)
 
 const approach = {
-  editorial:
-    'I set the pace of a book with grids, type and the way text and images meet across a spread.',
-  brand:
-    'I develop identities that stay recognisable from the smallest label to a full range of packaging.',
+  editorial: 'I use type, margins and the sequence of spreads to set the pace of a book.',
+  brand: 'I build identities that hold together from a single label to a full range of packaging.',
   interface:
-    'I organise content, navigation and controls so people can find what they need and see what to do next.',
+    'I use hierarchy, labels and navigation to show people where they are and what they can do next.',
 }
 
 /** @param {{ items?: typeof disciplines }} props */
@@ -74,8 +73,11 @@ export default function Manifesto({ items = disciplines }) {
           <Reveal key={item.id} className="discipline-entry">
             <dt>
               <Link to={disciplinePath(item.id)} className="folio-link">
-                {disciplineName(item)}
-                <span className="sr-only"> projects</span>
+                <span>
+                  {disciplineName(item)}
+                  <span className="sr-only"> projects</span>
+                </span>
+                <ArrowUpRight size={17} aria-hidden />
               </Link>
             </dt>
             <dd>{item.copy || approach[studyOf(item.id)]}</dd>
