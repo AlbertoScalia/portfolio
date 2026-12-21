@@ -1,18 +1,11 @@
 // @ts-check
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowDown,
-  ArrowUpRight,
-  Rows,
-  SquaresFour,
-} from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Plus, Rows, SquaresFour } from '@phosphor-icons/react'
 import { projects, featured, disciplines, projectURL, numberOf, categoryOf } from '../data/projects'
 import { filterOf } from '../utils/routes'
 import { useReady } from '../hooks/useReady'
-import { Action, Index } from './ui/Actions'
+import { Index } from './ui/Actions'
 import Media from './ui/Media'
 import IndexArt from './ui/IndexArt'
 import {
@@ -27,7 +20,7 @@ import {
   canDialog,
   ExternalLink,
 } from './Navbar'
-import Reveal, { PageBoundary, SectionTitle, Period, number } from './Reveal'
+import Reveal, { PageBoundary, Period, number } from './Reveal'
 export { findProject } from '../data/projects'
 
 /** @typedef {(typeof projects)[number]} Project */
@@ -97,8 +90,10 @@ export function relatedTo(project) {
  * @param {boolean} compact
  * @param {boolean} featuredCard
  * @param {number} index
+ * @param {boolean} solo
  */
-function coverSizes(compact, featuredCard, index) {
+function coverSizes(compact, featuredCard, index, solo) {
+  if (solo) return '(min-width: 1600px) 960px, (min-width: 768px) 60vw, 92vw'
   if (compact) return '(max-width: 767px) 76px, 128px'
   if (!featuredCard) return '(max-width: 767px) 92vw, (min-width: 1600px) 718px, 45vw'
   const large = index % 4 === 0 || index % 4 === 3
@@ -108,13 +103,14 @@ function coverSizes(compact, featuredCard, index) {
   )
 }
 
-/** @typedef {{ project: Project; archive?: boolean; featuredCard?: boolean; index?: number; filter?: string; compact?: boolean; returnView?: View }} CardProps */
+/** @typedef {{ project: Project; archive?: boolean; featuredCard?: boolean; solo?: boolean; index?: number; filter?: string; compact?: boolean; returnView?: View }} CardProps */
 
 /** @param {CardProps} props */
 function ProjectCard({
   project,
   archive = false,
   featuredCard = false,
+  solo = false,
   index = 0,
   filter = '',
   compact = false,
@@ -131,16 +127,15 @@ function ProjectCard({
         id={'card-' + project.slug}
         className="studio-project-link"
         state={{ filter, view: returnView }}
-        data-cursor={compact ? undefined : 'View'}
       >
-        <div className="project-cover">
+        <div className="project-cover" data-cursor={compact ? undefined : 'View'}>
           {cover ? (
             <Media
               file={project.image}
               alt=""
-              eager={archive && index < (compact ? 5 : 2)}
+              eager={(archive && index < (compact ? 5 : 2)) || (featuredCard && index === 0)}
               className="project-image"
-              sizes={coverSizes(compact, featuredCard, index)}
+              sizes={coverSizes(compact, featuredCard, index, solo)}
               fallback={<IndexArt project={project} />}
             />
           ) : (
@@ -160,7 +155,9 @@ function ProjectCard({
             </p>
             <Title className="type-project">{project.title}</Title>
           </div>
-          <ArrowUpRight size={26} aria-hidden />
+          <span className="project-open" aria-hidden="true">
+            <Plus size={20} />
+          </span>
         </div>
       </Link>
     </Reveal>
@@ -168,6 +165,7 @@ function ProjectCard({
 }
 
 export function SelectedWork() {
+  const highlights = featured.length ? featured : projects.slice(0, 4)
   return (
     <section
       id="work"
@@ -175,25 +173,26 @@ export function SelectedWork() {
       tabIndex={-1}
       className="site-container studio-section studio-selected"
     >
-      <Index number="02" name="Projects" detail="Selection" />
-      <div className="split-heading">
-        <SectionTitle id="work-title">Selected work</SectionTitle>
-        <p className="reading-copy">
-          A selection of digital products, publications, visual identities and packaging.
-        </p>
+      <div className="split-heading selection-heading">
+        <h2 className="type-section" id="work-title">
+          Selected work
+        </h2>
+        <Link to="/projects/" className="folio-link">
+          All projects
+          {projects.length > 0 && <span className="project-count"> ({projects.length})</span>}
+        </Link>
       </div>
       <div id="project-results" className="studio-project-grid studio-feature-grid">
-        {featured.map((project, index) => (
-          <ProjectCard key={project.slug} project={project} index={index} featuredCard />
+        {highlights.map((project, index) => (
+          <ProjectCard
+            key={project.slug}
+            project={project}
+            index={index}
+            featuredCard
+            solo={index === highlights.length - 1 && index % 2 === 0}
+          />
         ))}
-        {!featured.length && (
-          <p className="wide">Visit the archive for the full list of projects.</p>
-        )}
-      </div>
-      <div className="studio-work-end">
-        <Action to="/projects/" primary>
-          All projects
-        </Action>
+        {!highlights.length && <p className="wide">No projects have been published yet.</p>}
       </div>
     </section>
   )
@@ -221,26 +220,28 @@ function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
         ))}
       </div>
       <div className="work-views" role="group" aria-label="Project layout">
-        {/** @type {const} */ ([
-          [false, 'Grid view', SquaresFour],
-          [true, 'List view', Rows],
-        ]).map(([isList, label, Icon]) => (
-          <button
-            key={label}
-            type="button"
-            title={label}
-            aria-label={label}
-            aria-controls="project-results"
-            aria-pressed={compact === isList}
-            disabled={!ready}
-            onClick={() => onChange('view', isList ? 'list' : '')}
-          >
-            <Icon size={22} aria-hidden weight={compact === isList ? 'fill' : 'regular'} />
-          </button>
-        ))}
+        {
+          /** @type {const} */ ([
+            [false, 'Grid view', SquaresFour],
+            [true, 'List view', Rows],
+          ]).map(([isList, label, Icon]) => (
+            <button
+              key={label}
+              type="button"
+              title={label}
+              aria-label={label}
+              aria-controls="project-results"
+              aria-pressed={compact === isList}
+              disabled={!ready}
+              onClick={() => onChange('view', isList ? 'list' : '')}
+            >
+              <Icon size={22} aria-hidden weight={compact === isList ? 'fill' : 'regular'} />
+            </button>
+          ))
+        }
       </div>
       <p role="status" aria-atomic="true" className="type-meta work-result">
-        Showing {visibleCount} of {projects.length} projects
+        {visibleCount} of {projects.length} {projects.length === 1 ? 'project' : 'projects'}
         {current && ' · ' + filters.find(({ id }) => id === current)?.label}
       </p>
     </div>
@@ -275,15 +276,13 @@ function Archive({ initialSearch = '' }) {
       tabIndex={-1}
       className="site-container page-shell studio-archive"
     >
-      <Index number={number(projects.length) + ' works'} name="Archive" detail="All disciplines" />
       <div className="split-heading">
         <h1 id="work-title" className="studio-page-title">
           Projects
           <Period />
         </h1>
         <p className="reading-copy">
-          Browse by discipline or open a project to see the brief, the design decisions and the
-          outcome.
+          From book spreads to checkout screens. Open a project to see what shaped the design.
         </p>
       </div>
       <ArchiveControls
@@ -470,7 +469,7 @@ function ProjectGallery({ project, files }) {
                   fallback={<span>Image unavailable — {alt}</span>}
                 />
                 <span className="type-meta">
-                  Enlarge detail {number(index + 1)} <ArrowUpRight aria-hidden size={17} />
+                  Enlarge detail {number(index + 1)} <Plus aria-hidden size={18} />
                 </span>
               </a>
             </figure>
@@ -496,7 +495,7 @@ function ProjectGallery({ project, files }) {
                     aria-label="Previous image"
                     onClick={() => step(-1)}
                   >
-                    <ArrowLeft aria-hidden size={20} />
+                    <CaretLeft aria-hidden size={20} />
                   </button>
                 )}
                 <p className="type-meta" role="status" aria-atomic="true">
@@ -511,7 +510,7 @@ function ProjectGallery({ project, files }) {
                     aria-label="Next image"
                     onClick={() => step(1)}
                   >
-                    <ArrowRight aria-hidden size={20} />
+                    <CaretRight aria-hidden size={20} />
                   </button>
                 )}
               </div>
@@ -530,14 +529,13 @@ function ProjectGallery({ project, files }) {
 
 /** @param {{ project: Project }} props */
 function CaseStudy({ project: p }) {
-  /** @type {{ state: unknown }} */
-  const { state } = useLocation()
+  const { pathname, search, state } = useLocation()
   const meta = useMemo(() => projectMeta(p, projectURL(p)), [p])
   usePageHead(meta)
   const { filter, list, back } = archiveReturn(state)
   const related = relatedTo(p)
   const original = asset(p.image)
-  const files = galleryItems(p)
+  const files = useMemo(() => galleryItems(p), [p])
   const roles = (p.badges || []).filter(Boolean)
   const sections = /** @type {const} */ ([
     ['The challenge', p.constraint],
@@ -548,13 +546,26 @@ function CaseStudy({ project: p }) {
   return (
     <article className="site-container page-shell studio-case">
       <nav className="case-nav" aria-label="Project">
-        <Action icon={ArrowLeft} to={back} className="studio-back">
+        <Link to={back} className="folio-link">
           {filter ? filter.label + ' projects' : 'All projects'}
-        </Action>
+        </Link>
         {files.length > 0 && (
-          <a href="#project-gallery" className="case-jump">
-            Project details <ArrowDown aria-hidden size={18} />
-          </a>
+          <Link
+            className="folio-link case-jump"
+            to={{ pathname, search, hash: '#project-gallery' }}
+            state={state}
+            preventScrollReset
+            onClick={(event) => {
+              if (!plainClick(event)) return
+              // A native hash change can drop the archive state in BrowserRouter.
+              // Focus here as well when the host does not mount PortfolioMain.
+              const target = document.getElementById('project-gallery')
+              target?.focus({ preventScroll: true })
+              target?.scrollIntoView({ block: 'start' })
+            }}
+          >
+            Project details ({files.length})
+          </Link>
         )}
       </nav>
       <Index
@@ -604,9 +615,9 @@ function CaseStudy({ project: p }) {
           <h2 className="type-section" id="more-projects">
             {related.length ? 'More projects' : 'Get in touch'}
           </h2>
-          <Action to="/contact/?intent=project" primary>
+          <Link className="folio-button" to="/contact/?intent=project">
             Discuss a project
-          </Action>
+          </Link>
         </div>
         {related.length > 0 && (
           <div className="studio-project-grid">

@@ -1,14 +1,12 @@
 // @ts-check
-import { SectionTitle } from './Reveal'
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from '@phosphor-icons/react'
 import { clients } from '../data/clients'
 import { intents } from '../utils/site'
 import Media from './ui/Media'
-import { Action, Index } from './ui/Actions'
 import useMotionPref from '../hooks/useMotionPref'
 import { useReady } from '../hooks/useReady'
-import Tape from './Tape'
 
 function ClientLogos({ duplicate = false }) {
   return (
@@ -64,9 +62,10 @@ function ClientReel() {
       className="clients-section site-container studio-section"
       aria-labelledby="clients-title"
     >
-      <Index number="05" name="Collaborations" detail="Clients" />
       <div className="split-heading">
-        <SectionTitle id="clients-title">Selected clients</SectionTitle>
+        <h2 className="type-section" id="clients-title">
+          Selected clients
+        </h2>
         {canPlay && (
           <button
             type="button"
@@ -79,7 +78,7 @@ function ClientReel() {
             ) : (
               <Play size={17} weight="fill" aria-hidden />
             )}
-            {moving ? 'Pause and show all' : 'Play client reel'}
+            {moving ? 'Show all clients' : 'Play client reel'}
           </button>
         )}
       </div>
@@ -105,20 +104,26 @@ export default function ClientsMarquee() {
     <>
       {clients.length > 0 && <ClientReel />}
       <section id="enquiries" className="cta-section on-accent" aria-labelledby="cta-title">
-        <Tape />
         <div className="site-container studio-section">
-          <Index number="06" name="Contact" detail="Enquiries" />
           <h2 className="type-display" id="cta-title">
             Let’s work together.
           </h2>
-          <div className="intent-links">
+          <nav className="intent-links" aria-label="Contact by enquiry type">
             {intents.map(([key, title]) => (
-              <Action key={key} to={'/contact/?intent=' + encodeURIComponent(key)}>
+              <Link
+                className="intent-link"
+                key={key}
+                to={'/contact/?intent=' + encodeURIComponent(key)}
+              >
                 {title}
-              </Action>
+              </Link>
             ))}
-            {!intents.length && <Action to="/contact/">Get in touch</Action>}
-          </div>
+            {!intents.length && (
+              <Link className="intent-link" to="/contact/">
+                Get in touch
+              </Link>
+            )}
+          </nav>
         </div>
       </section>
     </>

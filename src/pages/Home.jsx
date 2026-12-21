@@ -18,7 +18,7 @@ import Stats from '../components/Stats'
 import ClientsMarquee from '../components/ClientsMarquee'
 import { disciplines, projects, projectURL } from '../data/projects'
 
-// The home page follows the print → packaging → screen sequence.
+// Keep the catalogue order within print and brand work, followed by interfaces.
 const homeDisciplines = [
   ...disciplines.filter(({ id }) => id !== 'ui'),
   ...disciplines.filter(({ id }) => id === 'ui'),
@@ -29,9 +29,10 @@ function Content() {
   return (
     <>
       <HeroParallax items={homeDisciplines} />
-      <StudioAbout />
       <SelectedWork />
-      <Manifesto items={homeDisciplines} />
+      <StudioAbout>
+        <Manifesto items={homeDisciplines} />
+      </StudioAbout>
       <Stats />
       <ClientsMarquee />
     </>

@@ -149,7 +149,7 @@ function useContact() {
       invalidField?.focus()
     }
     if (result.status === 'draft' && delivery.mode === 'draft') draftRef.current?.focus()
-    if (result.status === 'success') statusRef.current?.focus()
+    if (result.status === 'success' || result.status === 'error') statusRef.current?.focus()
   }, [result])
   /** @param {import('react').ChangeEvent<HTMLInputElement | HTMLTextAreaElement>} event */
   function edit(event) {
@@ -344,12 +344,7 @@ function ContactField({ field, index, value, error, onChange }) {
   return (
     <div className={index > 1 || multiline ? 'wide' : undefined}>
       <div className="field-heading">
-        <label htmlFor={id}>
-          <span aria-hidden className="type-meta">
-            {String(index + 1).padStart(2, '0')} /{' '}
-          </span>
-          {label}
-        </label>
+        <label htmlFor={id}>{label}</label>
         {multiline && max > 0 && (
           <span className="type-meta field-count" id={id + '-count'}>
             {value.length} / {max}
@@ -389,7 +384,7 @@ function Content() {
       <Heading title="Let’s talk" label="Contact / Enquiries">
         <p>
           {intent?.[2] ||
-            'Have a project, a collaboration or a design role in mind? Tell me what you need and when you’d like to start.'}
+            'Tell me what you’re working on, who it’s for and when you’d like to start.'}
         </p>
       </Heading>
       <div className="contact-grid">
@@ -450,8 +445,18 @@ function Content() {
               {pending ? 'Sending…' : labels[mode]}
             </Action>
           </form>
-          <p role="status" ref={statusRef} tabIndex={-1} className="form-status">
-            {status === 'success' && 'Message accepted for delivery. Thank you.'}
+          <p
+            role="status"
+            ref={statusRef}
+            tabIndex={-1}
+            className="form-status"
+            data-status={status}
+          >
+            {status === 'success' && 'Thanks. Your message was accepted for delivery.'}
+            {status === 'error' &&
+              (mode === 'send'
+                ? 'Delivery wasn’t confirmed. Keep a copy of your message before trying again.'
+                : 'Your draft couldn’t open. Your message is still here.')}
             {pending && 'Sending your message…'}
             {status === 'draft' &&
               (mode === 'mail'
@@ -459,9 +464,6 @@ function Content() {
                 : 'Draft prepared. No message has been sent.')}
           </p>
           {status === 'invalid' && <p role="alert">Check the marked fields.</p>}
-          {status === 'error' && (
-            <p role="alert">We couldn’t confirm delivery. Keep a copy before trying again.</p>
-          )}
           {copy && (
             <div className="draft">
               <label htmlFor="draft">Your draft</label>

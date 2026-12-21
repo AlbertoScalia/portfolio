@@ -1,7 +1,7 @@
 // @ts-check
 import { disciplines } from '../data/projects'
-import { Action, Index } from './ui/Actions'
-import Reveal, { SectionTitle } from './Reveal'
+import { Link } from 'react-router-dom'
+import Reveal from './Reveal'
 
 /** @param {{ id: string; className?: string }} props */
 export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
@@ -16,12 +16,12 @@ export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
       strokeWidth="4"
       strokeLinejoin="round"
     >
-      {id === 'ui' ? (
+      {studyOf(id) === 'interface' ? (
         <>
           <rect x="8" y="13" width="84" height="74" rx="4" />
           <path d="M8 29H92M23 13V29M22 44H45V72H22ZM54 45H78M54 55H78M54 65H69" />
         </>
-      ) : id?.startsWith('brand') || id?.startsWith('pack') ? (
+      ) : studyOf(id) === 'brand' ? (
         <path d="M50 7 88 29V71L50 93 12 71V29ZM12 29 50 51 88 29M50 51V93M31 18 69 40V55" />
       ) : (
         <>
@@ -34,34 +34,54 @@ export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
   )
 }
 
+/** @param {string} id */
+export function studyOf(id) {
+  if (/^(ui|digital|interface|web)/i.test(id)) return 'interface'
+  if (/^(brand|pack|identity)/i.test(id)) return 'brand'
+  return 'editorial'
+}
+
+/** @param {(typeof disciplines)[number]} item */
+export function disciplineName({ id, label }) {
+  if (id === 'ui') return 'Interface design'
+  if (/^(brand|branding|identity)$/i.test(id)) return 'Brand design'
+  if (/^(editorial|publishing|print)$/i.test(id)) return 'Editorial design'
+  return label
+}
+
+/** @param {string} id */
+export const disciplinePath = (id) => '/projects/?discipline=' + encodeURIComponent(id)
+
+const approach = {
+  editorial:
+    'I set the pace of a book with grids, type and the way text and images meet across a spread.',
+  brand:
+    'I develop identities that stay recognisable from the smallest label to a full range of packaging.',
+  interface:
+    'I organise content, navigation and controls so people can find what they need and see what to do next.',
+}
+
 /** @param {{ items?: typeof disciplines }} props */
 export default function Manifesto({ items = disciplines }) {
   if (!items.length) return null
   return (
-    <section
-      id="expertise"
-      className="site-container studio-section folio-expertise"
-      aria-labelledby="approach-title"
-    >
-      <Index number="03" name="Expertise" detail="Disciplines" />
-      <SectionTitle id="approach-title">How I work</SectionTitle>
-      <div className="folio-disciplines-grid">
-        {items.map(({ id, label, title, copy }, index) => (
-          <Reveal as="article" className="folio-discipline-card" key={id} delay={index * 0.045}>
-            <div className="discipline-heading">
-              <DisciplineSign id={id} />
-              <span className="type-meta" aria-hidden>
-                /{String(index + 1).padStart(2, '0')}
-              </span>
-            </div>
-            <h3 className="type-project">{label}</h3>
-            {copy && <p className="reading-copy">{copy}</p>}
-            <Action to={'/projects/?discipline=' + encodeURIComponent(id)}>
-              {'View ' + (id === 'ui' ? 'digital' : (title || label).toLowerCase()) + ' work'}
-            </Action>
+    <section id="expertise" aria-labelledby="approach-title" className="folio-expertise">
+      <h3 id="approach-title" className="sr-only">
+        How I work
+      </h3>
+      <dl>
+        {items.map((item) => (
+          <Reveal key={item.id} className="discipline-entry">
+            <dt>
+              <Link to={disciplinePath(item.id)} className="folio-link">
+                {disciplineName(item)}
+                <span className="sr-only"> projects</span>
+              </Link>
+            </dt>
+            <dd>{item.copy || approach[studyOf(item.id)]}</dd>
           </Reveal>
         ))}
-      </div>
+      </dl>
     </section>
   )
 }

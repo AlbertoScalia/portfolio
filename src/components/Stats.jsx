@@ -1,7 +1,7 @@
 // @ts-check
+import { Link } from 'react-router-dom'
 import { experiences } from '../data/profile'
-import { Action, Index } from './ui/Actions'
-import Reveal, { SectionTitle } from './Reveal'
+import Reveal from './Reveal'
 
 const highlights = /** @type {const} */ ([
   ['50', 'Editorial and brand projects'],
@@ -16,29 +16,40 @@ export default function Stats() {
       className="on-dark studio-section stats-section"
     >
       <div className="site-container">
-        <Index number="04" name="Experience" detail="Selected roles" />
         <div className="split-heading">
-          <SectionTitle id="stats-title">Experience</SectionTitle>
-          <Action to="/bio/">Full CV</Action>
+          <h2 className="type-section" id="stats-title">
+            Experience
+          </h2>
+          <Link to="/bio/" className="folio-link">
+            Full CV
+          </Link>
         </div>
-        <dl className="stats-grid">
-          {highlights.map(([value, label], index) => (
-            <Reveal key={label} delay={index * 0.06}>
-              <dt className="type-meta">{label}</dt>
-              <dd className="type-stat">
-                {value}
-                <span>+</span>
-              </dd>
-            </Reveal>
-          ))}
-        </dl>
-        {experiences.slice(0, 3).map(({ date, company, title }) => (
-          <Reveal as="article" className="folio-career-row" key={[company, title, date].join('-')}>
-            {date && <p className="type-meta">{date}</p>}
-            <h3 className="type-project">{company || title}</h3>
-            {company && <p>{title}</p>}
-          </Reveal>
-        ))}
+        <div className="career-layout">
+          <dl className="stats-grid">
+            {highlights.map(([value, label]) => (
+              <Reveal key={label}>
+                <dt>{label}</dt>
+                <dd className="type-stat">
+                  {value}
+                  <span>+</span>
+                </dd>
+              </Reveal>
+            ))}
+          </dl>
+          {experiences.length > 0 && (
+            <ul className="career-history">
+              {experiences.slice(0, 3).map(({ date, company, title }) => (
+                <li className="folio-career-row" key={[company, title, date].join('-')}>
+                  <div>
+                    <h3>{company || title}</h3>
+                    {company && <p>{title}</p>}
+                  </div>
+                  {date && <p className="type-meta">{date}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   )

@@ -1,7 +1,7 @@
 // @ts-check
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, List, X } from '@phosphor-icons/react'
+import { List, X } from '@phosphor-icons/react'
 import config, { ARCHIVE, CV_URL, EMAIL, LINKS, NAME, SOCIALS } from '../utils/site'
 import RollText from './RollText'
 import Cursor from './Cursor'
@@ -83,7 +83,7 @@ export function ExternalLink({ href, children, className }) {
   if (!safe) return null
   return (
     <a className={className} href={safe} target="_blank" rel="noopener noreferrer">
-      {children} <ArrowUpRight size={17} aria-hidden />
+      {children}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )
@@ -98,6 +98,14 @@ export function Wordmark({ current = false }) {
       aria-label={NAME + ', home'}
       aria-current={current ? 'page' : undefined}
     >
+      <svg className="folio-sign" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+        <path
+          d="M80 5V155M5 80H155M27 27L133 133M133 27L27 133"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="22"
+        />
+      </svg>
       {NAME.toLowerCase()}
       <span className="wordmark-mark" aria-hidden>
         .
@@ -248,7 +256,6 @@ export default function Navbar({ page }) {
         className={contact ? 'nav-contact' : 'nav-link'}
       >
         <RollText>{label}</RollText>
-        {contact && <ArrowUpRight size={19} weight="bold" aria-hidden />}
       </Link>
     )
   })
@@ -309,9 +316,9 @@ export const homeMeta = {
   title: NAME + ' — Visual Designer in Italy',
   kind: 'WebPage',
   description:
-    'Books, identities, packaging and interfaces by ' +
+    'Editorial design, brand identities, packaging and digital interfaces by ' +
     NAME +
-    ', an independent visual designer based in Italy. Explore selected projects and collaborations.',
+    ', an independent visual designer based in Italy.',
 }
 /** @type {PageMeta} */
 export const bioMeta = {

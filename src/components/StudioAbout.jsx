@@ -1,29 +1,18 @@
 // @ts-check
-import { Action, Index } from './ui/Actions'
-import Reveal from './Reveal'
+import { Link } from 'react-router-dom'
+import Reveal, { Period } from './Reveal'
 import Media from './ui/Media'
 import Guides from './Guides'
 
-export default function StudioAbout() {
+/** @param {{ children?: import('react').ReactNode }} props */
+export default function StudioAbout({ children }) {
   return (
     <section
       id="about-intro"
       aria-labelledby="about-intro-title"
       className="site-container studio-section folio-about"
     >
-      <Index number="01" name="About" detail="Alberto Scalia" />
       <div className="studio-about-grid">
-        <div>
-          <Reveal as="h2" id="about-intro-title" className="type-display">
-            I start with the <span className="studio-marked">reader.</span>
-          </Reveal>
-          <p className="reading-copy">
-            Working with publishers taught me how a margin, a line break or a caption can change
-            what someone sees first. I bring the same attention to a product box or a checkout
-            screen.
-          </p>
-          <Action to="/bio/">Experience &amp; CV</Action>
-        </div>
         <Reveal className="portrait-mount">
           <Guides marks />
           <div className="studio-portrait-frame">
@@ -42,6 +31,20 @@ export default function StudioAbout() {
             />
           </div>
         </Reveal>
+        <div className="studio-about-copy">
+          <h2 className="type-display" id="about-intro-title">
+            I start with the reader
+            <Period />
+          </h2>
+          <p className="reading-copy">
+            Working with publishers taught me how a line break can change the meaning of a sentence.
+            I bring that same care to the words on a box and the labels on a screen.
+          </p>
+          {children}
+          <Link className="folio-link" to="/bio/">
+            Experience &amp; CV
+          </Link>
+        </div>
       </div>
     </section>
   )
