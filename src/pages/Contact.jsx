@@ -2,22 +2,15 @@
 import { useEffect, useState, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Check, Copy as CopyIcon } from '@phosphor-icons/react'
-import config, { intents } from '../utils/site'
-import {
-  contactEmail as EMAIL,
-  socials as SOCIALS,
-  ExternalLink,
-  contactMeta,
-  usePageHead,
-} from '../components/Navbar'
-import { PageBoundary } from '../components/Reveal'
+import config, { intents, contactEmail as EMAIL, socials as SOCIALS } from '../utils/site'
+import { ExternalLink } from '../components/Navbar'
 import { Heading, Action } from '../components/ui/Actions'
 import { useReady } from '../hooks/useReady'
 import { empty, fields, validate, draft } from '../js/form-handler'
 
 /** @typedef {readonly [ service: string, template: string, publicKey: string ]} MailKeys */
 
-/** @typedef {readonly [ name: string, label: string, limit: number, kind?: 'text' | 'email' | 'textarea' | 'tel' | 'url', autoComplete?: string ]} Field */
+/** @typedef {(typeof fields)[number]} Field */
 
 /** @typedef {Record<string, string> & { subject: string; website: string }} Values */
 
@@ -31,13 +24,13 @@ import { empty, fields, validate, draft } from '../js/form-handler'
 function chooseDelivery() {
   const keys = config.emailjs
   if (keys && keys.length === 3 && keys.every((k) => typeof k === 'string' && k.trim()))
-    return { mode: 'send', keys }
+    return { mode: 'send', keys: [keys[0], keys[1], keys[2]] }
   return EMAIL ? { mode: 'mail', email: EMAIL } : { mode: 'draft' }
 }
 const delivery = chooseDelivery()
 const labels = { send: 'Send message', mail: 'Open email app', draft: 'Prepare draft' }
 const explanations = {
-  draft: 'You can copy the finished draft here. Nothing is sent from this page.',
+  draft: 'You can copy your draft here. Nothing is sent from this page.',
   mail: 'Review and send the draft in your email app.',
   send: 'EmailJS processes your details to deliver your message. Please leave out sensitive information.',
 }
@@ -93,10 +86,7 @@ function composeMail(email, subject, body) {
 
 /** @typedef {{ status: 'idle' | 'sending' | 'success' } | { status: 'invalid'; errors: Errors } | { status: 'draft' | 'error'; copy: string }} Outcome */
 
-const names = new Set([...fields.map(([name]) => name), 'website'])
-/** @param {string} name */
-const safeName = (name) =>
-  names.has(name) && !['__proto__', 'constructor', 'prototype'].includes(name)
+const names = new Set(Object.keys(empty))
 
 /**
  * @param {HTMLFormElement} element
@@ -109,7 +99,7 @@ function readForm(element, base) {
   const input = { ...base }
   for (const name of names) {
     const value = data.get(name)
-    if (safeName(name) && typeof value === 'string') input[name] = value
+    if (typeof value === 'string') input[name] = value
   }
   return input
 }
@@ -149,16 +139,18 @@ function useContact() {
       invalidField?.focus()
     }
     if (result.status === 'draft' && delivery.mode === 'draft') draftRef.current?.focus()
-    if (result.status === 'success' || result.status === 'error') statusRef.current?.focus()
+    else if (['draft', 'success', 'error'].includes(result.status)) statusRef.current?.focus()
   }, [result])
   /** @param {import('react').ChangeEvent<HTMLInputElement | HTMLTextAreaElement>} event */
   function edit(event) {
     const { name, value } = event.currentTarget
-    if (locked.current || !safeName(name)) return
+    if (locked.current || !names.has(name)) return
     if (name === 'subject') setCustom(true)
     setForm((prev) => ({ ...prev, [name]: value }))
     setResult((prev) => {
+      if (prev.status === 'idle') return prev
       if (prev.status !== 'invalid') return { status: 'idle' }
+      if (!prev.errors[name]) return prev
       const errors = { ...prev.errors }
       delete errors[name]
       return Object.keys(errors).length ? { status: 'invalid', errors } : { status: 'idle' }
@@ -169,7 +161,7 @@ function useContact() {
     event.preventDefault()
     if (!ready || locked.current) return
     const input = readForm(event.currentTarget, values)
-    if (input.website) {
+    if (input.website?.trim()) {
       setResult({ status: 'error', copy: '' })
       return
     }
@@ -177,12 +169,7 @@ function useContact() {
     let body = ''
     try {
       const checked = validate(input)
-      const errors = { ...checked.errors }
-      for (const [name, label, max, kind] of fields) {
-        const value = input[name] ?? ''
-        if (max > 0 && value.length > max) errors[name] = label + ' is too long.'
-        if (kind !== 'textarea' && /[\r\n]/.test(value)) errors[name] = 'Enter a single line.'
-      }
+      const { errors } = checked
       if (input.subject !== subject) setCustom(true)
       setForm(input)
       if (Object.keys(errors).length) {
@@ -272,26 +259,23 @@ function CopyButton({ text, label, target }) {
     }
   }
 
+  const messages = {
+    idle: '',
+    copying: 'Copying…',
+    copied: 'Copied.',
+    manual: 'Use your device’s Copy command to copy the selected text.',
+  }
+  const Icon = status === 'copied' ? Check : CopyIcon
   return (
     <div className="copy-control">
       {ready && (
         <button type="button" className="text-link" onClick={copy} disabled={status === 'copying'}>
-          {status === 'copied' ? (
-            <Check size={17} aria-hidden />
-          ) : (
-            <CopyIcon size={17} aria-hidden />
-          )}
+          <Icon size={17} aria-hidden />
           {label}
         </button>
       )}
       <span className="block text-sm" role="status">
-        {status === 'copying'
-          ? 'Copying…'
-          : status === 'copied'
-            ? 'Copied.'
-            : status === 'manual'
-              ? 'Use your device’s Copy command to copy the selected text.'
-              : ''}
+        {messages[status]}
       </span>
     </div>
   )
@@ -301,7 +285,7 @@ function DirectChannels() {
   const address = useRef(/** @type {HTMLAnchorElement | null} */ (null))
   if (!EMAIL && !SOCIALS.length) return null
   return (
-    <aside className="contact-sidebar on-dark" aria-labelledby="direct-channels">
+    <aside className="contact-sidebar" aria-labelledby="direct-channels">
       <h2 className="type-meta" id="direct-channels">
         {EMAIL ? 'Email me directly' : 'Elsewhere'}
       </h2>
@@ -362,8 +346,7 @@ function ContactField({ field, index, value, error, onChange }) {
   )
 }
 
-function Content() {
-  usePageHead(contactMeta)
+export default function Contact() {
   const { mode } = delivery
   const {
     ready,
@@ -381,16 +364,15 @@ function Content() {
   } = useContact()
   return (
     <article className="site-container page-shell contact-page">
-      <Heading title="Let’s talk" label="Contact / Enquiries">
+      <Heading title="Let’s talk" label="Contact">
         <p>
-          {intent?.[2] ||
-            'What are you working on? Tell me who it’s for and when you’d like to start.'}
+          {intent?.[2] || 'Tell me about your project, who it’s for and when you’d like to start.'}
         </p>
       </Heading>
       <div className="contact-grid">
         <DirectChannels />
         <section className="contact-form-panel" aria-labelledby="form-heading">
-          <h2 className="type-section" id="form-heading">
+          <h2 className="sr-only" id="form-heading">
             {mode === 'draft' ? 'Prepare a brief' : 'Write to me'}
           </h2>
           <p className="reading-copy" id="form-info">
@@ -482,12 +464,5 @@ function Content() {
         </section>
       </div>
     </article>
-  )
-}
-export default function Contact() {
-  return (
-    <PageBoundary>
-      <Content />
-    </PageBoundary>
   )
 }

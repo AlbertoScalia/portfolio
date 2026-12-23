@@ -1,35 +1,17 @@
 // @ts-check
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUpRight,
-  CaretLeft,
-  CaretRight,
-  Plus,
-  Rows,
-  SquaresFour,
-} from '@phosphor-icons/react'
-import { projects, featured, disciplines, projectURL, numberOf, categoryOf } from '../data/projects'
+import { ArrowDown, ArrowLeft, ArrowUpRight, Rows, SquaresFour } from '@phosphor-icons/react'
+import { projects, featured, disciplines, projectURL, categoryOf } from '../data/projects'
 import { filterOf } from '../utils/routes'
 import { useReady } from '../hooks/useReady'
 import { Index } from './ui/Actions'
 import Media from './ui/Media'
 import IndexArt from './ui/IndexArt'
-import {
-  archiveMeta,
-  projectMeta,
-  usePageHead,
-  asset,
-  internal,
-  archiveLink,
-  plainClick,
-  Dialog,
-  canDialog,
-  ExternalLink,
-} from './Navbar'
-import Reveal, { PageBoundary, Period, number } from './Reveal'
+import ProjectGallery, { galleryItems } from './ProjectGallery'
+import { asset, internal, archiveLink } from '../utils/site'
+import { plainClick, ExternalLink } from './Navbar'
+import Reveal, { Period, number } from './Reveal'
 export { findProject } from '../data/projects'
 
 /** @typedef {(typeof projects)[number]} Project */
@@ -57,8 +39,7 @@ const filters = [
 ]
 /** @param {URLSearchParams} query */
 function selection(query) {
-  const id = filterOf(query)
-  const current = filters.some((item) => item.id === id) && id ? id : ''
+  const current = filterOf(query)
   return {
     current,
     compact: query.get('view') === 'list',
@@ -79,37 +60,26 @@ export function archiveReturn(state) {
 }
 /** @param {Project} project */
 export function relatedTo(project) {
-  const start = projects.findIndex((item) => item.slug === project.slug)
-  /** @type {Project[]} */
-  const same = []
-  /** @type {Project[]} */
-  const others = []
-  for (let offset = 1; offset <= projects.length && same.length < 2; offset++) {
-    const item = projects[(start + offset) % projects.length]
-    if (!item || item.slug === project.slug) continue
-    if (item.group === project.group) same.push(item)
-    else if (others.length < 2) others.push(item)
-  }
-  return same.concat(others).slice(0, 2)
+  const start = projects.findIndex((item) => item.slug === project.slug) + 1
+  const rest = projects
+    .slice(start)
+    .concat(projects.slice(0, start))
+    .filter((item) => item.slug !== project.slug)
+  return [
+    ...rest.filter((item) => item.group === project.group),
+    ...rest.filter((item) => item.group !== project.group),
+  ].slice(0, 2)
 }
 
 // Shared project card and home selection.
 
-/**
- * @param {boolean} compact
- * @param {boolean} featuredCard
- * @param {number} index
- * @param {boolean} solo
- */
-function coverSizes(compact, featuredCard, index, solo) {
-  if (solo) return '(min-width: 1600px) 960px, (min-width: 768px) 60vw, 92vw'
-  if (compact) return '(max-width: 767px) 76px, 128px'
-  if (!featuredCard) return '(max-width: 767px) 92vw, (min-width: 1600px) 718px, 45vw'
-  const large = index % 4 === 0 || index % 4 === 3
-  return (
-    '(max-width: 767px) 92vw, (max-width: 1023px) 45vw, ' +
-    (large ? '(min-width: 1600px) 844px, 53vw' : '(min-width: 1600px) 592px, 37vw')
-  )
+const gridSizes = '(max-width: 767px) 92vw, (min-width: 1600px) 708px, 45vw'
+const listSizes = '(max-width: 767px) 72px, 112px'
+const soloSizes = '(min-width: 1600px) 960px, (min-width: 768px) 60vw, 92vw'
+
+/** @param {{project:Project; className?:string; alt:string; eager:boolean; sizes:string}} props */
+function Cover({ project, ...props }) {
+  return <Media file={project.image} fallback={<IndexArt project={project} />} {...props} />
 }
 
 /** @typedef {{ project: Project; archive?: boolean; featuredCard?: boolean; solo?: boolean; index?: number; filter?: string; compact?: boolean; returnView?: View }} CardProps */
@@ -128,7 +98,6 @@ function ProjectCard({
   const Title = archive ? 'h2' : 'h3'
   const path = projectURL(project)
   if (!internal(path)) return null
-  const cover = asset(project.image)
   return (
     <Reveal as="article" className="studio-project-card">
       <Link
@@ -138,28 +107,18 @@ function ProjectCard({
         state={{ filter, view: returnView }}
       >
         <div className="project-cover" data-cursor={compact ? undefined : 'View'}>
-          {cover ? (
-            <Media
-              file={project.image}
-              alt=""
-              eager={(archive && index < (compact ? 5 : 2)) || (featuredCard && index === 0)}
-              className="project-image"
-              sizes={coverSizes(compact, featuredCard, index, solo)}
-              fallback={<IndexArt project={project} />}
-            />
-          ) : (
-            <IndexArt project={project} />
-          )}
+          <Cover
+            project={project}
+            className="project-image"
+            alt=""
+            eager={(archive && index < (compact ? 5 : 2)) || (featuredCard && index === 0)}
+            sizes={compact ? listSizes : solo ? soloSizes : gridSizes}
+          />
         </div>
         <div className="studio-project-caption">
-          <div>
-            <p className="type-meta">
-              <span className="caption-number" aria-hidden>
-                {numberOf(project)}
-              </span>
-              {categoryOf(project)}
-            </p>
+          <div className="project-label">
             <Title className="type-project">{project.title}</Title>
+            <p>{categoryOf(project)}</p>
           </div>
           <span className="project-open" aria-hidden="true">
             <ArrowUpRight size={20} />
@@ -185,7 +144,6 @@ export function SelectedWork() {
         </h2>
         <Link to="/projects/" className="folio-link archive-link">
           All projects
-          {projects.length > 0 && <span className="project-count"> ({projects.length})</span>}
           <ArrowUpRight size={18} aria-hidden />
         </Link>
       </div>
@@ -207,12 +165,12 @@ export function SelectedWork() {
 
 // Archive controls.
 
-/** @param {{ current: string; compact: boolean; visibleCount: number; onChange: (key: Option, value: string) => void; ready: boolean }} props */
-function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
+/** @param {{ current: string; compact: boolean; onChange: (key: Option, value: string) => void; ready: boolean }} props */
+function ArchiveControls({ current, compact, onChange, ready }) {
   return (
     <div className="archive-tools">
       <div className="work-filters" role="group" aria-label="Filter projects by discipline">
-        {filters.map(({ id, label, count }) => (
+        {filters.map(({ id, label }) => (
           <button
             type="button"
             className="work-filter"
@@ -222,7 +180,7 @@ function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
             aria-controls="project-results"
             onClick={() => onChange('discipline', id)}
           >
-            {label} <span aria-hidden>{number(count)}</span>
+            {label}
           </button>
         ))}
       </div>
@@ -247,19 +205,12 @@ function ArchiveControls({ current, compact, visibleCount, onChange, ready }) {
           ))
         }
       </div>
-      <p role="status" aria-atomic="true" className="type-meta work-result">
-        {visibleCount} of {projects.length} {projects.length === 1 ? 'project' : 'projects'}
-        {current && ' · ' + filters.find(({ id }) => id === current)?.label}
-        <span className="sr-only">{compact ? ', list view' : ', grid view'}</span>
-      </p>
     </div>
   )
 }
 
-const metadata = archiveMeta(projects.map((p) => ({ name: p.title, path: projectURL(p) })))
 /** @param {{ initialSearch?: string }} props */
 function Archive({ initialSearch = '' }) {
-  usePageHead(metadata)
   const [query, setQuery] = useSearchParams()
   const ready = useReady()
   const { current, compact, visible } = selection(
@@ -289,17 +240,14 @@ function Archive({ initialSearch = '' }) {
           Projects
           <Period />
         </h1>
-        <p className="reading-copy">
-          Browse by discipline or switch to the list for a quick overview.
+        <p className="type-meta work-result" role="status" aria-atomic="true">
+          {number(visible.length)} of {number(projects.length)}{' '}
+          {projects.length === 1 ? 'project' : 'projects'}
+          {current && ' · ' + filters.find((item) => item.id === current)?.label}
+          <span className="sr-only">{compact ? ', list view' : ', grid view'}</span>
         </p>
       </div>
-      <ArchiveControls
-        current={current}
-        compact={compact}
-        visibleCount={visible.length}
-        onChange={changeOption}
-        ready={ready}
-      />
+      <ArchiveControls current={current} compact={compact} onChange={changeOption} ready={ready} />
       <div
         id="project-results"
         className={compact ? 'studio-project-list' : 'studio-project-grid studio-archive-grid'}
@@ -344,210 +292,13 @@ function Archive({ initialSearch = '' }) {
   )
 }
 
-// Enlarged images and accessible navigation.
-
-/** @typedef {{ file: string; src: string; alt: string }} Photo */
-
-/** @typedef {(direction: -1 | 1) => void} Step */
-
-/**
- * @param {Project} project
- * @returns {Photo[]}
- */
-function galleryItems(project) {
-  const available = [...new Set(project.details ?? [])].flatMap((file) => {
-    const data = asset(file)
-    return data ? [{ file, ...data }] : []
-  })
-  return available.map(({ file, src, alt }, index) => ({
-    file,
-    src,
-    alt: alt?.trim() || project.title + ', detail ' + (index + 1) + ' of ' + available.length,
-  }))
-}
-/** @param {{ photo: Photo; onNavigate: Step }} props */
-function GalleryImage({ photo, onNavigate }) {
-  const [status, setStatus] = useState(/** @type {'loading' | 'ready' | 'error'} */ ('loading'))
-  const start = useRef(/** @type {{ x: number; y: number } | null} */ (null))
-  /** @param {import('react').TouchEvent<HTMLDivElement>} event */
-  function swipe(event) {
-    const from = start.current
-    start.current = null
-    const to = event.changedTouches[0]
-    if (
-      !from ||
-      !to ||
-      event.touches.length ||
-      event.changedTouches.length !== 1 ||
-      (window.visualViewport?.scale ?? 1) > 1
-    )
-      return
-    const dx = to.clientX - from.x,
-      dy = to.clientY - from.y
-    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) onNavigate(dx < 0 ? 1 : -1)
-  }
-  return (
-    <div
-      className="lightbox-stage"
-      onTouchStart={(event) => {
-        const touch = event.touches[0]
-        start.current =
-          touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
-      }}
-      onTouchCancel={() => {
-        start.current = null
-      }}
-      onTouchEnd={swipe}
-    >
-      {status !== 'ready' && (
-        <p role="status">
-          {status === 'error'
-            ? 'Image unavailable. Try opening the original file.'
-            : 'Loading image…'}
-        </p>
-      )}
-      {status !== 'error' && (
-        <img
-          className="lightbox-image"
-          src={photo.src}
-          alt={photo.alt}
-          decoding="async"
-          onLoad={() => setStatus('ready')}
-          onError={() => setStatus('error')}
-        />
-      )}
-    </div>
-  )
-}
-/** @param {{ project: Project; files: readonly Photo[] }} props */
-function ProjectGallery({ project, files }) {
-  const [active, setActive] = useState(/** @type {number | null} */ (null))
-  const ready = useReady()
-  const enabled = ready && canDialog()
-  const count = files.length
-  const close = useCallback(() => setActive(null), [])
-  /** @type {Step} */
-  const step = (direction) =>
-    setActive((i) => (i === null || count < 2 ? i : (i + direction + count) % count))
-  const current = active === null ? undefined : files[active]
-  if (!count)
-    return archiveLink ? (
-      <section className="case-section" aria-labelledby="project-gallery">
-        <h2 id="project-gallery" className="type-meta">
-          Portfolio
-        </h2>
-        <ExternalLink href={archiveLink} className="site-action">
-          Explore the portfolio on Behance
-        </ExternalLink>
-      </section>
-    ) : null
-  return (
-    <section aria-labelledby="project-gallery" className="case-gallery">
-      <div className="split-heading">
-        <h2 className="type-section" id="project-gallery" tabIndex={-1}>
-          Project details
-        </h2>
-        <p className="type-meta">
-          {number(count)} {count === 1 ? 'image' : 'images'}
-        </p>
-      </div>
-      <div className="gallery-grid">
-        {files.map(({ file, src, alt }, index) => {
-          const wide = index === 0 || (count % 2 === 0 && index === count - 1)
-          return (
-            <figure className={wide ? 'wide' : ''} key={file}>
-              <a
-                href={src}
-                aria-haspopup={enabled ? 'dialog' : undefined}
-                onClick={(event) => {
-                  if (!enabled || !plainClick(event)) return
-                  event.preventDefault()
-                  event.currentTarget.focus({ preventScroll: true })
-                  setActive(index)
-                }}
-              >
-                <Media
-                  file={file}
-                  alt={alt}
-                  sizes={
-                    wide
-                      ? '(min-width: 1600px) 1472px, 92vw'
-                      : '(max-width: 767px) 92vw, (min-width: 1600px) 718px, 45vw'
-                  }
-                  fallback={<span>Image unavailable — {alt}</span>}
-                />
-                <span className="type-meta">
-                  <span>
-                    <span className="sr-only">Enlarge detail </span>
-                    <span aria-hidden>Fig. </span>
-                    {number(index + 1)}
-                  </span>
-                  <Plus aria-hidden size={18} />
-                </span>
-              </a>
-            </figure>
-          )
-        })}
-      </div>
-      <Dialog
-        id="gallery-dialog"
-        title={project.title}
-        open={Boolean(current)}
-        onClose={close}
-        onNavigate={step}
-      >
-        {current && active !== null && (
-          <>
-            <GalleryImage key={current.file} photo={current} onNavigate={step} />
-            <div className="lightbox-toolbar">
-              <div className="gallery-controls">
-                {count > 1 && (
-                  <button
-                    className="icon-button"
-                    type="button"
-                    aria-label="Previous image"
-                    onClick={() => step(-1)}
-                  >
-                    <CaretLeft aria-hidden size={20} />
-                  </button>
-                )}
-                <p className="type-meta" role="status" aria-atomic="true">
-                  <span className="sr-only">Image </span>
-                  {number(active + 1)} / {number(count)}
-                  <span className="sr-only"> — {current.alt}</span>
-                </p>
-                {count > 1 && (
-                  <button
-                    className="icon-button"
-                    type="button"
-                    aria-label="Next image"
-                    onClick={() => step(1)}
-                  >
-                    <CaretRight aria-hidden size={20} />
-                  </button>
-                )}
-              </div>
-              <ExternalLink href={current.src} className="text-link">
-                Original file
-              </ExternalLink>
-            </div>
-          </>
-        )}
-      </Dialog>
-    </section>
-  )
-}
-
 // Case study.
 
 /** @param {{ project: Project }} props */
-function CaseStudy({ project: p }) {
+export function ProjectDetail({ project: p }) {
   const { pathname, search, state } = useLocation()
-  const meta = useMemo(() => projectMeta(p, projectURL(p)), [p])
-  usePageHead(meta)
   const { filter, list, back } = archiveReturn(state)
   const related = relatedTo(p)
-  const original = asset(p.image)
   const files = useMemo(() => galleryItems(p), [p])
   const roles = (p.badges || []).filter(Boolean)
   const sections = /** @type {const} */ ([
@@ -570,23 +321,17 @@ function CaseStudy({ project: p }) {
             state={state}
             preventScrollReset
             onClick={(event) => {
-              if (!plainClick(event)) return
-              // A native hash change can drop the archive state in BrowserRouter.
-              // Focus here as well when the host does not mount PortfolioMain.
+              if (!plainClick(event) || window.location.hash !== '#project-gallery') return
               const target = document.getElementById('project-gallery')
               target?.focus({ preventScroll: true })
               target?.scrollIntoView({ block: 'start' })
             }}
           >
-            Project details ({files.length}) <ArrowDown size={17} aria-hidden />
+            Project details <ArrowDown size={17} aria-hidden />
           </Link>
         )}
       </nav>
-      <Index
-        number={numberOf(p) + ' / ' + number(projects.length)}
-        name="Case study"
-        detail={categoryOf(p)}
-      />
+      <Index name="Case study" detail={categoryOf(p)} />
       <h1 className="studio-page-title studio-case-title">
         {p.title}
         {!/[.!?…]$/.test(p.title) && <Period />}
@@ -603,17 +348,12 @@ function CaseStudy({ project: p }) {
         </div>
       )}
       <figure className="studio-case-cover">
-        {original ? (
-          <Media
-            file={p.image}
-            alt={original.alt || [p.title, ...roles].join(', ')}
-            eager
-            sizes="(min-width: 1600px) 1472px, 92vw"
-            fallback={<IndexArt project={p} />}
-          />
-        ) : (
-          <IndexArt project={p} />
-        )}
+        <Cover
+          project={p}
+          alt={asset(p.image)?.alt || [p.title, ...roles].join(', ')}
+          eager
+          sizes="(min-width: 1600px) 1456px, 92vw"
+        />
       </figure>
       {p.credit && (
         <section className="case-section">
@@ -657,22 +397,7 @@ function CaseStudy({ project: p }) {
   )
 }
 
-/** @param {{ project: Project }} props */
-export function ProjectDetail({ project }) {
-  return (
-    <PageBoundary>
-      <CaseStudy project={project} />
-    </PageBoundary>
-  )
-}
-
 /** @param {{ archive?: boolean; initialSearch?: string }} props */
 export default function Work({ archive = false, initialSearch = '' }) {
-  return archive ? (
-    <PageBoundary>
-      <Archive initialSearch={initialSearch} />
-    </PageBoundary>
-  ) : (
-    <SelectedWork />
-  )
+  return archive ? <Archive initialSearch={initialSearch} /> : <SelectedWork />
 }

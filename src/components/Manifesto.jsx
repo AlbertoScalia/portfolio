@@ -1,66 +1,116 @@
 // @ts-check
-import { disciplines } from '../data/projects'
-import { ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import Reveal from './Reveal'
+import { ArrowUpRight } from '@phosphor-icons/react'
+import { disciplines } from '../data/projects'
 
-/** @param {{ id: string; className?: string }} props */
-export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      className={className}
-      stroke="currentColor"
-      strokeWidth="4"
-      strokeLinejoin="round"
-    >
-      {studyOf(id) === 'interface' ? (
-        <>
-          <rect x="8" y="13" width="84" height="74" rx="4" />
-          <path d="M8 29H92M23 13V29M22 44H45V72H22ZM54 45H78M54 55H78M54 65H69" />
-        </>
-      ) : studyOf(id) === 'brand' ? (
-        <path d="M50 7 88 29V71L50 93 12 71V29ZM12 29 50 51 88 29M50 51V93M31 18 69 40V55" />
-      ) : (
-        <>
-          <path d="M8 13H40Q50 13 50 21Q50 13 60 13H92V84H60Q50 84 50 91Q50 84 40 84H8ZM50 21V91" />
-          <path d="M18 28H40M18 39H40M18 50H34M60 59H82M60 70H82" />
-          <rect x="60" y="25" width="22" height="24" fill="currentColor" stroke="none" />
-        </>
-      )}
-    </svg>
-  )
-}
+/** @typedef {(typeof disciplines)[number]} Discipline */
 
 /** @param {string} id */
 export function studyOf(id) {
-  if (/^(ui|digital|interface|web)/i.test(id)) return 'interface'
-  if (/^(brand|pack|identity)/i.test(id)) return 'brand'
-  return 'editorial'
+  return id === 'ui' ? 'interface' : id === 'brand' ? 'brand' : 'editorial'
 }
 
-/** @param {(typeof disciplines)[number]} item */
-export function disciplineName({ id, label }) {
-  if (id === 'ui') return 'Interface design'
-  if (/^(brand|branding|identity)$/i.test(id)) return 'Brand design'
-  if (/^(editorial|publishing|print)$/i.test(id)) return 'Editorial design'
-  return label
-}
+/** @param {Discipline} item */
+export const disciplineName = (item) => item.title || item.label
 
 /** @param {string} id */
 export const disciplinePath = (id) => '/projects/?discipline=' + encodeURIComponent(id)
 
-const approach = {
-  editorial: 'I use type, margins and the sequence of spreads to set the pace of a book.',
-  brand: 'I build identities that hold together from a single label to a full range of packaging.',
-  interface:
-    'I use hierarchy, labels and navigation to show people where they are and what they can do next.',
+// Each leaf shares the same spine. Its fore edge follows the arc of a turned page.
+/** @param {number} side @param {number} angle */
+function leaf(side, angle) {
+  const x = side * 217 * Math.cos(angle)
+  const y = x * 0.3 - 217 * Math.sin(angle)
+  const curl = 23 * Math.cos(angle)
+  const a = Math.round(x * 0.3)
+  const b = Math.round(y * 0.3 - curl)
+  const c = Math.round(x * 0.73)
+  const d = Math.round(y * 0.73 - curl)
+  return `M0 0C${a} ${b} ${c} ${d} ${Math.round(x)} ${Math.round(y)}l136 -139C${c + 136} ${d - 139} ${a + 136} ${b - 139} 136 -139Z`
+}
+const pages = [-1, 1].flatMap((side) =>
+  Array.from({ length: 12 }, (_, i) => leaf(side, ((side < 0 ? 1.53 : 0.62) * i) / 11)),
+)
+
+function Book() {
+  return (
+    <g transform="translate(232 361)">
+      <path
+        d="M-225 -63 0 4 222 70 358 -69V-59L222 80 0 14 -225 -53Z"
+        fill="var(--site-ink)"
+        stroke="none"
+      />
+      {pages.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </g>
+  )
 }
 
-/** @param {{ items?: typeof disciplines }} props */
+function Mark() {
+  return (
+    <g transform="translate(300 225)">
+      {Array.from({ length: 16 }, (_, i) => (
+        <g key={i} transform={`rotate(${i * 22.5})`}>
+          <path d="M0 -214C-88 -199 -105 -87 -39 -22L-28 -35C-61 -83 -37 -158 0 -214Z" />
+        </g>
+      ))}
+      <circle r="37" fill="var(--site-ink)" stroke="none" />
+    </g>
+  )
+}
+
+function Interface() {
+  return (
+    <g transform="matrix(1 -.28 .56 .78 -3 141)">
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect
+          key={i}
+          y={i * -14 + 98}
+          width="402"
+          height="271"
+          rx="8"
+          fill={i === 0 ? 'var(--site-ink)' : 'currentColor'}
+        />
+      ))}
+      <g fill="var(--site-paper)" stroke="none">
+        {[20, 34, 48].map((x) => (
+          <circle key={x} cx={x} cy="18" r="4" />
+        ))}
+        <path d="M0 34H402V37H0Z M20 55H185V248H20Z M208 58H372V79H208Z M208 91H314V112H208Z M208 145H367V151H208Z M208 162H356V168H208Z M208 179H327V185H208Z" />
+        <path
+          d="M102 91V212M42 151H162M59 108L145 194M59 194L145 108"
+          stroke="currentColor"
+          strokeWidth="17"
+        />
+        <rect x="208" y="214" width="93" height="32" rx="16" fill="var(--site-ink)" />
+      </g>
+      <path d="M270 231L380 283 331 294 309 345Z" fill="var(--site-ink)" strokeWidth="5" />
+    </g>
+  )
+}
+
+const plates = { editorial: Book, brand: Mark, interface: Interface }
+
+/** @param {{ id: string; className?: string }} props */
+export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
+  const Plate = plates[studyOf(id)]
+  return (
+    <svg
+      viewBox="-12 -22 624 476"
+      fill="currentColor"
+      stroke="var(--site-paper)"
+      strokeWidth="2.6"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <Plate />
+    </svg>
+  )
+}
+
+/** @param {{ items?: readonly Discipline[] }} props */
 export default function Manifesto({ items = disciplines }) {
   if (!items.length) return null
   return (
@@ -70,7 +120,7 @@ export default function Manifesto({ items = disciplines }) {
       </h3>
       <dl>
         {items.map((item) => (
-          <Reveal key={item.id} className="discipline-entry">
+          <div className="discipline-entry" key={item.id}>
             <dt>
               <Link to={disciplinePath(item.id)} className="folio-link">
                 <span>
@@ -80,8 +130,8 @@ export default function Manifesto({ items = disciplines }) {
                 <ArrowUpRight size={17} aria-hidden />
               </Link>
             </dt>
-            <dd>{item.copy || approach[studyOf(item.id)]}</dd>
-          </Reveal>
+            <dd>{item.copy}</dd>
+          </div>
         ))}
       </dl>
     </section>

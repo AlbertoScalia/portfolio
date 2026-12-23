@@ -1,7 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
-import { pages, config, absolute } from '../.ssr/render.mjs'
+import {
+  pages,
+  config,
+  absolute,
+  prepareStaticPage,
+  render,
+  serializeHead,
+} from '../.ssr/render.mjs'
 import { settings } from '../scripts/settings.mjs'
 import { validate } from '../src/js/form-handler.js'
 const read = (path) => readFileSync('docs/' + path, 'utf8')
@@ -20,7 +27,9 @@ for (const p of pages)
     assert.ok(ids.includes('main'))
     assert.equal(text.includes('rel="canonical"'), !!config.origin)
     if (config.origin) assert.ok(text.includes(absolute(p.path)))
-    const json = JSON.parse(text.match(/<script [^>]+application\/ld\+json[^>]*>(.*?)<\/script>/)[1])
+    const json = JSON.parse(
+      text.match(/<script [^>]+application\/ld\+json[^>]*>(.*?)<\/script>/)[1],
+    )
     assert.ok(json['@graph'].some((n) => n['@type'] === 'Person'))
     if (p.project) assert.ok(json['@graph'].some((n) => n.mainEntity?.['@type'] === 'CreativeWork'))
     for (const [tag] of text.matchAll(/<a [^>]+>/g)) {
@@ -30,7 +39,10 @@ for (const p of pages)
       if (/^(https:|mailto:|#)/.test(href)) continue
       assert.ok(href.startsWith(config.base), href)
       const path = href.split(/[?#]/)[0].slice(config.base.length)
-      assert.ok(existsSync('docs/' + path + (path.endsWith('/') || !path ? 'index.html' : '')), href)
+      assert.ok(
+        existsSync('docs/' + path + (path.endsWith('/') || !path ? 'index.html' : '')),
+        href,
+      )
     }
   })
 test('Indexing and sitemap reflect configuration', () => {
@@ -63,4 +75,34 @@ test('Validation, trimming and length', () => {
     name: ' ',
   }))
     assert.ok(validate({ ...valid, [key]: value }).errors[key])
+})
+
+test('Standalone metadata and generated pages agree', () => {
+  for (const page of pages) {
+    const data = prepareStaticPage(page.path + '?view=list#work', { origin: config.origin })
+    const html = read(page.path.slice(1) + 'index.html')
+    const tags = serializeHead(render(page).head)
+    assert.equal(data.path, page.path)
+    assert.ok(data.head.endsWith(tags))
+    assert.ok(html.includes(tags))
+  }
+  assert.equal(prepareStaticPage('/missing/', { origin: config.origin }), undefined)
+})
+test('All supplied media, CV and font are preserved in the export', () => {
+  const sources = ['generated/inter-latin.woff2', 'og-image.png', 'sign.svg']
+  if (config.cv) sources.push(config.cv)
+  for (const [name, media] of Object.entries(config.media)) {
+    const path = 'assets/images/' + name
+    assert.equal(media.src, config.base + path)
+    sources.push(path)
+    for (const variants of [media.webp, media.avif]) {
+      for (const entry of variants.split(', ')) {
+        const [url] = entry.split(' ')
+        assert.ok(url.startsWith(config.base + 'generated/'))
+        assert.ok(existsSync('docs/' + url.slice(config.base.length)), url)
+      }
+    }
+  }
+  for (const path of sources)
+    assert.ok(readFileSync('docs/' + path).equals(readFileSync('public/' + path)), path)
 })

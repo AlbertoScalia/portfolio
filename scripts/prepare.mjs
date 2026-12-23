@@ -2,9 +2,9 @@ import { readFile, writeFile, mkdir, rm, copyFile, access } from 'node:fs/promis
 import { existsSync } from 'node:fs'
 const dev = process.argv.includes('--dev')
 import sharp from 'sharp'
-import { settings } from './settings.mjs'
+import { settings, assetNames, defaultCV } from './settings.mjs'
 const config = settings()
-if (!config.cv && existsSync('public/Alberto-Scalia-CV.pdf')) config.cv = 'Alberto-Scalia-CV.pdf'
+if (!config.cv && existsSync('public/' + defaultCV)) config.cv = defaultCV
 const dir = 'public/generated/'
 await rm(dir, { recursive: true, force: true })
 await mkdir(dir, { recursive: true })
@@ -17,9 +17,6 @@ const licenseNames = [
   'react-dom',
   'react-router',
   'react-router-dom',
-  'framer-motion',
-  'motion-dom',
-  'motion-utils',
   'scheduler',
   '@emailjs/browser',
   'tailwindcss',
@@ -29,22 +26,17 @@ const licenseNames = [
 let licenses = ''
 for (const pkg of licenseNames) {
   const p = 'node_modules/' + pkg + '/'
-  const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENSE-MIT'].find((f) => existsSync(p + f))
+  const file = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENSE-MIT'].find((f) =>
+    existsSync(p + f),
+  )
   if (!file) throw Error('Check license for ' + pkg)
   licenses += pkg + '\n' + (await readFile(p + file, 'utf8')) + '\n\n'
 }
 await writeFile(dir + 'licenses.txt', licenses)
 if (config.cv) await access('public/' + config.cv)
 const alt = JSON.parse(await readFile('src/data/alt.json', 'utf8'))
-const sequence = (prefix, n) => Array.from({ length: n }, (_, i) => prefix + (i + 1) + '.webp')
-const expected = [
-  ...sequence('cover-project', 10),
-  ...sequence('detail', 29),
-  ...sequence('Logo', 13).filter((name) => name !== 'Logo11.webp'),
-  'profile.webp',
-]
 const media = {}
-for (const name of expected) {
+for (const name of assetNames) {
   const path = 'public/assets/images/' + name
   if (!existsSync(path)) continue
   const image = sharp(path, { limitInputPixels: 80000000 })
@@ -52,7 +44,12 @@ for (const name of expected) {
   if (format !== 'webp' || !width || !height || orientation > 1)
     throw Error('Supply an oriented WebP for ' + name)
   if (dev) {
-    media[name] = { src: config.base + 'assets/images/' + name, width, height, alt: alt[name] || '' }
+    media[name] = {
+      src: config.base + 'assets/images/' + name,
+      width,
+      height,
+      alt: alt[name] || '',
+    }
     continue
   }
   const old = 'docs/assets/images/' + name
@@ -64,7 +61,10 @@ for (const name of expected) {
   for (const w of widths) {
     const filename = name.slice(0, -5) + '-' + w
     const url = config.base + 'generated/' + filename
-    if (reuse && ['webp', 'avif'].every((ext) => existsSync('docs/generated/' + filename + '.' + ext))) {
+    if (
+      reuse &&
+      ['webp', 'avif'].every((ext) => existsSync('docs/generated/' + filename + '.' + ext))
+    ) {
       for (const ext of ['webp', 'avif'])
         await copyFile('docs/generated/' + filename + '.' + ext, dir + filename + '.' + ext)
     } else {
@@ -113,4 +113,4 @@ await writeFile(
   'src/generated.json',
   JSON.stringify({ ...config, year: new Date().getUTCFullYear(), media }, null, 2),
 )
-console.log('Assets ready:', Object.keys(media).length, 'of', expected.length)
+console.log('Assets ready:', Object.keys(media).length, 'of', assetNames.length)

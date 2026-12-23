@@ -1,6 +1,7 @@
 import { access, copyFile, mkdir } from 'node:fs/promises'
 import { constants, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
+import { assetNames, defaultCV } from './settings.mjs'
 
 const folder = process.argv[2]
 if (!folder) throw Error('Indica la cartella del vecchio progetto.')
@@ -10,19 +11,8 @@ if (source === resolve('public'))
   throw Error('Scegli una cartella diversa da quella del nuovo progetto.')
 const images = 'assets/images/'
 await mkdir('public/' + images, { recursive: true })
-const series = (name, count) =>
-  Array.from({ length: count }, (_, i) => name + (i + 1) + '.webp')
-const names = [
-  'profile.webp',
-  ...series('cover-project', 10),
-  ...series('detail', 29),
-  ...series('Logo', 13).filter((name) => name !== 'Logo11.webp'),
-]
 let total = 0
-for (const name of [
-  'Alberto-Scalia-CV.pdf',
-  ...names.map((name) => images + name),
-]) {
+for (const name of [defaultCV, ...assetNames.map((name) => images + name)]) {
   const from = join(source, name)
   const to = join('public', name)
   if (!existsSync(from) || existsSync(to)) continue
@@ -32,7 +22,8 @@ for (const name of [
 console.log('Nuovi file copiati:', total)
 console.log(
   'Immagini riconosciute:',
-  names.filter((n) => existsSync('public/' + images + n)).length,
-  '/ 52',
+  assetNames.filter((n) => existsSync('public/' + images + n)).length,
+  '/',
+  assetNames.length,
 )
-console.log('CV disponibile:', existsSync('public/Alberto-Scalia-CV.pdf'))
+console.log('CV disponibile:', existsSync('public/' + defaultCV))

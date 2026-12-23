@@ -1,6 +1,6 @@
 // @ts-check
 import { Component, Suspense, useEffect, useRef } from 'react'
-import { useLocation, useNavigationType } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import useMotionPref from '../hooks/useMotionPref'
 
 /** @param {number} value */
@@ -64,33 +64,10 @@ class CatchRender extends Component {
     )
   }
 }
-/** @param {{ children: import('react').ReactNode; last: { current: string } }} props */
-function Loaded({ children, last }) {
-  const { hash, pathname } = useLocation()
-  const type = useNavigationType()
-  useEffect(() => {
-    const changed = last.current !== pathname
-    last.current = pathname
-    const main = document.getElementById('main')
-    if (hash) {
-      const target = document.getElementById(hash.slice(1))
-      if (target) {
-        target.focus({ preventScroll: true })
-        target.scrollIntoView({ block: 'start' })
-        return
-      }
-    }
-    if (!changed || !main) return
-    main.focus({ preventScroll: true })
-    if (type !== 'POP') window.scrollTo(0, 0)
-  }, [pathname, hash, type, last])
-  return <>{children}</>
-}
 /** @param {BoundaryProps} props */
 export function PageBoundary({ children }) {
-  const { pathname } = useLocation()
   return (
-    <CatchRender key={pathname}>
+    <CatchRender>
       <Suspense
         fallback={
           <div className="site-container page-shell" role="status">
@@ -103,89 +80,72 @@ export function PageBoundary({ children }) {
     </CatchRender>
   )
 }
-// Optional replacement for the existing main landmark, never nest two <main> elements.
-/** @param {BoundaryProps} props */
+/**
+ * @param {BoundaryProps} props
+ */
 export function PortfolioMain({ children }) {
   const { pathname } = useLocation()
-  const last = useRef(pathname)
   return (
-    <main id="main" tabIndex={-1}>
-      <PageBoundary>
-        <Loaded last={last}>{children}</Loaded>
-      </PageBoundary>
+    <main id="main" tabIndex={-1} key={pathname}>
+      <PageBoundary>{children}</PageBoundary>
     </main>
   )
 }
 
 /** @typedef {import('react').HTMLAttributes<HTMLElement> & { as?: 'div' | 'article' | 'section' | 'aside' | 'figure' | 'li' | 'header' | 'h2' | 'h3' | 'p' | 'span'; delay?: number }} RevealProps */
 
-/** @typedef {(entry: IntersectionObserverEntry) => void} Receiver */
-
-/** @type {Map<Element, Receiver>} */
+/** @type {Map<Element, () => void>} */
 const pending = new Map()
 /** @type {IntersectionObserver | undefined} */
 let observer
 
-/**
- * @param {HTMLElement} node
- * @param {() => void} show
- */
-function observe(node, show) {
-  if (!observer)
-    observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) pending.get(entry.target)?.(entry)
-    })
-  let first = true
-  function stop() {
-    if (pending.get(node) !== receive) return
-    pending.delete(node)
-    observer?.unobserve(node)
-    if (!pending.size) {
-      observer?.disconnect()
-      observer = undefined
-    }
+/** @param {Element} node */
+function stop(node) {
+  if (!pending.delete(node)) return
+  observer?.unobserve(node)
+  if (pending.size === 0) {
+    observer?.disconnect()
+    observer = undefined
   }
-  /** @param {IntersectionObserverEntry} entry */
-  function receive(entry) {
-    const bottom = entry.rootBounds?.bottom ?? window.innerHeight
-    if (first && entry.boundingClientRect.top < bottom) {
-      stop()
-      return
-    }
-    first = false
-    if (!entry.isIntersecting) return
-    stop()
-    if (!document.hidden && !node.matches(':focus-within')) show()
-  }
-  pending.set(node, receive)
-  observer.observe(node)
-  return stop
 }
+
 /** @param {RevealProps} props */
 export default function Reveal({ as: Tag = 'div', children, className = '', delay = 0, ...rest }) {
-  const ref = useRef(/** @type {HTMLElement | null} */ (null))
+  const element = useRef(/** @type {HTMLElement | null} */ (null))
   const reduce = useMotionPref()
   useEffect(() => {
-    const node = ref.current
-    if (reduce || !window.IntersectionObserver || !node?.animate) return
+    const node = element.current
+    if (reduce || !node?.animate || !window.IntersectionObserver) return
+    // Keep the first screen static and all content readable before hydration.
+    if (node.getBoundingClientRect().top < window.innerHeight) return
     /** @type {Animation | undefined} */
     let animation
     const cancel = () => animation?.cancel()
-    const stop = observe(node, () => {
+    observer ??= new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const play = pending.get(entry.target)
+        stop(entry.target)
+        play?.()
+      }
+    })
+    pending.set(node, () => {
+      if (document.hidden || node.matches(':focus-within')) return
       const style = getComputedStyle(node)
       const duration = Number.parseFloat(style.getPropertyValue('--motion-reveal'))
       if (!(duration > 0)) return
-      animation = node.animate([{ transform: 'translateY(14px)' }, { transform: 'none' }], {
+      animation = node.animate([{ transform: 'translateY(8px)' }, { transform: 'none' }], {
         duration,
-        delay: Number.isFinite(delay) ? Math.max(0, Math.min(delay * 1000, 120)) : 0,
+        delay: Number.isFinite(delay) ? Math.min(120, Math.max(0, delay * 1000)) : 0,
         easing: style.getPropertyValue('--site-ease').trim() || 'ease-out',
         fill: 'backwards',
       })
       node.addEventListener('focusin', cancel, { once: true })
       animation.onfinish = () => node.removeEventListener('focusin', cancel)
     })
+    observer.observe(node)
     return () => {
-      stop()
+      stop(node)
       node.removeEventListener('focusin', cancel)
       cancel()
     }
@@ -193,9 +153,8 @@ export default function Reveal({ as: Tag = 'div', children, className = '', dela
   return (
     <Tag
       ref={
-        /** @param {HTMLElement | null} node */
-        (node) => {
-          ref.current = node
+        /** @param {HTMLElement | null} node */ (node) => {
+          element.current = node
         }
       }
       className={('reveal ' + className).trim()}

@@ -56,9 +56,9 @@ export default function Legal() {
       </nav>
       <LegalSection index={0}>
         <p>
-          The portfolio code uses no advertising or analytics cookies. It saves the “Reduce motion”
-          choice in this browser’s local storage when you turn it on. Turn it off to remove that
-          preference. Your operating system setting still applies.
+          This portfolio uses no advertising or analytics cookies. It saves your theme choice and
+          the “Reduce motion” setting in this browser when local storage is available. Turning
+          “Reduce motion” off removes that preference. Your device’s motion setting still applies.
         </p>
         <p>
           The host receives technical request data such as an IP address to serve each page.

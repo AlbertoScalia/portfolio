@@ -1,75 +1,35 @@
 // @ts-check
-import {
-  homeMeta,
-  bioMeta,
-  contactMeta,
-  archiveMeta,
-  projectMeta,
-  renderHead,
-  usePageHead,
-  internal,
-} from '../components/Navbar'
-import { PageBoundary } from '../components/Reveal'
+import config, { internal } from '../utils/site'
+import { renderHead } from '../utils/seo'
+import { lookup } from '../utils/routes'
 import HeroParallax from '../components/HeroParallax'
 import StudioAbout from '../components/StudioAbout'
 import { SelectedWork } from '../components/Work'
 import Manifesto from '../components/Manifesto'
 import Stats from '../components/Stats'
 import ClientsMarquee from '../components/ClientsMarquee'
-import { disciplines, projects, projectURL } from '../data/projects'
+import { disciplines } from '../data/projects'
 
-// Keep the catalogue order within print and brand work, followed by interfaces.
-const homeDisciplines = [
-  ...disciplines.filter(({ id }) => id !== 'ui'),
-  ...disciplines.filter(({ id }) => id === 'ui'),
-]
+const coverOrder = ['editorial', 'brand', 'ui']
+const coverItems = [...disciplines].sort(
+  (a, b) => coverOrder.indexOf(a.id) - coverOrder.indexOf(b.id),
+)
 
-function Content() {
-  usePageHead(homeMeta)
+export default function Home() {
   return (
     <>
-      <HeroParallax items={homeDisciplines} />
+      <HeroParallax items={coverItems} />
       <SelectedWork />
       <StudioAbout>
-        <Manifesto items={homeDisciplines} />
+        <Manifesto items={coverItems} />
+        <Stats />
       </StudioAbout>
-      <Stats />
       <ClientsMarquee />
     </>
   )
 }
 
-export default function Home() {
-  return (
-    <PageBoundary>
-      <Content />
-    </PageBoundary>
-  )
-}
-
-// Optional SSR / static build hook. The route index is created on first use.
-
-/** @typedef {import('../components/Navbar').HeadOptions} HeadOptions */
-
-/** @typedef {import('../components/Navbar').PageMeta} PageMeta */
-
-/** @param {string} path */
-const normal = (path) => path.replace(/\/+$/, '') || '/'
-function createPageIndex() {
-  const entries = projects.map((p) => projectMeta(p, projectURL(p)))
-  const index = archiveMeta(projects.map((p) => ({ name: p.title, path: projectURL(p) })))
-  /** @type {Map<string, PageMeta>} */
-  const table = new Map()
-  for (const page of [homeMeta, bioMeta, contactMeta, index, ...entries]) {
-    const path = normal(page.path)
-    if (!internal(page.path) || /[?#]/.test(page.path) || table.has(path))
-      throw new Error('Invalid or duplicate portfolio path: ' + page.path)
-    table.set(path, page)
-  }
-  return table
-}
-/** @type {ReturnType<typeof createPageIndex> | undefined} */
-let pageIndex
+/** @typedef {import('../utils/seo').HeadOptions} HeadOptions */
 /** @typedef {HeadOptions & { modules?: readonly string[] }} StaticOptions */
 
 /**
@@ -78,12 +38,13 @@ let pageIndex
  */
 export function prepareStaticPage(requestPath, options) {
   if (!internal(requestPath)) return undefined
-  const path = normal(requestPath.split(/[?#]/, 1)[0] ?? '/')
-  pageIndex ??= createPageIndex()
-  const page = pageIndex.get(path)
-  if (!page) return undefined
+  const path = requestPath.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/'
+  const page = lookup(path)
+  if ('missing' in page) return undefined
   const hints = [
-    '<link rel="preload" href="/generated/inter-latin.woff2" as="font" type="font/woff2" crossorigin>',
+    '<link rel="preload" href="' +
+      config.base +
+      'generated/inter-latin.woff2" as="font" type="font/woff2" crossorigin>',
   ]
   for (const src of new Set(options.modules)) {
     if (!internal(src) || !/^\/[A-Za-z0-9._~\/-]+\.m?js$/.test(src) || src.includes('/../'))

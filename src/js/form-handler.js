@@ -1,13 +1,15 @@
-export const fields = [
+export const fields = /** @type {const} */ ([
   ['name', 'Name', 150, 'text', 'name'],
   ['email', 'Email', 254, 'email', 'email'],
   ['subject', 'Subject', 180, 'text', 'off'],
   ['message', 'Message', 5000, 'textarea', 'off'],
-]
+])
 export const empty = { name: '', email: '', subject: '', message: '', website: '' }
 export function validate(input) {
-  const errors = {},
-    values = {}
+  /** @type {Record<string, string>} */
+  const errors = {}
+  /** @type {Record<string, string>} */
+  const values = {}
   for (const [key, label, max] of fields) {
     const v = typeof input[key] === 'string' ? input[key].trim() : ''
     values[key] = v

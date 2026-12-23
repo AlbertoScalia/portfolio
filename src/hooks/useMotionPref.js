@@ -1,53 +1,67 @@
 import { useSyncExternalStore } from 'react'
-const KEY = 'reduce-motion'
+
+const key = 'reduce-motion'
 const listeners = new Set()
-const query =
-  typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
-let preference = false
-try {
-  preference = window.localStorage.getItem(KEY) === '1'
-} catch {}
-function notify() {
-  document.documentElement.classList.toggle('no-motion', preference)
-  for (const callback of listeners) callback()
+const client = typeof window !== 'undefined'
+const media = client ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : null
+let off = false
+
+function update() {
+  if (client) document.documentElement.classList.toggle('no-motion', off)
+  listeners.forEach((listener) => listener())
 }
-function onStorage(e) {
-  if (e.key === KEY || e.key === null) {
-    preference = e.newValue === '1'
-    notify()
+function sync(event) {
+  if (event.key !== key && event.key !== null) return
+  off = event.newValue === '1'
+  update()
+}
+if (client) {
+  try {
+    off = window.localStorage.getItem(key) === '1'
+  } catch {
+    off = false
   }
+  update()
 }
-function subscribe(fn) {
+
+function subscribe(listener) {
   if (!listeners.size) {
-    query?.addEventListener('change', notify)
-    window.addEventListener('storage', onStorage)
+    media?.addEventListener('change', update)
+    window.addEventListener('storage', sync)
   }
-  listeners.add(fn)
+  listeners.add(listener)
   return () => {
-    listeners.delete(fn)
-    if (!listeners.size) {
-      query?.removeEventListener('change', notify)
-      window.removeEventListener('storage', onStorage)
+    listeners.delete(listener)
+    if (listeners.size === 0) {
+      media?.removeEventListener('change', update)
+      window.removeEventListener('storage', sync)
     }
   }
 }
-if (query) notify()
+
 export function setMotionOff(value) {
-  preference = Boolean(value)
-  try {
-    if (preference) localStorage.setItem(KEY, '1')
-    else localStorage.removeItem(KEY)
-  } catch {}
-  notify()
+  off = Boolean(value)
+  if (client) {
+    try {
+      if (off) window.localStorage.setItem(key, '1')
+      else window.localStorage.removeItem(key)
+    } catch {
+      // The preference remains active in this tab when storage is disabled.
+    }
+  }
+  update()
 }
-const server = () => true
 export function useMotionOff() {
   return useSyncExternalStore(
     subscribe,
-    () => preference,
+    () => off,
     () => false,
   )
 }
 export default function useMotionPref() {
-  return useSyncExternalStore(subscribe, () => preference || !!query?.matches, server)
+  return useSyncExternalStore(
+    subscribe,
+    () => off || Boolean(media?.matches),
+    () => true,
+  )
 }

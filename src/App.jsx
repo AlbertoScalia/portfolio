@@ -4,6 +4,7 @@ import usePageTitle from './hooks/usePageTitle'
 import { lookup } from './utils/routes'
 import config from './utils/site'
 import Navbar from './components/Navbar'
+import { PortfolioMain } from './components/Reveal'
 import Home from './pages/Home'
 import Work, { ProjectDetail } from './components/Work'
 import Bio from './pages/Bio'
@@ -83,9 +84,9 @@ export default function App() {
   return (
     <>
       <Navbar page={page} />
-      <main id="main" tabIndex={-1} key={page.path}>
+      <PortfolioMain>
         <View page={page} />
-      </main>
+      </PortfolioMain>
       <Footer />
     </>
   )

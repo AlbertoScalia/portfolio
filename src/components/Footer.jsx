@@ -2,67 +2,62 @@
 import { useEffect, useState } from 'react'
 import { ArrowUp } from '@phosphor-icons/react'
 import { NavLink } from 'react-router-dom'
-import config, { NAME, VAT } from '../utils/site'
-import {
+import config, {
+  NAME,
+  VAT,
   navLinks as LINKS,
   socials as SOCIALS,
   contactEmail as EMAIL,
-  Wordmark,
-  ExternalLink,
-} from './Navbar'
+} from '../utils/site'
+import { Wordmark, ExternalLink } from './Navbar'
 import useMotionPref, { useMotionOff, setMotionOff } from '../hooks/useMotionPref'
 import { Action } from './ui/Actions'
 import { useReady } from '../hooks/useReady'
 
 const storageKey = 'portfolio-theme'
-/** @typedef {{ dark: boolean; state: 'saved' | 'optimistic' | 'session' }} Preference */
 
-function readTheme() {
-  const initial = document.documentElement.dataset.theme
-  try {
-    return (localStorage.getItem(storageKey) || initial) === 'dark'
-  } catch {
-    return initial === 'dark'
-  }
-}
 function ThemeToggle() {
-  const [{ dark, state }, setPreference] = useState(
-    /** @type {Preference} */ ({ dark: false, state: 'saved' }),
-  )
+  const [dark, setDark] = useState(false)
+  const [temporary, setTemporary] = useState(false)
+
+  /** @param {boolean} value */
+  function apply(value) {
+    document.documentElement.dataset.theme = value ? 'dark' : 'light'
+    setDark(value)
+  }
   useEffect(() => {
-    const update = () => {
-      const active = readTheme()
-      document.documentElement.dataset.theme = active ? 'dark' : 'light'
-      setPreference({ dark: active, state: 'saved' })
+    const initial = document.documentElement.dataset.theme
+    try {
+      apply((localStorage.getItem(storageKey) || initial) === 'dark')
+    } catch {
+      apply(initial === 'dark')
     }
     /** @param {StorageEvent} event */
-    const sync = (event) => {
-      if (event.key === storageKey) update()
+    function sync(event) {
+      if (event.key !== storageKey && event.key !== null) return
+      apply(event.newValue === 'dark')
+      setTemporary(false)
     }
-    update()
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
   }, [])
-  useEffect(() => {
-    if (state !== 'optimistic') return
-    try {
-      localStorage.setItem(storageKey, dark ? 'dark' : 'light')
-      setPreference({ dark, state: 'saved' })
-    } catch {
-      // Retain the requested appearance in this tab, without claiming persistence.
-      setPreference({ dark, state: 'session' })
-    }
-  }, [dark, state])
+
   function toggle() {
-    document.documentElement.dataset.theme = dark ? 'light' : 'dark'
-    setPreference({ dark: !dark, state: 'optimistic' })
+    const next = !dark
+    apply(next)
+    try {
+      localStorage.setItem(storageKey, next ? 'dark' : 'light')
+      setTemporary(false)
+    } catch {
+      setTemporary(true)
+    }
   }
   return (
     <div className="theme-control">
-      <button type="button" className="motion-toggle" aria-pressed={dark} onClick={toggle}>
+      <button type="button" className="theme-toggle" aria-pressed={dark} onClick={toggle}>
         Dark theme <span aria-hidden>{dark ? 'On' : 'Off'}</span>
       </button>
-      <p role="status">{state === 'session' ? 'Theme changed for this visit only.' : ''}</p>
+      <p role="status">{temporary ? 'Theme changed for this visit only.' : ''}</p>
     </div>
   )
 }

@@ -11,28 +11,24 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 /** @param {{ className?: string }} props */
 export default function LocalTime({ className = '' }) {
   const [now, setNow] = useState(/** @type {Date | null} */ (null))
-
   useEffect(() => {
-    /** @type {ReturnType<typeof setTimeout> | undefined} */
-    let timer
-    function sync() {
-      clearTimeout(timer)
+    let timer = 0
+    function update() {
+      window.clearTimeout(timer)
       if (document.hidden) return
       const time = new Date()
       setNow(time)
-      // Align to the next minute, also after sleep or a restored page.
-      timer = setTimeout(sync, 60000 - (time.getTime() % 60000) + 10)
+      timer = window.setTimeout(update, 60010 - (time.getTime() % 60000))
     }
-    sync()
-    document.addEventListener('visibilitychange', sync)
-    window.addEventListener('pageshow', sync)
+    update()
+    document.addEventListener('visibilitychange', update)
+    window.addEventListener('pageshow', update)
     return () => {
-      clearTimeout(timer)
-      document.removeEventListener('visibilitychange', sync)
-      window.removeEventListener('pageshow', sync)
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', update)
+      window.removeEventListener('pageshow', update)
     }
   }, [])
-
   return (
     <span className={('local-time ' + className).trim()}>
       Italy

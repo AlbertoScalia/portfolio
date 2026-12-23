@@ -30,28 +30,31 @@ function ClientReel() {
   const ready = useReady()
   const [play, setPlay] = useState(false)
   const viewport = useRef(/** @type {HTMLDivElement | null} */ (null))
-  const moving = play && !reduce
   const canPlay = ready && !reduce && clients.length > 1
+  const moving = play && canPlay
 
   useEffect(() => {
     if (reduce) {
       setPlay(false)
       return
     }
-    if (!moving || !window.IntersectionObserver) return
+    if (!moving) return
     const node = viewport.current
     if (!node) return
-    let visible = false
+    let visible = !window.IntersectionObserver
     const sync = () => node.classList.toggle('reel-paused', document.hidden || !visible)
     document.addEventListener('visibilitychange', sync)
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry) return
-      visible = entry.isIntersecting
-      sync()
-    })
-    observer.observe(node)
+    sync()
+    const observer =
+      window.IntersectionObserver &&
+      new IntersectionObserver(([entry]) => {
+        if (!entry) return
+        visible = entry.isIntersecting
+        sync()
+      })
+    observer?.observe(node)
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       document.removeEventListener('visibilitychange', sync)
       node.classList.remove('reel-paused')
     }
@@ -71,6 +74,7 @@ function ClientReel() {
             type="button"
             className="reel-button"
             aria-controls="client-logos"
+            aria-pressed={moving}
             onClick={() => setPlay((value) => !value)}
           >
             {moving ? (
@@ -83,14 +87,7 @@ function ClientReel() {
         )}
       </div>
       <div className="client-window" id="client-logos" ref={viewport}>
-        <div
-          className={moving ? 'marquee-track' : 'static-logos'}
-          style={
-            /** @type {import('react').CSSProperties & { '--reel-time': string }} */ ({
-              '--reel-time': Math.max(22, clients.length * 4) + 's',
-            })
-          }
-        >
+        <div className={moving ? 'marquee-track' : 'static-logos'}>
           <ClientLogos />
           {moving && <ClientLogos duplicate />}
         </div>
@@ -100,6 +97,9 @@ function ClientReel() {
 }
 
 export default function ClientsMarquee() {
+  const enquiries = intents.length
+    ? intents.map(([key, label]) => ({ label, to: '/contact/?intent=' + encodeURIComponent(key) }))
+    : [{ label: 'Get in touch', to: '/contact/' }]
   return (
     <>
       {clients.length > 0 && <ClientReel />}
@@ -109,20 +109,11 @@ export default function ClientsMarquee() {
             Let’s work together.
           </h2>
           <nav className="intent-links" aria-label="Contact by enquiry type">
-            {intents.map(([key, title]) => (
-              <Link
-                className="intent-link"
-                key={key}
-                to={'/contact/?intent=' + encodeURIComponent(key)}
-              >
-                {title} <ArrowUpRight size="1em" aria-hidden />
+            {enquiries.map(({ label, to }) => (
+              <Link className="intent-link" key={to} to={to}>
+                {label} <ArrowUpRight size="1em" aria-hidden />
               </Link>
             ))}
-            {!intents.length && (
-              <Link className="intent-link" to="/contact/">
-                Get in touch <ArrowUpRight size="1em" aria-hidden />
-              </Link>
-            )}
           </nav>
         </div>
       </section>

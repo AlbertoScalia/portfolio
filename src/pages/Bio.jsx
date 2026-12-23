@@ -2,13 +2,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, Printer } from '@phosphor-icons/react'
 import { skillCategories, education, experiences } from '../data/profile'
-import { CV_FILE, NAME } from '../utils/site'
-import { cvLink as CV_URL, contactEmail as EMAIL, bioMeta, usePageHead } from '../components/Navbar'
-import { PageBoundary } from '../components/Reveal'
+import { CV_FILE, NAME, cvLink as CV_URL, contactEmail as EMAIL } from '../utils/site'
 import { Heading, Action } from '../components/ui/Actions'
 import { useReady } from '../hooks/useReady'
 
-/** @typedef {{ readonly title: string; readonly date?: string; readonly company?: string; readonly sub?: string; readonly place?: string; readonly points?: readonly (readonly [ string | number, string ])[]; readonly groups?: readonly { label: string; items: readonly string[] }[] }} Entry */
+/** @typedef {{ readonly title: string; readonly date?: string; readonly company?: string; readonly sub?: import('react').ReactNode; readonly place?: string; readonly points?: readonly (readonly string[])[]; readonly groups?: readonly { label: string; items: readonly string[] }[] }} Entry */
 
 /** @param {{ item: Entry }} props */
 function EntryDetails({ item }) {
@@ -47,15 +45,15 @@ function Entries({ id, items, title }) {
   if (!items.length) return null
   const action = all ? 'Collapse all' : 'Expand all'
 
-  // Native details own their state. The aggregate button only observes the group.
   function sync() {
-    if (container.current) setAll(!container.current.querySelector('details:not([open])'))
+    setAll(!container.current?.querySelector('details:not([open])'))
   }
   function toggleAll() {
+    const next = !all
     container.current?.querySelectorAll('details').forEach((node) => {
-      node.open = !all
+      node.open = next
     })
-    sync()
+    setAll(next)
   }
   return (
     <section className="cv-block" aria-labelledby={id + '-title'} id={id}>
@@ -97,28 +95,25 @@ function Entries({ id, items, title }) {
   )
 }
 
-function Content() {
-  usePageHead(bioMeta)
+export default function Bio() {
   const ready = useReady()
   const page = useRef(/** @type {HTMLElement | null} */ (null))
 
   useEffect(() => {
-    /** @type {NodeListOf<HTMLDetailsElement> | null} */
-    let closed = null
+    /** @type {Set<HTMLDetailsElement>} */
+    const closed = new Set()
     function prepare() {
-      if (closed || !page.current) return
-      closed = /** @type {NodeListOf<HTMLDetailsElement>} */ (
-        page.current.querySelectorAll('.cv-block details:not([open])')
-      )
-      closed.forEach((entry) => {
+      page.current?.querySelectorAll('details').forEach((entry) => {
+        if (entry.open) return
+        closed.add(entry)
         entry.open = true
       })
     }
     function restore() {
-      closed?.forEach((entry) => {
+      closed.forEach((entry) => {
         entry.open = false
       })
-      closed = null
+      closed.clear()
     }
     window.addEventListener('beforeprint', prepare)
     window.addEventListener('afterprint', restore)
@@ -153,7 +148,7 @@ function Content() {
       </Heading>
       <div className="bio-grid">
         {skillCategories.length > 0 && (
-          <aside className="bio-sidebar on-dark" aria-label="Skills and tools">
+          <aside className="bio-sidebar" aria-label="Skills and tools">
             <Entries items={skillCategories} id="skills" title="Skills & tools" />
           </aside>
         )}
@@ -166,12 +161,5 @@ function Content() {
         </div>
       </div>
     </article>
-  )
-}
-export default function Bio() {
-  return (
-    <PageBoundary>
-      <Content />
-    </PageBoundary>
   )
 }

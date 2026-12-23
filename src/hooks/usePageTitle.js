@@ -1,19 +1,25 @@
 import { useEffect } from 'react'
 import { headData } from '../utils/seo'
+
 export default function usePageTitle(page) {
   useEffect(() => {
-    const data = headData(page)
+    const { siteOrigin, shareImage, shareAlt } = document.documentElement.dataset
+    const data = headData(page, { origin: siteOrigin, shareImage, shareAlt })
     document.title = data.title
-    document.head.querySelectorAll('[data-portfolio]').forEach((node) => node.remove())
-    const add = (tag, attrs, text = '') => {
+    const fragment = document.createDocumentFragment()
+    function add(tag, attrs, text = '') {
       const el = document.createElement(tag)
       el.dataset.portfolio = ''
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v)
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value)
       el.textContent = text
-      document.head.append(el)
+      fragment.append(el)
     }
     for (const [key, value, content] of data.items) add('meta', { [key]: value, content })
     if (data.canonical) add('link', { rel: 'canonical', href: data.canonical })
     if (data.ld) add('script', { type: 'application/ld+json' }, data.ld)
+    document.head
+      .querySelectorAll('[data-portfolio],[data-portfolio-head]')
+      .forEach((node) => node.remove())
+    document.head.append(fragment)
   }, [page])
 }

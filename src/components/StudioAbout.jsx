@@ -1,53 +1,48 @@
 // @ts-check
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import Reveal, { Period } from './Reveal'
+import Reveal, { SectionTitle } from './Reveal'
 import Media from './ui/Media'
 import Guides from './Guides'
+import { NAME } from '../utils/site'
 
-/** @param {{ children?: import('react').ReactNode }} props */
+/** @param {{children?: import('react').ReactNode}} props */
 export default function StudioAbout({ children }) {
   return (
     <section
       id="about-intro"
+      className="site-container folio-about"
       aria-labelledby="about-intro-title"
-      className="site-container studio-section folio-about"
     >
       <div className="studio-about-grid">
         <Reveal as="figure" className="about-portrait">
-          <div className="portrait-mount">
-            <Guides marks />
-            <div className="studio-portrait-frame">
-              <Media
-                file="profile.webp"
-                alt="Portrait of Alberto Scalia"
-                sizes="(max-width: 480px) 88vw, (max-width: 767px) 416px, (min-width: 1600px) 490px, 31vw"
-                fallback={
-                  <>
-                    <Guides />
-                    <span className="studio-portrait-fallback" aria-hidden="true">
-                      AS<span>.</span>
-                    </span>
-                  </>
-                }
-              />
-            </div>
+          <div className="studio-portrait-frame">
+            <Media
+              file="profile.webp"
+              alt={'Portrait of ' + NAME}
+              sizes="(max-width: 767px) 88vw, (min-width: 1600px) 536px, 34vw"
+              fallback={
+                <>
+                  <Guides />
+                  <span className="portrait-initials" aria-hidden>
+                    AS<span>.</span>
+                  </span>
+                </>
+              }
+            />
           </div>
           <figcaption className="portrait-caption">
-            <span className="type-meta">Alberto Scalia</span>
-            <Link className="folio-link" to="/bio/">
+            <span className="type-meta">{NAME}</span>
+            <Link to="/bio/" className="folio-link">
               Experience &amp; CV <ArrowUpRight size={17} aria-hidden />
             </Link>
           </figcaption>
         </Reveal>
         <div className="studio-about-copy">
-          <h2 className="type-display" id="about-intro-title">
-            I start with the reader
-            <Period />
-          </h2>
+          <SectionTitle id="about-intro-title">I start with the reader</SectionTitle>
           <p className="reading-copy">
-            Designing books taught me to notice where a reader pauses, skips ahead or loses the
-            thread. I look for those same moments on a shelf and on a screen.
+            A page turn, a label on a shelf, a button on a screen. I look at what people notice
+            first and where their eyes go next.
           </p>
           {children}
         </div>

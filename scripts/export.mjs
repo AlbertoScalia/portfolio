@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { pages, missing, render, absolute, config } from '../.ssr/render.mjs'
+import { pages, missing, render, serializeHead, absolute, config } from '../.ssr/render.mjs'
 const template = await readFile('.pages-stage/index.html', 'utf8')
 function esc(s) {
   return s
@@ -10,14 +10,8 @@ function esc(s) {
 }
 for (const page of [...pages, missing]) {
   const { html, head } = render(page)
-  const tags = [
-    `<title>${esc(head.title)}</title>`,
-    ...head.items.map(([k, v, c]) => `<meta data-portfolio ${k}="${esc(v)}" content="${esc(c)}">`),
-  ]
-  if (head.canonical) tags.push(`<link data-portfolio rel="canonical" href="${esc(head.canonical)}">`)
-  if (head.ld) tags.push(`<script data-portfolio type="application/ld+json">${head.ld}</script>`)
   const output = template
-    .replace('<!--portfolio-head-->', () => tags.join('\n'))
+    .replace('<!--portfolio-head-->', () => serializeHead(head))
     .replace('<div id="root"></div>', () => `<div id="root" data-path="${page.path}">${html}</div>`)
   if (!output.includes('data-path=') || !output.includes('<title>'))
     throw Error('Missing HTML insertion point')
@@ -37,7 +31,8 @@ ${publicUrls.join('\n')}
 `,
   )
 const robots =
-  'User-agent: *\nAllow: /\n' + (config.indexable ? 'Sitemap: ' + absolute('/sitemap.xml') + '\n' : '')
+  'User-agent: *\nAllow: /\n' +
+  (config.indexable ? 'Sitemap: ' + absolute('/sitemap.xml') + '\n' : '')
 await writeFile('.pages-stage/robots.txt', robots)
 const headers = {
   'Content-Security-Policy':

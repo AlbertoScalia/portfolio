@@ -1,64 +1,88 @@
+// @ts-check
 import { useEffect, useRef } from 'react'
 import { X } from '@phosphor-icons/react'
-export default function Modal({ id, title, open, onClose, children, onNavigate }) {
-  const ref = useRef(null)
+
+export function canDialog() {
+  return (
+    typeof HTMLDialogElement !== 'undefined' &&
+    typeof HTMLDialogElement.prototype.showModal === 'function'
+  )
+}
+/** @typedef {{ id: string; title: string; open: boolean; onClose: () => void; onNavigate?: (direction: 1 | -1) => void; children: import('react').ReactNode }} DialogProps */
+
+/** @param {DialogProps} props */
+export default function Modal({ id, title, open, onClose, onNavigate, children }) {
+  const element = useRef(/** @type {HTMLDialogElement | null} */ (null))
+  const close = useRef(/** @type {HTMLButtonElement | null} */ (null))
   useEffect(() => {
-    const node = ref.current
-    if (!open) return
-    const opener = document.activeElement
-    node.showModal()
-    node.querySelector('button').focus()
+    const dialog = element.current
+    if (!open || !dialog || !canDialog()) return
+    const origin = document.activeElement
+    if (!dialog.open) dialog.showModal()
+    close.current?.focus({ preventScroll: true })
     return () => {
-      node.close()
-      if (
-        opener?.isConnected &&
-        (document.activeElement === document.body || document.activeElement === opener)
-      )
-        opener.focus({ preventScroll: true })
+      const restore = dialog.contains(document.activeElement)
+      if (dialog.open) dialog.close()
+      if (restore && origin instanceof HTMLElement && origin.isConnected)
+        origin.focus({ preventScroll: true })
     }
   }, [open])
-  function keys(event) {
+  /** @param {import('react').KeyboardEvent<HTMLDialogElement>} event */
+  function onKeyDown(event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === 'Tab') {
-      const els = Array.from(ref.current.querySelectorAll('a[href],button:not(:disabled)')).filter(
-        (el) => el.getClientRects().length,
+      const targets = /** @type {NodeListOf<HTMLElement>} */ (
+        event.currentTarget.querySelectorAll('a[href],button:enabled,[tabindex="0"]')
       )
-      const first = els[0],
-        last = els.at(-1)
-      if (event.shiftKey && document.activeElement === first) {
+      const first = targets[0],
+        last = targets[targets.length - 1]
+      if (event.shiftKey && first === document.activeElement) {
         event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
+        last?.focus()
+      } else if (!event.shiftKey && last === document.activeElement) {
         event.preventDefault()
-        first.focus()
+        first?.focus()
       }
-    } else if (event.key === 'ArrowRight') onNavigate?.(1)
-    else if (event.key === 'ArrowLeft') onNavigate?.(-1)
+    }
+    if (!onNavigate || event.shiftKey) return
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault()
+      onNavigate(event.key === 'ArrowRight' ? 1 : -1)
+    }
   }
   return (
     <dialog
       id={id}
-      ref={ref}
-      aria-labelledby={id + '-title'}
-      onKeyDown={keys}
-      onCancel={(e) => {
-        e.preventDefault()
+      ref={element}
+      onKeyDown={onKeyDown}
+      aria-labelledby={open ? id + '-title' : undefined}
+      onCancel={(event) => {
+        event.preventDefault()
         onClose()
       }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose()
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="dialog-inner">
-        <div className="dialog-head">
-          <h2 className="type-meta" id={id + '-title'}>
-            {title}
-          </h2>
-          <button className="icon-button" type="button" aria-label="Close" onClick={onClose}>
-            <X aria-hidden size={24} />
-          </button>
+      {open && (
+        <div className="dialog-inner">
+          <div className="dialog-head">
+            <h2 id={id + '-title'} className="type-project">
+              {title}
+            </h2>
+            <button
+              ref={close}
+              className="icon-button"
+              type="button"
+              aria-label="Close dialog"
+              onClick={onClose}
+            >
+              <X aria-hidden size={22} />
+            </button>
+          </div>
+          {children}
         </div>
-        {open && children}
-      </div>
+      )}
     </dialog>
   )
 }

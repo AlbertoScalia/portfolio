@@ -4,7 +4,7 @@ import RollText from '../RollText'
 import Magnetic from '../Magnetic'
 import { cn } from '../../utils/cn'
 export function Action({
-  to,
+  to = undefined,
   children,
   primary = false,
   icon: Icon = ArrowUpRight,

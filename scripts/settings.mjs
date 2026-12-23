@@ -1,4 +1,15 @@
 import { loadEnv } from 'vite'
+
+const sequence = (prefix, n) => Array.from({ length: n }, (_, i) => prefix + (i + 1) + '.webp')
+export const assetNames = [
+  ...sequence('cover-project', 10),
+  ...sequence('detail', 29),
+  ...sequence('Logo', 13).filter((name) => name !== 'Logo11.webp'),
+  'profile.webp',
+]
+
+export const defaultCV = 'Alberto-Scalia-CV.pdf'
+
 export function settings(env = loadEnv('production', process.cwd(), '')) {
   const base = env.VITE_BASE_PATH?.trim() || '/portfolio/'
   if (!/^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(base))
@@ -6,7 +17,12 @@ export function settings(env = loadEnv('production', process.cwd(), '')) {
   const checkUrl = (s, origin = false) => {
     if (!s) return ''
     const u = new URL(s)
-    if (u.protocol !== 'https:' || u.username || u.password || (origin && u.href !== u.origin + '/'))
+    if (
+      u.protocol !== 'https:' ||
+      u.username ||
+      u.password ||
+      (origin && u.href !== u.origin + '/')
+    )
       throw Error('Use HTTPS and specify the base path separately.')
     return origin ? u.origin : u.href
   }

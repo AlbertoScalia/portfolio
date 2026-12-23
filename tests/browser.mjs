@@ -47,7 +47,10 @@ const run = async (name) => {
       if (name !== 'chromium') return
       const items = await pg.evaluate(async () => {
         const report = await window.axe.run({
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+          runOnly: {
+            type: 'tag',
+            values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+          },
         })
         return report.violations.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)])
       })
@@ -66,12 +69,45 @@ const run = async (name) => {
           document.fonts.check('16px Inter'),
           document.querySelector('h1').getBoundingClientRect().right,
         ])
-        if (info[0] > width + 1 || !info[1] || info[2] > width + 1) errors.push([p.path, width, info])
+        if (info[0] > width + 1 || !info[1] || info[2] > width + 1)
+          errors.push([p.path, width, info])
       }
       await pg.setViewportSize({ width: 1280, height: 840 })
       await axe(p.path)
     }
-    console.log(name, '15 routes × 6 widths', JSON.stringify({ errors, violations }).slice(0, 1250))
+    console.log(
+      name,
+      pages.length + ' routes × ' + widths.length + ' widths',
+      JSON.stringify({ errors, violations }).slice(0, 1250),
+    )
+    await go()
+    const coverLink = pg.locator('.study-caption a')
+    const discipline = async (id) => {
+      assert.equal(await coverLink.getAttribute('href'), config.base + 'projects/?discipline=' + id)
+    }
+    await discipline('editorial')
+    await pg.getByRole('button', { name: 'Next discipline' }).click()
+    await discipline('brand')
+    await pg.getByRole('button', { name: 'Next discipline' }).click()
+    await discipline('ui')
+    await pg.getByRole('button', { name: 'Previous discipline' }).click()
+    await discipline('brand')
+    await coverLink.click()
+    await pg.waitForSelector('.studio-archive')
+    assert.equal(await pg.locator('.studio-project-card').count(), 4)
+    await pg.getByRole('button', { name: 'List view' }).click()
+    await pg.locator('.studio-project-list a').first().click()
+    await pg.waitForSelector('.studio-case')
+    await pg.locator('.case-nav a').first().click()
+    await pg.waitForSelector('.studio-project-list')
+    assert.equal(await pg.locator('.studio-project-card').count(), 4)
+    assert.equal(await pg.locator('head script[type="application/ld+json"]').count(), 1)
+    assert.equal(await pg.locator('head link[rel="canonical"]').count(), config.origin ? 1 : 0)
+    await pg.locator('.theme-toggle').click()
+    await go()
+    await pg.waitForSelector('html[data-theme="dark"]')
+    await axe('dark theme')
+    await pg.locator('.theme-toggle').click()
     await pg.setViewportSize({ width: 390, height: 844 })
     await go()
     await pg.keyboard.press('Tab')
@@ -107,9 +143,13 @@ const run = async (name) => {
     assert.ok(pg.url().endsWith('/projects/glacier/'))
     await go('bio/')
     await pg.locator('.cv-block button').first().click()
-    await pg.waitForFunction(() => document.querySelectorAll('.bio-sidebar details[open]').length === 5)
+    await pg.waitForFunction(
+      () => document.querySelectorAll('.bio-sidebar details[open]').length === 5,
+    )
     await pg.locator('.cv-block button').first().click()
-    await pg.waitForFunction(() => document.querySelectorAll('.bio-sidebar details[open]').length === 0)
+    await pg.waitForFunction(
+      () => document.querySelectorAll('.bio-sidebar details[open]').length === 0,
+    )
     await pg.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
     assert.equal(await pg.locator('details[open]').count(), 16)
     await pg.evaluate(() => window.dispatchEvent(new Event('afterprint')))
