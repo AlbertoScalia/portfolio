@@ -1,6 +1,6 @@
 // @ts-check
 import { useRef, useState } from 'react'
-import { CaretLeft, CaretRight, Plus } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { useReady } from '../hooks/useReady'
 import Media from './ui/Media'
 import { Dialog, canDialog, plainClick, ExternalLink } from './Navbar'
@@ -112,9 +112,6 @@ export default function ProjectGallery({ project, files }) {
         <h2 className="type-section" id="project-gallery" tabIndex={-1}>
           Project details
         </h2>
-        <p className="type-meta">
-          {number(count)} {count === 1 ? 'image' : 'images'}
-        </p>
       </div>
       <div className="gallery-grid">
         {files.map(({ file, src, alt }, index) => {
@@ -144,7 +141,6 @@ export default function ProjectGallery({ project, files }) {
                 />
                 <span className="type-meta" aria-hidden="true">
                   <span>Fig. {number(index + 1)}</span>
-                  <Plus aria-hidden size={18} />
                 </span>
               </a>
             </figure>

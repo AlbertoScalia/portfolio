@@ -1147,39 +1147,48 @@
     border-top: var(--line);
     padding-top: 1.35rem;
   }
+  #gallery-dialog {
+    width: fit-content;
+    min-width: min(96vw, 18rem);
+    max-width: min(96vw, 72rem);
+  }
+  #gallery-dialog .dialog-inner {
+    max-height: inherit;
+  }
+  #gallery-dialog .dialog-head {
+    /* Let the photo set the width, even with a long project title. */
+    contain: inline-size;
+  }
   .lightbox-stage {
     position: relative;
     z-index: 1;
     display: grid;
     place-items: center;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    height: min(65vh, 52rem);
-    height: min(65dvh, 52rem);
     overflow: hidden;
     touch-action: pan-y pinch-zoom;
     text-align: center;
-    background: var(--site-soft-paper);
-    color: var(--site-black);
   }
   .lightbox-stage > * {
     grid-area: 1/1;
     position: relative;
     z-index: 1;
   }
-  .lightbox-image {
+  .lightbox-stage .lightbox-image {
     position: relative;
     z-index: 1;
-    width: 100%;
+    width: auto;
     height: 100%;
     max-width: 100%;
-    max-height: 100%;
+    max-height: min(65vh, 52rem);
+    max-height: min(65dvh, 52rem);
     min-height: 0;
     object-fit: contain;
   }
   .lightbox-stage p {
     z-index: 2;
     padding: 0.5rem;
-    background: var(--site-soft-paper);
+    background: var(--site-paper);
   }
   .lightbox-toolbar {
     position: relative;
@@ -1680,8 +1689,8 @@
     .case-section {
       gap: 0.65rem;
     }
-    .lightbox-stage {
-      height: min(56dvh, 30rem);
+    .lightbox-image {
+      max-height: min(56dvh, 30rem);
     }
     .lightbox-toolbar {
       justify-content: center;
@@ -1792,8 +1801,8 @@
     }
   }
   @media (max-height: 35rem) {
-    .lightbox-stage {
-      height: max(9rem, calc(92dvh - 10.5rem));
+    .lightbox-image {
+      max-height: max(9rem, calc(92dvh - 10.5rem));
     }
     .dialog-head {
       margin-bottom: 0.65rem;

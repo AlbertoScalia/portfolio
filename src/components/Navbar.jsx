@@ -6,7 +6,6 @@ import { NAME, navLinks, webURL } from '../utils/site'
 import Dialog, { canDialog } from './ui/Modal'
 import RollText from './RollText'
 import Cursor from './Cursor'
-import LocalTime from './LocalTime'
 import useMotionPref from '../hooks/useMotionPref'
 import { useReady } from '../hooks/useReady'
 
@@ -136,6 +135,7 @@ export default function Navbar({ page }) {
             <button
               type="button"
               className="menu-toggle"
+              aria-label="Menu"
               onClick={(event) => {
                 event.currentTarget.focus({ preventScroll: true })
                 setOpen(true)
@@ -144,12 +144,12 @@ export default function Navbar({ page }) {
               aria-haspopup="dialog"
               aria-controls={open ? 'mobile-menu' : undefined}
             >
-              Menu <List aria-hidden size={24} />
+              <List aria-hidden size={24} />
             </button>
           ) : (
             <details className="native-menu" key={key}>
-              <summary className="menu-toggle">
-                Menu <List aria-hidden size={24} />
+              <summary className="menu-toggle" aria-label="Menu">
+                <List aria-hidden size={24} />
               </summary>
               <div>{links}</div>
             </details>
@@ -157,12 +157,8 @@ export default function Navbar({ page }) {
         </nav>
         {!reduce && <div className="progress" aria-hidden />}
       </header>
-      <Dialog id="mobile-menu" title="Menu" open={open} onClose={close}>
+      <Dialog id="mobile-menu" title="" open={open} onClose={close}>
         <nav aria-label="Mobile">{links}</nav>
-        <div className="menu-context type-meta">
-          <LocalTime />
-          <span className="availability">Open to work</span>
-        </div>
       </Dialog>
       {!reduce && !open && <Cursor key={key} />}
     </>

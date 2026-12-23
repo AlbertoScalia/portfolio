@@ -1,8 +1,8 @@
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
 import { useLocation, Link, useSearchParams, NavLink, useNavigationType, StaticRouter } from "react-router-dom";
-import { useEffect, useRef, useState, useSyncExternalStore, Suspense, Component, useCallback, useMemo } from "react";
-import { X, ArrowUpRight, List, ArrowLeft, ArrowRight, ArrowDown, Plus, CaretLeft, CaretRight, SquaresFour, Rows, Pause, Play, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
+import { useEffect, useRef, useSyncExternalStore, useState, Suspense, Component, useCallback, useMemo } from "react";
+import { X, ArrowUpRight, List, ArrowLeft, ArrowRight, ArrowDown, CaretLeft, CaretRight, SquaresFour, Rows, Pause, Play, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
 const base$1 = "/portfolio/";
 const origin = "https://albertoscalia.github.io";
 const indexable = true;
@@ -619,44 +619,6 @@ function Cursor() {
   }, []);
   return /* @__PURE__ */ jsx("span", { className: "cursor-ring", hidden: true, "aria-hidden": true, ref });
 }
-const clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/Rome",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23"
-});
-function LocalTime({ className = "" }) {
-  const [now, setNow] = useState(
-    /** @type {Date | null} */
-    null
-  );
-  useEffect(() => {
-    let timer = 0;
-    function update2() {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      const time = /* @__PURE__ */ new Date();
-      setNow(time);
-      timer = window.setTimeout(update2, 60010 - time.getTime() % 6e4);
-    }
-    update2();
-    document.addEventListener("visibilitychange", update2);
-    window.addEventListener("pageshow", update2);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", update2);
-      window.removeEventListener("pageshow", update2);
-    };
-  }, []);
-  return /* @__PURE__ */ jsxs("span", { className: ("local-time " + className).trim(), children: [
-    "Italy",
-    now && /* @__PURE__ */ jsxs(Fragment, { children: [
-      " ",
-      "/ ",
-      /* @__PURE__ */ jsx("time", { dateTime: now.toISOString(), children: clock.format(now) })
-    ] })
-  ] });
-}
 const key = "reduce-motion";
 const listeners = /* @__PURE__ */ new Set();
 const client$2 = typeof window !== "undefined";
@@ -805,11 +767,12 @@ function Navbar({ page }) {
       /* @__PURE__ */ jsxs("nav", { "aria-label": "Main", className: "site-container nav-inner", children: [
         /* @__PURE__ */ jsx(Wordmark, { current: path === "/" }),
         /* @__PURE__ */ jsx("div", { className: "desktop-nav-links", children: links }),
-        ready && canDialog() ? /* @__PURE__ */ jsxs(
+        ready && canDialog() ? /* @__PURE__ */ jsx(
           "button",
           {
             type: "button",
             className: "menu-toggle",
+            "aria-label": "Menu",
             onClick: (event) => {
               event.currentTarget.focus({ preventScroll: true });
               setOpen(true);
@@ -817,28 +780,16 @@ function Navbar({ page }) {
             "aria-expanded": open,
             "aria-haspopup": "dialog",
             "aria-controls": open ? "mobile-menu" : void 0,
-            children: [
-              "Menu ",
-              /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
-            ]
+            children: /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
           }
         ) : /* @__PURE__ */ jsxs("details", { className: "native-menu", children: [
-          /* @__PURE__ */ jsxs("summary", { className: "menu-toggle", children: [
-            "Menu ",
-            /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
-          ] }),
+          /* @__PURE__ */ jsx("summary", { className: "menu-toggle", "aria-label": "Menu", children: /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 }) }),
           /* @__PURE__ */ jsx("div", { children: links })
         ] }, key2)
       ] }),
       !reduce && /* @__PURE__ */ jsx("div", { className: "progress", "aria-hidden": true })
     ] }),
-    /* @__PURE__ */ jsxs(Modal, { id: "mobile-menu", title: "Menu", open, onClose: close, children: [
-      /* @__PURE__ */ jsx("nav", { "aria-label": "Mobile", children: links }),
-      /* @__PURE__ */ jsxs("div", { className: "menu-context type-meta", children: [
-        /* @__PURE__ */ jsx(LocalTime, {}),
-        /* @__PURE__ */ jsx("span", { className: "availability", children: "Open to work" })
-      ] })
-    ] }),
+    /* @__PURE__ */ jsx(Modal, { id: "mobile-menu", title: "", open, onClose: close, children: /* @__PURE__ */ jsx("nav", { "aria-label": "Mobile", children: links }) }),
     !reduce && !open && /* @__PURE__ */ jsx(Cursor, {}, key2)
   ] });
 }
@@ -1439,14 +1390,7 @@ function ProjectGallery({ project: project2, files }) {
       /* @__PURE__ */ jsx(ExternalLink, { href: archiveLink, className: "site-action", children: "Explore the portfolio on Behance" })
     ] }) : null;
   return /* @__PURE__ */ jsxs("section", { "aria-labelledby": "project-gallery", className: "case-gallery", children: [
-    /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
-      /* @__PURE__ */ jsx("h2", { className: "type-section", id: "project-gallery", tabIndex: -1, children: "Project details" }),
-      /* @__PURE__ */ jsxs("p", { className: "type-meta", children: [
-        number(count),
-        " ",
-        count === 1 ? "image" : "images"
-      ] })
-    ] }),
+    /* @__PURE__ */ jsx("div", { className: "split-heading", children: /* @__PURE__ */ jsx("h2", { className: "type-section", id: "project-gallery", tabIndex: -1, children: "Project details" }) }),
     /* @__PURE__ */ jsx("div", { className: "gallery-grid", children: files.map(({ file, src, alt }, index2) => {
       const wide = index2 === 0 || count % 2 === 0 && index2 === count - 1;
       return /* @__PURE__ */ jsx("figure", { className: wide ? "wide" : void 0, children: /* @__PURE__ */ jsxs(
@@ -1474,13 +1418,10 @@ function ProjectGallery({ project: project2, files }) {
                 ] })
               }
             ),
-            /* @__PURE__ */ jsxs("span", { className: "type-meta", "aria-hidden": "true", children: [
-              /* @__PURE__ */ jsxs("span", { children: [
-                "Fig. ",
-                number(index2 + 1)
-              ] }),
-              /* @__PURE__ */ jsx(Plus, { "aria-hidden": true, size: 18 })
-            ] })
+            /* @__PURE__ */ jsx("span", { className: "type-meta", "aria-hidden": "true", children: /* @__PURE__ */ jsxs("span", { children: [
+              "Fig. ",
+              number(index2 + 1)
+            ] }) })
           ]
         }
       ) }, file);
