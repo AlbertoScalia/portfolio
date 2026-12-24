@@ -2,8 +2,8 @@ import { loadEnv } from 'vite'
 
 const sequence = (prefix, n) => Array.from({ length: n }, (_, i) => prefix + (i + 1) + '.webp')
 export const assetNames = [
-  ...sequence('cover-project', 10),
-  ...sequence('detail', 29),
+  ...sequence('cover-project', 12),
+  ...sequence('detail', 33),
   ...sequence('Logo', 13).filter((name) => name !== 'Logo11.webp'),
   'profile.webp',
 ]

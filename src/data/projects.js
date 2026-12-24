@@ -18,8 +18,11 @@ export const disciplines = [
     copy: 'I carry a visual identity across a product range, from a small label to a retail display.',
   },
 ]
-function project(id, slug, title, group, badges, range, subtitle, constraint, process, outcome, credit) {
+function project(id, slug, title, group, badges, range, subtitle, constraint, process, outcome, credit, options = {}) {
   const [first, last] = range
+  const details =
+    options.details ??
+    Array.from({ length: last - first + 1 }, (_, i) => `detail${first + i}.webp`)
   return {
     id,
     slug,
@@ -31,8 +34,8 @@ function project(id, slug, title, group, badges, range, subtitle, constraint, pr
     process,
     outcome,
     credit,
-    image: `cover-project${id}.webp`,
-    details: Array.from({ length: last - first + 1 }, (_, i) => `detail${first + i}.webp`),
+    image: options.image ?? `cover-project${id}.webp`,
+    details,
   }
 }
 export const projects = [
@@ -47,6 +50,7 @@ export const projects = [
     'The brand needed room for illustration and storytelling without losing sight of the products on a small screen.',
     'I used a survey and five competitor reviews to build three personas and journey maps. I mapped the shop, drew more than ten wireframes and built a component system for the desktop and mobile prototypes.',
     'Across five moderated sessions, the recorded task completion rate was 100% and the System Usability Scale score was 87.2 out of 100. These results describe the prototype test.',
+    'Personal project · Master in Growth Marketing e Agenti IA, start2impact',
   ),
   project(
     2,
@@ -59,6 +63,7 @@ export const projects = [
     'A traveller needs to compare trips quickly, even when each destination has a rich story of its own.',
     'Over eight weeks I moved from research and sketches to user flows, wireframes and a Figma prototype. I separated sign-in from discovery and used a consistent card for each destination.',
     'The prototype connects onboarding to a feed of expeditions, from ice fishing to the northern lights in Iceland.',
+    'Personal project · UX Design Course',
   ),
   project(
     3,
@@ -71,7 +76,7 @@ export const projects = [
     'An interview, a chart and a long essay can share a spread. Readers need to tell at a glance which elements belong together.',
     'I built a grid for the interior pages, using type size and spacing to distinguish the main story from data and supporting information.',
     'The covers and spreads give successive issues a common structure while allowing each feature to set its own pace.',
-    'Il Pensiero Scientifico Editore · 2025–2026',
+    'Il Pensiero Scientifico Editore · 2025–Present',
   ),
   project(
     4,
@@ -162,6 +167,40 @@ export const projects = [
     'I paired a halftone portrait with geometric lettering. Lighter type, red accents and dark backgrounds separate the event details from the main title.',
     'The identity was applied to outdoor posters, roll-up banners, envelopes and a series of coloured event cards.',
     'Academic project',
+  ),
+  project(
+    11,
+    'editori-riuniti-ricca-editore',
+    'Editori Riuniti & Ricca Editore',
+    'editorial',
+    ['Editorial Design', 'Layout'],
+    [30, 31],
+    'A selection of book covers and interior layouts for fiction and non-fiction titles across diverse genres.',
+    'Fiction, essays, and dense scientific field guides each require distinct reading rhythms, often combining long-form text with maps, species labels, and detailed illustrations.',
+    'I developed modular interior grids and tailored typographic hierarchies for each genre, using color-coded headers and structured spacing to keep technical data and narrative text legible.',
+    'The designs establish a cohesive editorial standard for both publishers while adapting flexibly to the specific content and visual demands of each title.',
+    'Editori Riuniti · Ricca Editore · 2023–2025',
+    {
+      image: 'cover-project11.webp',
+      details: ['detail30.webp', 'detail31.webp'],
+    },
+  ),
+  project(
+    12,
+    'buchi-neri-vediamoci-chiaro',
+    'Buchi neri, vediamoci chiaro',
+    'editorial',
+    ['Information Design', 'Illustration'],
+    [32, 33],
+    'Scientific infographic simplifying the physics and history of black holes into an engaging visual narrative.',
+    'Complex astrophysics concepts, formation phases, and historical milestones need to be immediately understandable to a non-specialist audience on a single poster.',
+    'I structured the layout vertically using distinct horizontal sections, pairing a high-contrast central illustration with minimalist white line-art diagrams, classification scales, and a chronological timeline.',
+    'The poster balances technical accuracy with clear visual hierarchy, guiding the viewer seamlessly from theory to visual structure.',
+    'With Alessandro Gambino and Sebastiano Torrisi · 2021',
+    {
+      image: 'cover-project12.webp',
+      details: ['detail32.webp', 'detail33.webp'],
+    },
   ),
 ]
 export const featured = [2, 3, 8, 9].map((n) => projects[n - 1])

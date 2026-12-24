@@ -1,0 +1,17 @@
+{
+  "name": "Alberto Scalia — Visual Designer",
+  "short_name": "Alberto Scalia",
+  "lang": "en",
+  "start_url": "/portfolio/",
+  "scope": "/portfolio/",
+  "display": "browser",
+  "background_color": "#F5F5F5",
+  "theme_color": "#F5F5F5",
+  "icons": [
+    {
+      "src": "/portfolio/sign.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

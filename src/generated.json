@@ -101,6 +101,22 @@
       "avif": "/portfolio/generated/cover-project10-400.avif 400w, /portfolio/generated/cover-project10-800.avif 800w, /portfolio/generated/cover-project10-1280.avif 1280w, /portfolio/generated/cover-project10-1920.avif 1920w, /portfolio/generated/cover-project10-2048.avif 2048w",
       "alt": "Exhibition title in white over a dark halftone portrait."
     },
+    "cover-project11.webp": {
+      "src": "/portfolio/assets/images/cover-project11.webp",
+      "width": 3320,
+      "height": 2075,
+      "webp": "/portfolio/generated/cover-project11-400.webp 400w, /portfolio/generated/cover-project11-800.webp 800w, /portfolio/generated/cover-project11-1280.webp 1280w, /portfolio/generated/cover-project11-1920.webp 1920w, /portfolio/generated/cover-project11-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project11-400.avif 400w, /portfolio/generated/cover-project11-800.avif 800w, /portfolio/generated/cover-project11-1280.avif 1280w, /portfolio/generated/cover-project11-1920.avif 1920w, /portfolio/generated/cover-project11-2048.avif 2048w",
+      "alt": ""
+    },
+    "cover-project12.webp": {
+      "src": "/portfolio/assets/images/cover-project12.webp",
+      "width": 3320,
+      "height": 2075,
+      "webp": "/portfolio/generated/cover-project12-400.webp 400w, /portfolio/generated/cover-project12-800.webp 800w, /portfolio/generated/cover-project12-1280.webp 1280w, /portfolio/generated/cover-project12-1920.webp 1920w, /portfolio/generated/cover-project12-2048.webp 2048w",
+      "avif": "/portfolio/generated/cover-project12-400.avif 400w, /portfolio/generated/cover-project12-800.avif 800w, /portfolio/generated/cover-project12-1280.avif 1280w, /portfolio/generated/cover-project12-1920.avif 1920w, /portfolio/generated/cover-project12-2048.avif 2048w",
+      "alt": ""
+    },
     "detail1.webp": {
       "src": "/portfolio/assets/images/detail1.webp",
       "width": 4000,
@@ -332,6 +348,38 @@
       "webp": "/portfolio/generated/detail29-400.webp 400w, /portfolio/generated/detail29-800.webp 800w, /portfolio/generated/detail29-1280.webp 1280w, /portfolio/generated/detail29-1920.webp 1920w, /portfolio/generated/detail29-2048.webp 2048w",
       "avif": "/portfolio/generated/detail29-400.avif 400w, /portfolio/generated/detail29-800.avif 800w, /portfolio/generated/detail29-1280.avif 1280w, /portfolio/generated/detail29-1920.avif 1920w, /portfolio/generated/detail29-2048.avif 2048w",
       "alt": "Exhibition banners, signboards and printed stationery shown in elevation."
+    },
+    "detail30.webp": {
+      "src": "/portfolio/assets/images/detail30.webp",
+      "width": 3320,
+      "height": 1867,
+      "webp": "/portfolio/generated/detail30-400.webp 400w, /portfolio/generated/detail30-800.webp 800w, /portfolio/generated/detail30-1280.webp 1280w, /portfolio/generated/detail30-1920.webp 1920w, /portfolio/generated/detail30-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail30-400.avif 400w, /portfolio/generated/detail30-800.avif 800w, /portfolio/generated/detail30-1280.avif 1280w, /portfolio/generated/detail30-1920.avif 1920w, /portfolio/generated/detail30-2048.avif 2048w",
+      "alt": ""
+    },
+    "detail31.webp": {
+      "src": "/portfolio/assets/images/detail31.webp",
+      "width": 3320,
+      "height": 1867,
+      "webp": "/portfolio/generated/detail31-400.webp 400w, /portfolio/generated/detail31-800.webp 800w, /portfolio/generated/detail31-1280.webp 1280w, /portfolio/generated/detail31-1920.webp 1920w, /portfolio/generated/detail31-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail31-400.avif 400w, /portfolio/generated/detail31-800.avif 800w, /portfolio/generated/detail31-1280.avif 1280w, /portfolio/generated/detail31-1920.avif 1920w, /portfolio/generated/detail31-2048.avif 2048w",
+      "alt": ""
+    },
+    "detail32.webp": {
+      "src": "/portfolio/assets/images/detail32.webp",
+      "width": 3320,
+      "height": 1867,
+      "webp": "/portfolio/generated/detail32-400.webp 400w, /portfolio/generated/detail32-800.webp 800w, /portfolio/generated/detail32-1280.webp 1280w, /portfolio/generated/detail32-1920.webp 1920w, /portfolio/generated/detail32-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail32-400.avif 400w, /portfolio/generated/detail32-800.avif 800w, /portfolio/generated/detail32-1280.avif 1280w, /portfolio/generated/detail32-1920.avif 1920w, /portfolio/generated/detail32-2048.avif 2048w",
+      "alt": ""
+    },
+    "detail33.webp": {
+      "src": "/portfolio/assets/images/detail33.webp",
+      "width": 3320,
+      "height": 1867,
+      "webp": "/portfolio/generated/detail33-400.webp 400w, /portfolio/generated/detail33-800.webp 800w, /portfolio/generated/detail33-1280.webp 1280w, /portfolio/generated/detail33-1920.webp 1920w, /portfolio/generated/detail33-2048.webp 2048w",
+      "avif": "/portfolio/generated/detail33-400.avif 400w, /portfolio/generated/detail33-800.avif 800w, /portfolio/generated/detail33-1280.avif 1280w, /portfolio/generated/detail33-1920.avif 1920w, /portfolio/generated/detail33-2048.avif 2048w",
+      "alt": ""
     },
     "Logo1.webp": {
       "src": "/portfolio/assets/images/Logo1.webp",
