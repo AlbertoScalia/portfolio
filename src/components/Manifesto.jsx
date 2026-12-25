@@ -1,6 +1,7 @@
 // @ts-check
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight'
 import { disciplines } from '../data/projects'
 
 /** @typedef {(typeof disciplines)[number]} Discipline */
@@ -90,7 +91,7 @@ function Interface() {
   )
 }
 
-const plates = { editorial: Book, brand: Mark, interface: Interface }
+const plates = { editorial: memo(Book), brand: memo(Mark), interface: memo(Interface) }
 
 /** @param {{ id: string; className?: string }} props */
 export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
@@ -103,6 +104,7 @@ export function DisciplineSign({ id, className = 'folio-discipline-sign' }) {
       strokeWidth="2.6"
       className={className}
       aria-hidden="true"
+      preserveAspectRatio="xMidYMid meet"
       focusable="false"
     >
       <Plate />
@@ -118,7 +120,7 @@ export default function Manifesto({ items = disciplines }) {
       <h3 id="approach-title" className="sr-only">
         How I work
       </h3>
-      <dl>
+      <dl className="discipline-list">
         {items.map((item) => (
           <div className="discipline-entry" key={item.id}>
             <dt>

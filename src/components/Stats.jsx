@@ -12,7 +12,7 @@ export default function Stats() {
       </h3>
       <dl className="stats-grid">
         {highlights.map(({ value, label }) => (
-          <div key={label}>
+          <div className="stat" key={label}>
             <dt>{label}</dt>
             <dd>
               {value}

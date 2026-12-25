@@ -10,14 +10,14 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 
 /** @param {{ className?: string }} props */
 export default function LocalTime({ className = '' }) {
-  const [now, setNow] = useState(/** @type {Date | null} */ (null))
+  const [now, setNow] = useState('')
   useEffect(() => {
     let timer = 0
     function update() {
       window.clearTimeout(timer)
       if (document.hidden) return
       const time = new Date()
-      setNow(time)
+      setNow(clock.format(time))
       timer = window.setTimeout(update, 60010 - (time.getTime() % 60000))
     }
     update()
@@ -35,7 +35,7 @@ export default function LocalTime({ className = '' }) {
       {now && (
         <>
           {' '}
-          / <time dateTime={now.toISOString()}>{clock.format(now)}</time>
+          / <time dateTime={now}>{now}</time>
         </>
       )}
     </span>

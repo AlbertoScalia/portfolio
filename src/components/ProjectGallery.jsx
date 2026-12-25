@@ -1,11 +1,12 @@
 // @ts-check
-import { useRef, useState } from 'react'
-import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { useCallback, useState } from 'react'
+import { CaretLeft } from '@phosphor-icons/react/CaretLeft'
+import { CaretRight } from '@phosphor-icons/react/CaretRight'
 import { useReady } from '../hooks/useReady'
 import Media from './ui/Media'
 import { Dialog, canDialog, plainClick, ExternalLink } from './Navbar'
 import { asset, archiveLink } from '../utils/site'
-import { number } from './Reveal'
+import { useSwipe } from './Reveal'
 
 /** @typedef {(typeof import('../data/projects').projects)[number]} Project */
 
@@ -32,49 +33,27 @@ export function galleryItems(project) {
 }
 /** @param {{ photo: Photo; onNavigate: Step }} props */
 function GalleryImage({ photo, onNavigate }) {
+  const source = asset(photo.file)
+  const variants =
+    source && 'webp' in source && typeof source.webp === 'string' ? source.webp : undefined
   const [status, setStatus] = useState(/** @type {'loading' | 'ready' | 'error'} */ ('loading'))
-  const start = useRef(/** @type {{ x: number; y: number } | null} */ (null))
-  /** @param {import('react').TouchEvent<HTMLDivElement>} event */
-  function swipe(event) {
-    const from = start.current
-    start.current = null
-    const to = event.changedTouches[0]
-    if (
-      !from ||
-      !to ||
-      event.touches.length ||
-      event.changedTouches.length !== 1 ||
-      (window.visualViewport?.scale ?? 1) > 1
-    )
-      return
-    const dx = to.clientX - from.x,
-      dy = to.clientY - from.y
-    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) onNavigate(dx < 0 ? 1 : -1)
-  }
+  const swipe = useSwipe(onNavigate)
   return (
-    <div
-      className="lightbox-stage"
-      onTouchStart={(event) => {
-        const touch = event.touches[0]
-        start.current =
-          touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
-      }}
-      onTouchCancel={() => {
-        start.current = null
-      }}
-      onTouchEnd={swipe}
-    >
+    <div className="lightbox-stage" {...swipe}>
       {status !== 'ready' && (
         <p role="status">
-          {status === 'error'
-            ? 'Image unavailable. Try opening the original file.'
-            : 'Loading image…'}
+          {status === 'error' ? 'Image unavailable.' : 'Loading image…'}
         </p>
       )}
       {status !== 'error' && (
         <img
           className="lightbox-image"
+          draggable={false}
           src={photo.src}
+          srcSet={variants}
+          sizes={variants ? '(min-width: 90rem) 1290px, 92vw' : undefined}
+          width={source?.width}
+          height={source?.height}
           alt={photo.alt}
           decoding="async"
           onLoad={() => setStatus('ready')}
@@ -90,10 +69,14 @@ export default function ProjectGallery({ project, files }) {
   const ready = useReady()
   const enabled = ready && canDialog()
   const count = files.length
-  const close = () => setActive(null)
+  const close = useCallback(() => setActive(null), [])
   /** @type {Step} */
-  const step = (direction) =>
-    setActive((i) => (i === null || count < 2 ? i : (i + direction + count) % count))
+  const step = useCallback(
+    (direction) => {
+      setActive((i) => (i === null || count < 2 ? i : (i + direction + count) % count))
+    },
+    [count],
+  )
   const current = active === null ? undefined : files[active]
   if (!count)
     return archiveLink ? (
@@ -120,8 +103,9 @@ export default function ProjectGallery({ project, files }) {
             <figure className={wide ? 'wide' : undefined} key={file}>
               <a
                 href={src}
-                aria-label={'Fig. ' + number(index + 1) + ' — Enlarge ' + alt}
+                aria-label={'Enlarge ' + alt}
                 aria-haspopup={enabled ? 'dialog' : undefined}
+                aria-controls={enabled && current && active === index ? 'gallery-dialog' : undefined}
                 onClick={(event) => {
                   if (!enabled || !plainClick(event)) return
                   event.preventDefault()
@@ -134,14 +118,11 @@ export default function ProjectGallery({ project, files }) {
                   alt={alt}
                   sizes={
                     wide
-                      ? '(min-width: 1600px) 1456px, 92vw'
-                      : '(max-width: 767px) 92vw, (min-width: 1600px) 708px, 45vw'
+                      ? '(min-width: 100rem) 1472px, 92vw'
+                      : '(min-width: 100rem) 712px, (min-width: 48rem) 45vw, 92vw'
                   }
                   fallback={<span>Image unavailable — {alt}</span>}
                 />
-                <span className="type-meta" aria-hidden="true">
-                  <span>Fig. {number(index + 1)}</span>
-                </span>
               </a>
             </figure>
           )
@@ -152,7 +133,7 @@ export default function ProjectGallery({ project, files }) {
         title={project.title}
         open={Boolean(current)}
         onClose={close}
-        onNavigate={step}
+        onNavigate={count > 1 ? step : undefined}
       >
         {current && active !== null && (
           <>
@@ -184,9 +165,6 @@ export default function ProjectGallery({ project, files }) {
                   </button>
                 )}
               </div>
-              <ExternalLink href={current.src} className="text-link">
-                Original file
-              </ExternalLink>
             </div>
           </>
         )}

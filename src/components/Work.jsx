@@ -1,11 +1,14 @@
 // @ts-check
 import { useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowUpRight, Rows, SquaresFour } from '@phosphor-icons/react'
+import { ArrowDown } from '@phosphor-icons/react/ArrowDown'
+import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft'
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight'
+import { Rows } from '@phosphor-icons/react/Rows'
+import { SquaresFour } from '@phosphor-icons/react/SquaresFour'
 import { projects, featured, disciplines, projectURL, categoryOf } from '../data/projects'
 import { filterOf } from '../utils/routes'
 import { useReady } from '../hooks/useReady'
-import { Index } from './ui/Actions'
 import Media from './ui/Media'
 import IndexArt from './ui/IndexArt'
 import ProjectGallery, { galleryItems } from './ProjectGallery'
@@ -39,7 +42,7 @@ const filters = [
 ]
 /** @param {URLSearchParams} query */
 function selection(query) {
-  const current = filterOf(query)
+  const current = filterOf(query) || ''
   return {
     current,
     compact: query.get('view') === 'list',
@@ -61,21 +64,27 @@ export function archiveReturn(state) {
 /** @param {Project} project */
 export function relatedTo(project) {
   const start = projects.findIndex((item) => item.slug === project.slug) + 1
-  const rest = projects
-    .slice(start)
-    .concat(projects.slice(0, start))
-    .filter((item) => item.slug !== project.slug)
-  return [
-    ...rest.filter((item) => item.group === project.group),
-    ...rest.filter((item) => item.group !== project.group),
-  ].slice(0, 2)
+  /** @type {Project[]} */
+  const same = []
+  /** @type {Project[]} */
+  const other = []
+  for (let offset = 0; offset < projects.length; offset++) {
+    const item = projects[(start + offset) % projects.length]
+    if (!item || item.slug === project.slug) continue
+    if (item.group === project.group) same.push(item)
+    else if (other.length < 2) other.push(item)
+    if (same.length === 2) return same
+  }
+  return same.concat(other).slice(0, 2)
 }
 
 // Shared project card and home selection.
 
-const gridSizes = '(max-width: 767px) 92vw, (min-width: 1600px) 708px, 45vw'
-const listSizes = '(max-width: 767px) 72px, 112px'
-const soloSizes = '(min-width: 1600px) 960px, (min-width: 768px) 60vw, 92vw'
+const gridSizes = '(min-width: 100rem) 712px, (min-width: 48rem) 45vw, 92vw'
+const listSizes = '(min-width: 48rem) clamp(80px, 8vw, 112px), clamp(60px, 17vw, 72px)'
+const soloSizes = '(min-width: 100rem) 1018px, (min-width: 48rem) 64vw, 92vw'
+const caseSizes =
+  '(min-width: 100rem) 1072px, (min-width: 64rem) 67vw, (min-width: 48rem) 61vw, 92vw'
 
 /** @param {{project:Project; className?:string; alt:string; eager:boolean; sizes:string}} props */
 function Cover({ project, ...props }) {
@@ -99,7 +108,11 @@ function ProjectCard({
   const path = projectURL(project)
   if (!internal(path)) return null
   return (
-    <Reveal as="article" className="studio-project-card">
+    <Reveal
+      as="article"
+      className={solo ? 'studio-project-card project-solo' : 'studio-project-card'}
+      delay={compact ? 0 : (index % 2) * 0.045}
+    >
       <Link
         to={path}
         id={'card-' + project.slug}
@@ -111,7 +124,7 @@ function ProjectCard({
             project={project}
             className="project-image"
             alt=""
-            eager={(archive && index < (compact ? 5 : 2)) || (featuredCard && index === 0)}
+            eager={(archive && index < (compact ? 4 : 2)) || (featuredCard && index === 0)}
             sizes={compact ? listSizes : solo ? soloSizes : gridSizes}
           />
         </div>
@@ -140,7 +153,8 @@ export function SelectedWork() {
     >
       <div className="split-heading selection-heading">
         <h2 className="type-section" id="work-title">
-          Selected work
+          Selected works
+          <Period />
         </h2>
         <Link to="/projects/" className="folio-link archive-link">
           All projects
@@ -235,19 +249,24 @@ function Archive({ initialSearch = '' }) {
       tabIndex={-1}
       className="site-container page-shell studio-archive"
     >
-      <div className="split-heading">
+      <header className="archive-heading">
         <h1 id="work-title" className="studio-page-title">
           Projects
           <Period />
         </h1>
-        <p className="type-meta work-result" role="status" aria-atomic="true">
+        <p className="sr-only" role="status" aria-atomic="true">
           {number(visible.length)} of {number(projects.length)}{' '}
           {projects.length === 1 ? 'project' : 'projects'}
           {current && ' · ' + filters.find((item) => item.id === current)?.label}
-          <span className="sr-only">{compact ? ', list view' : ', grid view'}</span>
+          {compact ? ', list view' : ', grid view'}
         </p>
-      </div>
-      <ArchiveControls current={current} compact={compact} onChange={changeOption} ready={ready} />
+        <ArchiveControls
+          current={current}
+          compact={compact}
+          onChange={changeOption}
+          ready={ready}
+        />
+      </header>
       <div
         id="project-results"
         className={compact ? 'studio-project-list' : 'studio-project-grid studio-archive-grid'}
@@ -307,68 +326,88 @@ export function ProjectDetail({ project: p }) {
     ['Outcome', p.outcome],
   ])
 
+  const hasBrief = Boolean(p.subtitle || roles.length || p.credit)
+  const narrative = sections.filter(([, copy]) => Boolean(copy))
+
   return (
-    <article className="site-container page-shell studio-case">
-      <nav className="case-nav" aria-label="Project">
-        <Link to={back} className="folio-link">
-          <ArrowLeft size={17} aria-hidden />
-          {filter ? filter.label + ' projects' : 'All projects'}
-        </Link>
-        {files.length > 0 && (
-          <Link
-            className="folio-link case-jump"
-            to={{ pathname, search, hash: '#project-gallery' }}
-            state={state}
-            preventScrollReset
-            onClick={(event) => {
-              if (!plainClick(event) || window.location.hash !== '#project-gallery') return
-              const target = document.getElementById('project-gallery')
-              target?.focus({ preventScroll: true })
-              target?.scrollIntoView({ block: 'start' })
-            }}
-          >
-            Project details <ArrowDown size={17} aria-hidden />
+    <article className="site-container page-shell studio-case" aria-labelledby="case-title">
+      <header className="case-heading">
+        <nav className="case-nav" aria-label="Project">
+          <Link to={back} className="folio-link">
+            <ArrowLeft size={17} aria-hidden />
+            {filter ? filter.label + ' projects' : 'All projects'}
           </Link>
-        )}
-      </nav>
-      <Index name="Case study" detail={categoryOf(p)} />
-      <h1 className="studio-page-title studio-case-title">
-        {p.title}
-        {!/[.!?…]$/.test(p.title) && <Period />}
-      </h1>
-      {(p.subtitle || roles.length > 0) && (
-        <div className="case-brief">
-          {p.subtitle && <p className="case-intro">{p.subtitle}</p>}
-          {roles.length > 0 && (
-            <div className="case-role">
-              <h2 className="type-meta">My role</h2>
-              <p>{roles.join(' / ')}</p>
-            </div>
+          {files.length > 0 && (
+            <Link
+              className="folio-link case-jump"
+              to={{ pathname, search, hash: '#project-gallery' }}
+              state={state}
+              preventScrollReset
+              onClick={(event) => {
+                if (!plainClick(event)) return
+                const target = document.getElementById('project-gallery')
+                if (!target) return
+                // The router updates the hash without a native fragment jump.
+                if (window.location.hash === '#project-gallery') event.preventDefault()
+                target.focus({ preventScroll: true })
+                target.scrollIntoView({ block: 'start' })
+              }}
+            >
+              Project details <ArrowDown size={17} aria-hidden />
+            </Link>
           )}
+        </nav>
+        <div className="case-title-row">
+          <h1 className="studio-page-title studio-case-title" id="case-title">
+            {p.title}
+            {!/[.!?…]$/.test(p.title) && <Period />}
+          </h1>
+          <div className="case-meta type-meta">
+            <span className="section-index">Case study</span>
+            <span>{categoryOf(p)}</span>
+          </div>
         </div>
-      )}
-      <figure className="studio-case-cover">
-        <Cover
-          project={p}
-          alt={asset(p.image)?.alt || [p.title, ...roles].join(', ')}
-          eager
-          sizes="(min-width: 1600px) 1456px, 92vw"
-        />
-      </figure>
-      {p.credit && (
-        <section className="case-section">
-          <h2 className="type-meta">Credits</h2>
-          <div className="reading-copy">{p.credit}</div>
-        </section>
-      )}
-      {sections.map(
-        ([label, copy]) =>
-          copy && (
-            <Reveal as="section" className="case-section" key={label}>
+      </header>
+      <div className="case-lead">
+        {hasBrief && (
+          <div className="case-brief">
+            {p.subtitle && <p className="case-intro">{p.subtitle}</p>}
+            {(roles.length > 0 || p.credit) && (
+              <div className="case-facts">
+                {roles.length > 0 && (
+                  <section className="case-role">
+                    <h2 className="type-meta">My role</h2>
+                    <p>{roles.join(' / ')}</p>
+                  </section>
+                )}
+                {p.credit && (
+                  <section className="case-credit">
+                    <h2 className="type-meta">Credits</h2>
+                    <div className="reading-copy">{p.credit}</div>
+                  </section>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        <figure className="studio-case-cover">
+          <Cover
+            project={p}
+            alt={asset(p.image)?.alt || [p.title, ...roles].join(', ')}
+            eager
+            sizes={hasBrief ? caseSizes : '(min-width: 100rem) 1472px, 92vw'}
+          />
+        </figure>
+      </div>
+      {narrative.length > 0 && (
+        <div className="case-notes">
+          {narrative.map(([label, copy]) => (
+            <Reveal as="section" className="case-note" key={label}>
               <h2 className="type-meta">{label}</h2>
               <p>{copy}</p>
             </Reveal>
-          ),
+          ))}
+        </div>
       )}
       <ProjectGallery key={p.slug} project={p} files={files} />
       <section className="studio-related" aria-labelledby="more-projects">
@@ -382,10 +421,12 @@ export function ProjectDetail({ project: p }) {
         </div>
         {related.length > 0 && (
           <div className="studio-project-grid">
-            {related.map((next) => (
+            {related.map((next, index) => (
               <ProjectCard
                 key={next.slug}
                 project={next}
+                index={index}
+                solo={related.length === 1}
                 filter={filter?.id || ''}
                 returnView={list ? 'list' : 'grid'}
               />

@@ -10,9 +10,13 @@ import Stats from '../components/Stats'
 import ClientsMarquee from '../components/ClientsMarquee'
 import { disciplines } from '../data/projects'
 
-const coverOrder = ['editorial', 'brand', 'ui']
+const coverOrder = new Map([
+  ['editorial', 0],
+  ['brand', 1],
+  ['ui', 2],
+])
 const coverItems = [...disciplines].sort(
-  (a, b) => coverOrder.indexOf(a.id) - coverOrder.indexOf(b.id),
+  (a, b) => (coverOrder.get(a.id) ?? coverOrder.size) - (coverOrder.get(b.id) ?? coverOrder.size),
 )
 
 export default function Home() {
@@ -38,7 +42,7 @@ export default function Home() {
  */
 export function prepareStaticPage(requestPath, options) {
   if (!internal(requestPath)) return undefined
-  const path = requestPath.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/'
+  const path = requestPath.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/'
   const page = lookup(path)
   if ('missing' in page) return undefined
   const hints = [
@@ -46,8 +50,8 @@ export function prepareStaticPage(requestPath, options) {
       config.base +
       'generated/inter-latin.woff2" as="font" type="font/woff2" crossorigin>',
   ]
-  for (const src of new Set(options.modules)) {
-    if (!internal(src) || !/^\/[A-Za-z0-9._~\/-]+\.m?js$/.test(src) || src.includes('/../'))
+  for (const src of new Set(options.modules ?? [])) {
+    if (!internal(src) || !/^\/[A-Za-z0-9._~\/-]+\.m?js$/.test(src) || /\/\.{1,2}\//.test(src))
       throw new Error('Invalid module path')
     hints.push('<link rel="modulepreload" href="' + src + '">')
   }

@@ -1,8 +1,11 @@
 // @ts-check
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, List } from '@phosphor-icons/react'
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight'
+import { List } from '@phosphor-icons/react/List'
 import { NAME, navLinks, webURL } from '../utils/site'
+import * as seo from '../utils/seo'
+import * as routes from '../utils/routes'
 import Dialog, { canDialog } from './ui/Modal'
 import RollText from './RollText'
 import Cursor from './Cursor'
@@ -20,7 +23,8 @@ export {
   cvLink,
   asset,
 } from '../utils/site'
-export { homeMeta, bioMeta, contactMeta, archiveMeta, projectMeta, renderHead } from '../utils/seo'
+export { renderHead } from '../utils/seo'
+export const { homeMeta, bioMeta, contactMeta, archiveMeta, projectMeta } = { ...routes, ...seo }
 export { default as usePageHead } from '../hooks/usePageTitle'
 /** @typedef {import('../utils/seo').PageMeta} PageMeta */
 /** @typedef {import('../utils/seo').HeadOptions} HeadOptions */
@@ -68,9 +72,9 @@ export function Wordmark({ current = false }) {
   )
 }
 
-const menuLinks = navLinks.filter(([to]) => to !== '/')
 /** @param {string} path */
 const normalize = (path) => path.replace(/\/+$/, '') || '/'
+const menuLinks = navLinks.filter(([to]) => normalize(to) !== '/')
 
 /** @param {import('react').MouseEvent<HTMLAnchorElement>} event */
 function skipToContent(event) {
@@ -78,7 +82,7 @@ function skipToContent(event) {
   if (!main || !plainClick(event)) return
   event.preventDefault()
   main.focus({ preventScroll: true })
-  window.scrollTo(0, 0)
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
 }
 
 /** @param {{ page?: { path?: string; project?: unknown } | null }} props */
@@ -88,8 +92,8 @@ export default function Navbar({ page }) {
   const reduce = useMotionPref()
   const { pathname, key } = useLocation()
   const path = normalize(page?.path || pathname)
-  const close = () => setOpen(false)
-  useEffect(() => setOpen(false), [key])
+  const close = useCallback(() => setOpen(false), [])
+  useEffect(close, [close, key])
   useEffect(() => {
     if (!open || !window.matchMedia) return
     const desktop = window.matchMedia('(min-width: 48rem)')
@@ -97,8 +101,8 @@ export default function Navbar({ page }) {
       if (desktop.matches) setOpen(false)
     }
     update()
-    desktop.addEventListener('change', update)
-    return () => desktop.removeEventListener('change', update)
+    desktop.addEventListener?.('change', update)
+    return () => desktop.removeEventListener?.('change', update)
   }, [open])
 
   const links = menuLinks.map(([to, label]) => {
@@ -147,17 +151,27 @@ export default function Navbar({ page }) {
               <List aria-hidden size={24} />
             </button>
           ) : (
-            <details className="native-menu" key={key}>
+            <details
+              className="native-menu"
+              key={key}
+              onKeyDown={(event) => {
+                const menu = event.currentTarget
+                if (event.key !== 'Escape' || !menu.open) return
+                event.preventDefault()
+                menu.open = false
+                menu.querySelector('summary')?.focus({ preventScroll: true })
+              }}
+            >
               <summary className="menu-toggle" aria-label="Menu">
                 <List aria-hidden size={24} />
               </summary>
               <div>{links}</div>
             </details>
           )}
+          {!reduce && <span className="progress" aria-hidden />}
         </nav>
-        {!reduce && <div className="progress" aria-hidden />}
       </header>
-      <Dialog id="mobile-menu" title="" open={open} onClose={close}>
+      <Dialog id="mobile-menu" title="Menu" open={open} onClose={close}>
         <nav aria-label="Mobile">{links}</nav>
       </Dialog>
       {!reduce && !open && <Cursor key={key} />}

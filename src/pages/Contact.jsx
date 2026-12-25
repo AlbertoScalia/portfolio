@@ -1,7 +1,9 @@
 // @ts-check
 import { useEffect, useState, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Check, Copy as CopyIcon } from '@phosphor-icons/react'
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight'
+import { Check } from '@phosphor-icons/react/Check'
+import { Copy as CopyIcon } from '@phosphor-icons/react/Copy'
 import config, { intents, contactEmail as EMAIL, socials as SOCIALS } from '../utils/site'
 import { ExternalLink } from '../components/Navbar'
 import { Heading, Action } from '../components/ui/Actions'
@@ -22,16 +24,24 @@ import { empty, fields, validate, draft } from '../js/form-handler'
 
 /** @returns {Delivery} */
 function chooseDelivery() {
-  const keys = config.emailjs
-  if (keys && keys.length === 3 && keys.every((k) => typeof k === 'string' && k.trim()))
-    return { mode: 'send', keys: [keys[0], keys[1], keys[2]] }
+  const keys = /** @type {readonly string[] | null | undefined} */ (config.emailjs)
+  if (Array.isArray(keys) && keys.length === 3) {
+    const [service, template, publicKey] = keys
+    if (
+      typeof service === 'string' && service.trim() &&
+      typeof template === 'string' && template.trim() &&
+      typeof publicKey === 'string' && publicKey.trim()
+    ) {
+      return { mode: 'send', keys: [service.trim(), template.trim(), publicKey.trim()] }
+    }
+  }
   return EMAIL ? { mode: 'mail', email: EMAIL } : { mode: 'draft' }
 }
 const delivery = chooseDelivery()
-const labels = { send: 'Send message', mail: 'Open email app', draft: 'Prepare draft' }
+const labels = { send: 'Send message', mail: 'Continue to email', draft: 'Prepare draft' }
 const explanations = {
   draft: 'You can copy your draft here. Nothing is sent from this page.',
-  mail: 'Review and send the draft in your email app.',
+  mail: 'You’ll review and send your message in your email app.',
   send: 'EmailJS processes your details to deliver your message. Please leave out sensitive information.',
 }
 
@@ -50,7 +60,7 @@ function loadClient() {
   return client
 }
 function prepareClient() {
-  if (delivery.mode === 'send') void loadClient().catch(() => undefined)
+  if (delivery.mode === 'send' && !client) void loadClient().catch(() => {})
 }
 /**
  * @param {MailKeys} keys
@@ -109,7 +119,7 @@ function useContact() {
   const requested = new URLSearchParams(search).get('intent')
   const intent = ready ? intents.find(([value]) => value === requested) : undefined
   const subject = intent?.[1] ?? ''
-  const [form, setForm] = useState(/** @type {()=>Values} */ (() => ({ ...empty })))
+  const [form, setForm] = useState(/** @type {Values} */ (empty))
   const [custom, setCustom] = useState(false)
   const [result, setResult] = useState(/** @type {Outcome} */ ({ status: 'idle' }))
   const focusInvalid = useRef(false)
@@ -194,7 +204,7 @@ function useContact() {
     } catch {
       if (current === revision.current) setResult({ status: 'error', copy: body })
     } finally {
-      locked.current = false
+      if (current === revision.current) locked.current = false
     }
   }
   /** @type {Errors} */
@@ -237,6 +247,7 @@ function CopyButton({ text, label, target }) {
   }, [text])
 
   async function copy() {
+    if (status === 'copying') return
     const current = ++operation.current
     setStatus('copying')
     try {
@@ -274,7 +285,7 @@ function CopyButton({ text, label, target }) {
           {label}
         </button>
       )}
-      <span className="block text-sm" role="status">
+      <span className="block text-sm" role="status" aria-atomic="true">
         {messages[status]}
       </span>
     </div>
@@ -297,11 +308,17 @@ function DirectChannels() {
           <CopyButton text={EMAIL} label="Copy email address" target={address} />
         </>
       )}
-      {SOCIALS.map(({ name, href }) => (
-        <ExternalLink key={href} href={href} className="contact-social">
-          {name} <ArrowUpRight size={18} aria-hidden />
-        </ExternalLink>
-      ))}
+      {SOCIALS.length > 0 && (
+        <ul className="contact-socials" role="list">
+          {SOCIALS.map(({ name, href }) => (
+            <li key={href}>
+              <ExternalLink href={href} className="contact-social">
+                {name} <ArrowUpRight size={18} aria-hidden />
+              </ExternalLink>
+            </li>
+          ))}
+        </ul>
+      )}
     </aside>
   )
 }
@@ -320,13 +337,15 @@ function ContactField({ field, index, value, error, onChange }) {
     required: true,
     maxLength: max > 0 ? max : undefined,
     autoComplete,
+    autoCapitalize: type === 'email' ? 'none' : undefined,
+    spellCheck: type === 'email' ? false : undefined,
     value,
     onChange,
     'aria-invalid': Boolean(error),
     'aria-describedby': described || undefined,
   }
   return (
-    <div className={index > 1 || multiline ? 'wide' : undefined}>
+    <div className={index > 1 || multiline ? 'form-field wide' : 'form-field'}>
       <div className="field-heading">
         <label htmlFor={id}>{label}</label>
         {multiline && max > 0 && (
@@ -390,6 +409,7 @@ export default function Contact() {
             method="post"
             noValidate
             aria-busy={pending}
+            aria-labelledby="form-heading"
             aria-describedby="form-info"
           >
             <fieldset disabled={!ready || pending} className="form-grid">
@@ -421,7 +441,7 @@ export default function Contact() {
               id="submit-btn"
               type="submit"
               primary
-              aria-disabled={pending}
+              aria-disabled={!ready || pending}
               disabled={!ready || pending}
             >
               {pending ? 'Sending…' : labels[mode]}
@@ -429,6 +449,7 @@ export default function Contact() {
           </form>
           <p
             role="status"
+            aria-atomic="true"
             ref={statusRef}
             tabIndex={-1}
             className="form-status"
@@ -454,6 +475,7 @@ export default function Contact() {
                 className="contact-field"
                 id="draft"
                 readOnly
+                spellCheck={false}
                 wrap="soft"
                 rows={8}
                 value={copy}

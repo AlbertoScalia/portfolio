@@ -1,6 +1,6 @@
 // @ts-check
 import { useEffect, useState } from 'react'
-import { ArrowUp } from '@phosphor-icons/react'
+import { ArrowUp } from '@phosphor-icons/react/ArrowUp'
 import { NavLink } from 'react-router-dom'
 import config, {
   NAME,
@@ -15,6 +15,7 @@ import { Action } from './ui/Actions'
 import { useReady } from '../hooks/useReady'
 
 const storageKey = 'portfolio-theme'
+const hasLegalLink = LINKS.some(([to]) => to.replace(/\/+$/, '') === '/legal')
 
 function ThemeToggle() {
   const [dark, setDark] = useState(false)
@@ -28,13 +29,15 @@ function ThemeToggle() {
   useEffect(() => {
     const initial = document.documentElement.dataset.theme
     try {
-      apply((localStorage.getItem(storageKey) || initial) === 'dark')
+      const saved = localStorage.getItem(storageKey)
+      apply(saved === 'dark' || (saved !== 'light' && initial === 'dark'))
     } catch {
       apply(initial === 'dark')
     }
     /** @param {StorageEvent} event */
     function sync(event) {
       if (event.key !== storageKey && event.key !== null) return
+      if (event.newValue && event.newValue !== 'light' && event.newValue !== 'dark') return
       apply(event.newValue === 'dark')
       setTemporary(false)
     }
@@ -89,19 +92,25 @@ export default function Footer() {
             <h2 className="type-meta" id="footer-index">
               Index
             </h2>
-            {LINKS.map(([to, label]) => (
-              <NavLink key={to} to={to} end>
-                {label}
-              </NavLink>
-            ))}
-            {!LINKS.some(([to]) => to.replace(/\/+$/, '') === '/legal') && (
-              <NavLink to="/legal/" end>
-                Privacy &amp; credits
-              </NavLink>
-            )}
+            <ul>
+              {LINKS.map(([to, label]) => (
+                <li key={to}>
+                  <NavLink to={to} end>
+                    {label}
+                  </NavLink>
+                </li>
+              ))}
+              {!hasLegalLink && (
+                <li>
+                  <NavLink to="/legal/" end>
+                    Privacy &amp; credits
+                  </NavLink>
+                </li>
+              )}
+            </ul>
           </nav>
           {SOCIALS.length > 0 && (
-            <div>
+            <div className="footer-social">
               <h2 className="type-meta" id="footer-social">
                 Elsewhere
               </h2>
@@ -122,21 +131,23 @@ export default function Footer() {
           </p>
           {ready && (
             <>
-              <ThemeToggle />
-              <button
-                className="motion-toggle"
-                type="button"
-                aria-pressed={off}
-                aria-describedby={reduce && !off ? 'system-motion' : undefined}
-                onClick={() => setMotionOff(!off)}
-              >
-                Reduce motion <span aria-hidden>{off ? 'On' : reduce ? 'System' : 'Off'}</span>
-              </button>
-              {reduce && !off && (
-                <span className="sr-only" id="system-motion">
-                  Motion is already reduced by your device settings.
-                </span>
-              )}
+              <div className="footer-preferences">
+                <ThemeToggle />
+                <button
+                  className="motion-toggle"
+                  type="button"
+                  aria-pressed={off}
+                  aria-describedby={reduce && !off ? 'system-motion' : undefined}
+                  onClick={() => setMotionOff(!off)}
+                >
+                  Reduce motion <span aria-hidden>{off ? 'On' : reduce ? 'System' : 'Off'}</span>
+                </button>
+                {reduce && !off && (
+                  <span className="sr-only" id="system-motion">
+                    Motion is already reduced by your device settings.
+                  </span>
+                )}
+              </div>
               <Action type="button" icon={ArrowUp} onClick={backToTop}>
                 Back to top
               </Action>

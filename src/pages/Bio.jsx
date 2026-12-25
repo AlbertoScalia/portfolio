@@ -1,6 +1,6 @@
 // @ts-check
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, Printer } from '@phosphor-icons/react'
+import { Printer } from '@phosphor-icons/react/Printer'
 import { skillCategories, education, experiences } from '../data/profile'
 import { CV_FILE, NAME, cvLink as CV_URL, contactEmail as EMAIL } from '../utils/site'
 import { Heading, Action } from '../components/ui/Actions'
@@ -14,7 +14,7 @@ function EntryDetails({ item }) {
     return item.groups.map(({ label, items }) => (
       <div key={label}>
         <h3 className="type-meta">{label}</h3>
-        <ul className="skills">
+        <ul className="skills" role="list">
           {items.map((value) => (
             <li key={value}>{value}</li>
           ))}
@@ -46,12 +46,15 @@ function Entries({ id, items, title }) {
   const action = all ? 'Collapse all' : 'Expand all'
 
   function sync() {
-    setAll(!container.current?.querySelector('details:not([open])'))
+    const root = container.current
+    if (root) setAll(!root.querySelector('details:not([open])'))
   }
   function toggleAll() {
-    const next = !all
-    container.current?.querySelectorAll('details').forEach((node) => {
-      node.open = next
+    const root = container.current
+    if (!root) return
+    const next = Boolean(root.querySelector('details:not([open])'))
+    root.querySelectorAll('details').forEach((node) => {
+      if (node.open !== next) node.open = next
     })
     setAll(next)
   }
@@ -68,16 +71,18 @@ function Entries({ id, items, title }) {
             onClick={toggleAll}
             aria-label={action + ' — ' + title}
             aria-controls={id + '-entries'}
+            aria-expanded={all}
           >
             {action}
           </button>
         )}
       </div>
-      <div ref={container} id={id + '-entries'}>
+      <div ref={container} id={id + '-entries'} className="cv-entries">
         {items.map((item, index) => (
           <details
             key={[item.title, item.date, index].join('-')}
             open={index === 0}
+            className={item.date ? 'cv-dated' : undefined}
             onToggle={sync}
           >
             <summary>
@@ -120,6 +125,7 @@ export default function Bio() {
     return () => {
       window.removeEventListener('beforeprint', prepare)
       window.removeEventListener('afterprint', restore)
+      closed.clear()
     }
   }, [])
 
@@ -135,7 +141,7 @@ export default function Bio() {
           design teams on print and digital projects.
         </p>
         {CV_URL ? (
-          <Action primary href={CV_URL} download={CV_FILE} icon={ArrowDown}>
+          <Action primary href={CV_URL} download={CV_FILE}>
             Download CV (PDF)
           </Action>
         ) : (

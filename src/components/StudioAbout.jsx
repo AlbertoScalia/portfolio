@@ -1,5 +1,5 @@
 // @ts-check
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight'
 import { Link } from 'react-router-dom'
 import Reveal, { SectionTitle } from './Reveal'
 import Media from './ui/Media'
@@ -14,13 +14,16 @@ export default function StudioAbout({ children }) {
       className="site-container folio-about"
       aria-labelledby="about-intro-title"
     >
+      <div className="split-heading">
+        <SectionTitle id="about-intro-title">I start with the reader</SectionTitle>
+      </div>
       <div className="studio-about-grid">
         <Reveal as="figure" className="about-portrait">
           <div className="studio-portrait-frame">
             <Media
               file="profile.webp"
               alt={'Portrait of ' + NAME}
-              sizes="(max-width: 767px) 88vw, (min-width: 1600px) 536px, 34vw"
+              sizes="(min-width: 100rem) 536px, (min-width: 48rem) 34vw, (min-width: 32rem) 448px, 92vw"
               fallback={
                 <>
                   <Guides />
@@ -39,7 +42,6 @@ export default function StudioAbout({ children }) {
           </figcaption>
         </Reveal>
         <div className="studio-about-copy">
-          <SectionTitle id="about-intro-title">I start with the reader</SectionTitle>
           <p className="reading-copy">
             A page turn, a label on a shelf, a button on a screen. I look at what people notice
             first and where their eyes go next.

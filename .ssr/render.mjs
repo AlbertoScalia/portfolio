@@ -1,8 +1,23 @@
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
 import { useLocation, Link, useSearchParams, NavLink, useNavigationType, StaticRouter } from "react-router-dom";
-import { useEffect, useRef, useSyncExternalStore, useState, Suspense, Component, useCallback, useMemo } from "react";
-import { X, ArrowUpRight, List, ArrowLeft, ArrowRight, ArrowDown, CaretLeft, CaretRight, SquaresFour, Rows, Pause, Play, Printer, Check, Copy, ArrowUp } from "@phosphor-icons/react";
+import { useEffect, useRef, useSyncExternalStore, useState, useCallback, Suspense, Component, memo, useId, useMemo } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
+import { List } from "@phosphor-icons/react/List";
+import { X, ArrowUpRight as ArrowUpRight$1, ArrowDown as ArrowDown$1 } from "@phosphor-icons/react";
+import { ArrowDown } from "@phosphor-icons/react/ArrowDown";
+import { ArrowLeft } from "@phosphor-icons/react/ArrowLeft";
+import { ArrowRight } from "@phosphor-icons/react/ArrowRight";
+import { Rows } from "@phosphor-icons/react/Rows";
+import { SquaresFour } from "@phosphor-icons/react/SquaresFour";
+import { CaretLeft } from "@phosphor-icons/react/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/CaretRight";
+import { Pause } from "@phosphor-icons/react/Pause";
+import { Play } from "@phosphor-icons/react/Play";
+import { Printer } from "@phosphor-icons/react/Printer";
+import { Check } from "@phosphor-icons/react/Check";
+import { Copy } from "@phosphor-icons/react/Copy";
+import { ArrowUp } from "@phosphor-icons/react/ArrowUp";
 const base$1 = "/portfolio/";
 const origin = "https://albertoscalia.github.io";
 const indexable = true;
@@ -600,7 +615,8 @@ function Modal({ id, title, open, onClose, onNavigate, children }) {
   );
 }
 function RollText({ children, className = "" }) {
-  return /* @__PURE__ */ jsx("span", { className: ("roll-text " + className).trim(), children });
+  const classes = className ? "roll-text " + className : "roll-text";
+  return /* @__PURE__ */ jsx("span", { className: classes, children });
 }
 function Cursor() {
   const ref = useRef(
@@ -615,27 +631,34 @@ function Cursor() {
     const options = { signal: controller.signal, passive: true };
     let frame = 0;
     let size = 0;
-    function hide() {
-      cancelAnimationFrame(frame);
-      if (node) node.hidden = true;
-    }
+    let x = 0;
+    let y = 0;
+    let label = "";
+    const hide = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (!node.hidden) node.hidden = true;
+    };
+    const paint = () => {
+      frame = 0;
+      if (node.textContent !== label) node.textContent = label;
+      if (node.hidden) {
+        node.hidden = false;
+        size = node.offsetWidth;
+      }
+      const left = x + size + 20 > window.innerWidth ? x - size - 14 : x + 14;
+      const top = y + size + 20 > window.innerHeight ? y - size - 14 : y + 14;
+      node.style.transform = `translate3d(${Math.max(left, 4)}px,${Math.max(top, 4)}px,0)`;
+    };
     function move(event) {
-      if (!node || event.buttons || event.pointerType !== "mouse") return hide();
+      if (event.buttons || event.pointerType !== "mouse") return hide();
       const target = event.target instanceof Element && event.target.closest("[data-cursor]");
       const text = target && target.getAttribute("data-cursor");
       if (!text) return hide();
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (node.textContent !== text) node.textContent = text;
-        if (node.hidden) {
-          node.hidden = false;
-          size = node.offsetWidth;
-        }
-        const { clientX: x, clientY: y } = event;
-        const left = x + size + 20 > innerWidth ? x - size - 14 : x + 14;
-        const top = y + size + 20 > innerHeight ? y - size - 14 : y + 14;
-        node.style.transform = `translate3d(${Math.max(left, 4)}px,${Math.max(top, 4)}px,0)`;
-      });
+      x = event.clientX;
+      y = event.clientY;
+      label = text;
+      if (!frame) frame = requestAnimationFrame(paint);
     }
     function sync2() {
       hide();
@@ -643,11 +666,11 @@ function Cursor() {
       else window.removeEventListener("pointermove", move);
     }
     sync2();
-    fine.addEventListener("change", sync2, options);
+    fine.addEventListener?.("change", sync2, options);
     document.documentElement.addEventListener("pointerleave", hide, options);
     document.addEventListener("visibilitychange", hide, options);
     window.addEventListener("scroll", hide, { ...options, capture: true });
-    for (const type of ["pointerdown", "blur", "resize"])
+    for (const type of ["pointerdown", "pointercancel", "keydown", "blur", "resize"])
       window.addEventListener(type, hide, options);
     return () => {
       controller.abort();
@@ -750,14 +773,14 @@ function Wordmark({ current = false }) {
     }
   );
 }
-const menuLinks = navLinks.filter(([to]) => to !== "/");
 const normalize = (path) => path.replace(/\/+$/, "") || "/";
+const menuLinks = navLinks.filter(([to]) => normalize(to) !== "/");
 function skipToContent(event) {
   const main = document.getElementById("main");
   if (!main || !plainClick(event)) return;
   event.preventDefault();
   main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }
 function Navbar({ page }) {
   const [open, setOpen] = useState(false);
@@ -765,8 +788,8 @@ function Navbar({ page }) {
   const reduce = useMotionPref();
   const { pathname, key: key2 } = useLocation();
   const path = normalize(page?.path || pathname);
-  const close = () => setOpen(false);
-  useEffect(() => setOpen(false), [key2]);
+  const close = useCallback(() => setOpen(false), []);
+  useEffect(close, [close, key2]);
   useEffect(() => {
     if (!open || !window.matchMedia) return;
     const desktop = window.matchMedia("(min-width: 48rem)");
@@ -774,8 +797,8 @@ function Navbar({ page }) {
       if (desktop.matches) setOpen(false);
     };
     update2();
-    desktop.addEventListener("change", update2);
-    return () => desktop.removeEventListener("change", update2);
+    desktop.addEventListener?.("change", update2);
+    return () => desktop.removeEventListener?.("change", update2);
   }, [open]);
   const links = menuLinks.map(([to, label]) => {
     const target = normalize(to);
@@ -800,37 +823,73 @@ function Navbar({ page }) {
   });
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("a", { className: "skip", href: "#main", onClick: skipToContent, children: "Skip to content" }),
-    /* @__PURE__ */ jsxs("header", { className: "site-nav", children: [
-      /* @__PURE__ */ jsxs("nav", { "aria-label": "Main", className: "site-container nav-inner", children: [
-        /* @__PURE__ */ jsx(Wordmark, { current: path === "/" }),
-        /* @__PURE__ */ jsx("div", { className: "desktop-nav-links", children: links }),
-        ready && canDialog() ? /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            className: "menu-toggle",
-            "aria-label": "Menu",
-            onClick: (event) => {
-              event.currentTarget.focus({ preventScroll: true });
-              setOpen(true);
-            },
-            "aria-expanded": open,
-            "aria-haspopup": "dialog",
-            "aria-controls": open ? "mobile-menu" : void 0,
-            children: /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
-          }
-        ) : /* @__PURE__ */ jsxs("details", { className: "native-menu", children: [
-          /* @__PURE__ */ jsx("summary", { className: "menu-toggle", "aria-label": "Menu", children: /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 }) }),
-          /* @__PURE__ */ jsx("div", { children: links })
-        ] }, key2)
-      ] }),
-      !reduce && /* @__PURE__ */ jsx("div", { className: "progress", "aria-hidden": true })
-    ] }),
-    /* @__PURE__ */ jsx(Modal, { id: "mobile-menu", title: "", open, onClose: close, children: /* @__PURE__ */ jsx("nav", { "aria-label": "Mobile", children: links }) }),
+    /* @__PURE__ */ jsx("header", { className: "site-nav", children: /* @__PURE__ */ jsxs("nav", { "aria-label": "Main", className: "site-container nav-inner", children: [
+      /* @__PURE__ */ jsx(Wordmark, { current: path === "/" }),
+      /* @__PURE__ */ jsx("div", { className: "desktop-nav-links", children: links }),
+      ready && canDialog() ? /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "menu-toggle",
+          "aria-label": "Menu",
+          onClick: (event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setOpen(true);
+          },
+          "aria-expanded": open,
+          "aria-haspopup": "dialog",
+          "aria-controls": open ? "mobile-menu" : void 0,
+          children: /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 })
+        }
+      ) : /* @__PURE__ */ jsxs(
+        "details",
+        {
+          className: "native-menu",
+          onKeyDown: (event) => {
+            const menu = event.currentTarget;
+            if (event.key !== "Escape" || !menu.open) return;
+            event.preventDefault();
+            menu.open = false;
+            menu.querySelector("summary")?.focus({ preventScroll: true });
+          },
+          children: [
+            /* @__PURE__ */ jsx("summary", { className: "menu-toggle", "aria-label": "Menu", children: /* @__PURE__ */ jsx(List, { "aria-hidden": true, size: 24 }) }),
+            /* @__PURE__ */ jsx("div", { children: links })
+          ]
+        },
+        key2
+      ),
+      !reduce && /* @__PURE__ */ jsx("span", { className: "progress", "aria-hidden": true })
+    ] }) }),
+    /* @__PURE__ */ jsx(Modal, { id: "mobile-menu", title: "Menu", open, onClose: close, children: /* @__PURE__ */ jsx("nav", { "aria-label": "Mobile", children: links }) }),
     !reduce && !open && /* @__PURE__ */ jsx(Cursor, {}, key2)
   ] });
 }
 const number = (value) => String(value).padStart(2, "0");
+function useSwipe(step) {
+  const start = useRef(
+    /** @type {{ x: number; y: number } | null} */
+    null
+  );
+  function onTouchStart(event) {
+    const point = event.touches[0];
+    start.current = point && event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+  }
+  function onTouchCancel() {
+    start.current = null;
+  }
+  function onTouchEnd(event) {
+    const from = start.current;
+    start.current = null;
+    const to = event.changedTouches[0];
+    if (!from || !to || event.touches.length || event.changedTouches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1)
+      return;
+    const dx = to.clientX - from.x;
+    const dy = to.clientY - from.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  }
+  return { onTouchStart, onTouchCancel, onTouchEnd };
+}
 function Period() {
   return /* @__PURE__ */ jsx("span", { className: "hero-period", "aria-hidden": true, children: "." });
 }
@@ -896,23 +955,31 @@ function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest 
     /** @type {HTMLElement | null} */
     null
   );
+  const attach = useCallback(
+    /** @param {HTMLElement | null} node */
+    (node) => {
+      element.current = node;
+    },
+    []
+  );
   const reduce = useMotionPref();
   useEffect(() => {
     const node = element.current;
     if (reduce || !node?.animate || !window.IntersectionObserver) return;
-    if (node.getBoundingClientRect().top < window.innerHeight) return;
+    let enteredFromBelow = false;
     let animation;
     const cancel = () => animation?.cancel();
     observer ??= new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const play = pending.get(entry.target);
-        stop(entry.target);
-        play?.();
-      }
+      for (const entry of entries) pending.get(entry.target)?.(entry);
     });
-    pending.set(node, () => {
-      if (document.hidden || node.matches(":focus-within")) return;
+    pending.set(node, (entry) => {
+      if (!entry.isIntersecting && entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? window.innerHeight)) {
+        enteredFromBelow = true;
+        return;
+      }
+      stop(node);
+      if (!enteredFromBelow || !entry.isIntersecting || document.hidden || node.matches(":focus-within"))
+        return;
       const style = getComputedStyle(node);
       const duration = Number.parseFloat(style.getPropertyValue("--motion-reveal"));
       if (!(duration > 0)) return;
@@ -932,20 +999,7 @@ function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest 
       cancel();
     };
   }, [Tag, reduce, delay]);
-  return /* @__PURE__ */ jsx(
-    Tag,
-    {
-      ref: (
-        /** @param {HTMLElement | null} node */
-        ((node) => {
-          element.current = node;
-        })
-      ),
-      className: ("reveal " + className).trim(),
-      ...rest,
-      children
-    }
-  );
+  return /* @__PURE__ */ jsx(Tag, { ref: attach, className: ("reveal " + className).trim(), ...rest, children });
 }
 function Magnetic({ children, strength = 0.12 }) {
   const inner = useRef(
@@ -953,26 +1007,35 @@ function Magnetic({ children, strength = 0.12 }) {
     null
   );
   const frame = useRef(0);
+  const point = useRef({ x: 0, y: 0 });
   const reduce = useMotionPref();
-  function reset() {
-    cancelAnimationFrame(frame.current);
+  const reset = useCallback(() => {
+    if (frame.current) cancelAnimationFrame(frame.current);
     frame.current = 0;
     inner.current?.style.removeProperty("transform");
-  }
+  }, []);
   useEffect(() => {
-    if (reduce) reset();
-    return reset;
-  }, [reduce]);
-  function move({ currentTarget, clientX, clientY, pointerType }) {
-    if (reduce || pointerType !== "mouse" || !Number.isFinite(strength)) return;
-    cancelAnimationFrame(frame.current);
+    if (reduce) return;
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("blur", reset);
+      reset();
+    };
+  }, [reduce, reset, strength]);
+  function move({ currentTarget, clientX, clientY, pointerType, buttons }) {
+    if (reduce || pointerType !== "mouse" || buttons || !Number.isFinite(strength)) return;
+    point.current.x = clientX;
+    point.current.y = clientY;
+    if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
-      if (!inner.current) return;
+      frame.current = 0;
+      const node = inner.current;
+      if (!node || currentTarget.closest(":disabled")) return;
       const { left, top, width, height } = currentTarget.getBoundingClientRect();
       const offset = (delta) => Math.min(3, Math.max(-3, delta * strength));
-      const x = offset(clientX - left - width / 2);
-      const y = offset(clientY - top - height / 2);
-      inner.current.style.transform = `translate(${x}px, ${y}px)`;
+      const x = offset(point.current.x - left - width / 2);
+      const y = offset(point.current.y - top - height / 2);
+      node.style.transform = `translate(${x}px, ${y}px)`;
     });
   }
   return /* @__PURE__ */ jsx(
@@ -980,8 +1043,10 @@ function Magnetic({ children, strength = 0.12 }) {
     {
       className: "magnetic-wrap",
       onPointerMove: move,
+      onPointerDown: reset,
       onPointerCancel: reset,
       onPointerLeave: reset,
+      onFocus: reset,
       onBlur: reset,
       children: /* @__PURE__ */ jsx("span", { ref: inner, className: "magnetic", children })
     }
@@ -1053,7 +1118,7 @@ function Interface() {
     /* @__PURE__ */ jsx("path", { d: "M270 231L380 283 331 294 309 345Z", fill: "var(--site-ink)", strokeWidth: "5" })
   ] });
 }
-const plates = { editorial: Book, brand: Mark, interface: Interface };
+const plates = { editorial: memo(Book), brand: memo(Mark), interface: memo(Interface) };
 function DisciplineSign({ id, className = "folio-discipline-sign" }) {
   const Plate = plates[studyOf(id)];
   return /* @__PURE__ */ jsx(
@@ -1065,6 +1130,7 @@ function DisciplineSign({ id, className = "folio-discipline-sign" }) {
       strokeWidth: "2.6",
       className,
       "aria-hidden": "true",
+      preserveAspectRatio: "xMidYMid meet",
       focusable: "false",
       children: /* @__PURE__ */ jsx(Plate, {})
     }
@@ -1074,7 +1140,7 @@ function Manifesto({ items = disciplines }) {
   if (!items.length) return null;
   return /* @__PURE__ */ jsxs("section", { id: "expertise", "aria-labelledby": "approach-title", className: "folio-expertise", children: [
     /* @__PURE__ */ jsx("h3", { id: "approach-title", className: "sr-only", children: "How I work" }),
-    /* @__PURE__ */ jsx("dl", { children: items.map((item) => /* @__PURE__ */ jsxs("div", { className: "discipline-entry", children: [
+    /* @__PURE__ */ jsx("dl", { className: "discipline-list", children: items.map((item) => /* @__PURE__ */ jsxs("div", { className: "discipline-entry", children: [
       /* @__PURE__ */ jsx("dt", { children: /* @__PURE__ */ jsxs(Link, { to: disciplinePath(item.id), className: "folio-link", children: [
         /* @__PURE__ */ jsxs("span", { children: [
           disciplineName(item),
@@ -1087,32 +1153,36 @@ function Manifesto({ items = disciplines }) {
   ] });
 }
 function Guides({ className = "", marks = false }) {
-  return /* @__PURE__ */ jsx(
-    "span",
-    {
-      "aria-hidden": "true",
-      className: ["guides", marks && "guides-marks", className].filter(Boolean).join(" ")
-    }
-  );
+  const classes = marks ? "guides guides-marks" : "guides";
+  return /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: className ? classes + " " + className : classes });
 }
 function Tape({ items = disciplines }) {
   const ready = useReady();
   const [index2, setIndex] = useState(0);
+  const labelId = useId();
+  const swipe = useSwipe(step);
   const active = index2 % Math.max(items.length, 1);
   const item = items[active];
   if (!item) return null;
   const destination = disciplinePath(item.id);
   const label = disciplineName(item);
   function step(delta) {
+    if (items.length < 2) return;
     setIndex((value) => (value + delta + items.length) % items.length);
   }
-  return /* @__PURE__ */ jsxs("figure", { className: "studies", "aria-label": "Projects by discipline", children: [
+  function navigate(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || items.length < 2) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    step(event.key === "ArrowRight" ? 1 : -1);
+  }
+  return /* @__PURE__ */ jsxs("figure", { className: "studies", "aria-label": "Projects by discipline", onKeyDown: navigate, ...swipe, children: [
     /* @__PURE__ */ jsxs("div", { className: "study-plate", children: [
       /* @__PURE__ */ jsx(Guides, { marks: true }),
       /* @__PURE__ */ jsx(DisciplineSign, { id: item.id }, item.id)
     ] }),
     /* @__PURE__ */ jsxs("figcaption", { className: "study-caption", children: [
-      /* @__PURE__ */ jsxs("div", { "aria-live": "polite", "aria-atomic": "true", id: "discipline-label", children: [
+      /* @__PURE__ */ jsxs("div", { className: "study-label", "aria-live": "polite", "aria-atomic": "true", id: labelId, children: [
         /* @__PURE__ */ jsxs("span", { className: "type-meta", children: [
           number(active + 1),
           " / ",
@@ -1133,7 +1203,7 @@ function Tape({ items = disciplines }) {
             type: "button",
             className: "icon-button",
             "aria-label": "Previous discipline",
-            "aria-controls": "discipline-label",
+            "aria-controls": labelId,
             onClick: () => step(-1),
             children: /* @__PURE__ */ jsx(ArrowLeft, { size: 20, "aria-hidden": true })
           }
@@ -1144,7 +1214,7 @@ function Tape({ items = disciplines }) {
             type: "button",
             className: "icon-button",
             "aria-label": "Next discipline",
-            "aria-controls": "discipline-label",
+            "aria-controls": labelId,
             onClick: () => step(1),
             children: /* @__PURE__ */ jsx(ArrowRight, { size: 20, "aria-hidden": true })
           }
@@ -1155,23 +1225,25 @@ function Tape({ items = disciplines }) {
 }
 function HeroParallax({ items = disciplines }) {
   return /* @__PURE__ */ jsxs("section", { className: "site-container folio-hero", "aria-labelledby": "hero-title", children: [
-    /* @__PURE__ */ jsxs("h1", { id: "hero-title", className: "folio-title", children: [
-      /* @__PURE__ */ jsx("span", { children: "Books, " }),
-      /* @__PURE__ */ jsx("span", { children: "brands & " }),
-      /* @__PURE__ */ jsxs("span", { children: [
-        "interfaces",
-        /* @__PURE__ */ jsx(Period, {})
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx("p", { className: "folio-hero-intro", children: "I’m Alberto Scalia, an independent visual designer with roots in publishing." }),
-    /* @__PURE__ */ jsxs("div", { className: "folio-hero-actions", children: [
-      /* @__PURE__ */ jsx(Magnetic, { strength: 0.06, children: /* @__PURE__ */ jsxs("a", { className: "folio-button primary-action", href: "#work", children: [
-        "View work ",
-        /* @__PURE__ */ jsx(ArrowDown, { size: 19, "aria-hidden": true })
-      ] }) }),
-      /* @__PURE__ */ jsxs(Link, { className: "folio-link", to: "/bio/", children: [
-        "About me ",
-        /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
+    /* @__PURE__ */ jsxs("div", { className: "hero-copy", children: [
+      /* @__PURE__ */ jsxs("h1", { id: "hero-title", className: "folio-title", children: [
+        /* @__PURE__ */ jsx("span", { children: "Books, " }),
+        /* @__PURE__ */ jsx("span", { children: "brands & " }),
+        /* @__PURE__ */ jsxs("span", { children: [
+          "interfaces",
+          /* @__PURE__ */ jsx(Period, {})
+        ] })
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "folio-hero-intro", children: "I’m Alberto Scalia, an independent visual designer with roots in publishing." }),
+      /* @__PURE__ */ jsxs("div", { className: "folio-hero-actions", children: [
+        /* @__PURE__ */ jsx(Magnetic, { strength: 0.06, children: /* @__PURE__ */ jsxs("a", { className: "folio-button primary-action", href: "#work", children: [
+          "View work ",
+          /* @__PURE__ */ jsx(ArrowDown, { size: 19, "aria-hidden": true })
+        ] }) }),
+        /* @__PURE__ */ jsxs(Link, { className: "folio-link", to: "/bio/", children: [
+          "About me ",
+          /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
+        ] })
       ] })
     ] }),
     /* @__PURE__ */ jsx(Tape, { items })
@@ -1215,88 +1287,47 @@ function Media({
   ] });
 }
 function StudioAbout({ children }) {
-  return /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsxs(
     "section",
     {
       id: "about-intro",
       className: "site-container folio-about",
       "aria-labelledby": "about-intro-title",
-      children: /* @__PURE__ */ jsxs("div", { className: "studio-about-grid", children: [
-        /* @__PURE__ */ jsxs(Reveal, { as: "figure", className: "about-portrait", children: [
-          /* @__PURE__ */ jsx("div", { className: "studio-portrait-frame", children: /* @__PURE__ */ jsx(
-            Media,
-            {
-              file: "profile.webp",
-              alt: "Portrait of " + NAME,
-              sizes: "(max-width: 767px) 88vw, (min-width: 1600px) 536px, 34vw",
-              fallback: /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx(Guides, {}),
-                /* @__PURE__ */ jsxs("span", { className: "portrait-initials", "aria-hidden": true, children: [
-                  "AS",
-                  /* @__PURE__ */ jsx("span", { children: "." })
-                ] })
-              ] })
-            }
-          ) }),
-          /* @__PURE__ */ jsxs("figcaption", { className: "portrait-caption", children: [
-            /* @__PURE__ */ jsx("span", { className: "type-meta", children: NAME }),
-            /* @__PURE__ */ jsxs(Link, { to: "/bio/", className: "folio-link", children: [
-              "Experience & CV ",
-              /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { className: "studio-about-copy", children: [
-          /* @__PURE__ */ jsx(SectionTitle, { id: "about-intro-title", children: "I start with the reader" }),
-          /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "A page turn, a label on a shelf, a button on a screen. I look at what people notice first and where their eyes go next." }),
-          children
-        ] })
-      ] })
-    }
-  );
-}
-const cn = (...parts) => parts.filter(Boolean).join(" ");
-function Action({
-  to = void 0,
-  children,
-  primary = false,
-  icon: Icon = ArrowUpRight,
-  className = "",
-  ...props
-}) {
-  const Element2 = to ? Link : props.href ? "a" : "button";
-  return /* @__PURE__ */ jsxs(
-    Element2,
-    {
-      ...to ? { to } : {},
-      className: cn("site-action", primary ? "primary-action" : "studio-link", className),
-      ...props,
       children: [
-        /* @__PURE__ */ jsx(RollText, { children }),
-        props.target === "_blank" && /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" }),
-        /* @__PURE__ */ jsx(Magnetic, { children: /* @__PURE__ */ jsx("span", { className: "action-icon", children: /* @__PURE__ */ jsx(Icon, { size: 20, weight: "bold", "aria-hidden": true }) }) })
+        /* @__PURE__ */ jsx("div", { className: "split-heading", children: /* @__PURE__ */ jsx(SectionTitle, { id: "about-intro-title", children: "I start with the reader" }) }),
+        /* @__PURE__ */ jsxs("div", { className: "studio-about-grid", children: [
+          /* @__PURE__ */ jsxs(Reveal, { as: "figure", className: "about-portrait", children: [
+            /* @__PURE__ */ jsx("div", { className: "studio-portrait-frame", children: /* @__PURE__ */ jsx(
+              Media,
+              {
+                file: "profile.webp",
+                alt: "Portrait of " + NAME,
+                sizes: "(min-width: 100rem) 536px, (min-width: 48rem) 34vw, (min-width: 32rem) 448px, 92vw",
+                fallback: /* @__PURE__ */ jsxs(Fragment, { children: [
+                  /* @__PURE__ */ jsx(Guides, {}),
+                  /* @__PURE__ */ jsxs("span", { className: "portrait-initials", "aria-hidden": true, children: [
+                    "AS",
+                    /* @__PURE__ */ jsx("span", { children: "." })
+                  ] })
+                ] })
+              }
+            ) }),
+            /* @__PURE__ */ jsxs("figcaption", { className: "portrait-caption", children: [
+              /* @__PURE__ */ jsx("span", { className: "type-meta", children: NAME }),
+              /* @__PURE__ */ jsxs(Link, { to: "/bio/", className: "folio-link", children: [
+                "Experience & CV ",
+                /* @__PURE__ */ jsx(ArrowUpRight, { size: 17, "aria-hidden": true })
+              ] })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "studio-about-copy", children: [
+            /* @__PURE__ */ jsx("p", { className: "reading-copy", children: "A page turn, a label on a shelf, a button on a screen. I look at what people notice first and where their eyes go next." }),
+            children
+          ] })
+        ] })
       ]
     }
   );
-}
-function Index({ number: number2, name, detail }) {
-  return /* @__PURE__ */ jsxs("div", { className: "studio-index type-meta", children: [
-    /* @__PURE__ */ jsx("span", { children: number2 }),
-    /* @__PURE__ */ jsx("span", { children: name }),
-    /* @__PURE__ */ jsx("span", { children: detail })
-  ] });
-}
-function Heading({ label, children, title }) {
-  return /* @__PURE__ */ jsxs("header", { className: "page-header", children: [
-    /* @__PURE__ */ jsxs("div", { children: [
-      /* @__PURE__ */ jsx("p", { className: "type-meta section-index", children: label }),
-      /* @__PURE__ */ jsxs("h1", { className: "studio-page-title", children: [
-        title,
-        /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "hero-period", children: "." })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx("div", { className: "reading-copy", children })
-  ] });
 }
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 function pattern(id) {
@@ -1364,51 +1395,32 @@ function galleryItems(project2) {
   }));
 }
 function GalleryImage({ photo, onNavigate }) {
+  const source = asset(photo.file);
+  const variants = source && "webp" in source && typeof source.webp === "string" ? source.webp : void 0;
   const [status, setStatus] = useState(
     /** @type {'loading' | 'ready' | 'error'} */
     "loading"
   );
-  const start = useRef(
-    /** @type {{ x: number; y: number } | null} */
-    null
-  );
-  function swipe(event) {
-    const from = start.current;
-    start.current = null;
-    const to = event.changedTouches[0];
-    if (!from || !to || event.touches.length || event.changedTouches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1)
-      return;
-    const dx = to.clientX - from.x, dy = to.clientY - from.y;
-    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) onNavigate(dx < 0 ? 1 : -1);
-  }
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      className: "lightbox-stage",
-      onTouchStart: (event) => {
-        const touch = event.touches[0];
-        start.current = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-      },
-      onTouchCancel: () => {
-        start.current = null;
-      },
-      onTouchEnd: swipe,
-      children: [
-        status !== "ready" && /* @__PURE__ */ jsx("p", { role: "status", children: status === "error" ? "Image unavailable. Try opening the original file." : "Loading image…" }),
-        status !== "error" && /* @__PURE__ */ jsx(
-          "img",
-          {
-            className: "lightbox-image",
-            src: photo.src,
-            alt: photo.alt,
-            decoding: "async",
-            onLoad: () => setStatus("ready"),
-            onError: () => setStatus("error")
-          }
-        )
-      ]
-    }
-  );
+  const swipe = useSwipe(onNavigate);
+  return /* @__PURE__ */ jsxs("div", { className: "lightbox-stage", ...swipe, children: [
+    status !== "ready" && /* @__PURE__ */ jsx("p", { role: "status", children: status === "error" ? "Image unavailable." : "Loading image…" }),
+    status !== "error" && /* @__PURE__ */ jsx(
+      "img",
+      {
+        className: "lightbox-image",
+        draggable: false,
+        src: photo.src,
+        srcSet: variants,
+        sizes: variants ? "(min-width: 90rem) 1290px, 92vw" : void 0,
+        width: source?.width,
+        height: source?.height,
+        alt: photo.alt,
+        decoding: "async",
+        onLoad: () => setStatus("ready"),
+        onError: () => setStatus("error")
+      }
+    )
+  ] });
 }
 function ProjectGallery({ project: project2, files }) {
   const [active, setActive] = useState(
@@ -1418,8 +1430,13 @@ function ProjectGallery({ project: project2, files }) {
   const ready = useReady();
   const enabled = ready && canDialog();
   const count = files.length;
-  const close = () => setActive(null);
-  const step = (direction) => setActive((i) => i === null || count < 2 ? i : (i + direction + count) % count);
+  const close = useCallback(() => setActive(null), []);
+  const step = useCallback(
+    (direction) => {
+      setActive((i) => i === null || count < 2 ? i : (i + direction + count) % count);
+    },
+    [count]
+  );
   const current = active === null ? void 0 : files[active];
   if (!count)
     return archiveLink ? /* @__PURE__ */ jsxs("section", { className: "case-section", "aria-labelledby": "project-gallery", children: [
@@ -1430,36 +1447,31 @@ function ProjectGallery({ project: project2, files }) {
     /* @__PURE__ */ jsx("div", { className: "split-heading", children: /* @__PURE__ */ jsx("h2", { className: "type-section", id: "project-gallery", tabIndex: -1, children: "Project details" }) }),
     /* @__PURE__ */ jsx("div", { className: "gallery-grid", children: files.map(({ file, src, alt }, index2) => {
       const wide = index2 === 0 || count % 2 === 0 && index2 === count - 1;
-      return /* @__PURE__ */ jsx("figure", { className: wide ? "wide" : void 0, children: /* @__PURE__ */ jsxs(
+      return /* @__PURE__ */ jsx("figure", { className: wide ? "wide" : void 0, children: /* @__PURE__ */ jsx(
         "a",
         {
           href: src,
-          "aria-label": "Fig. " + number(index2 + 1) + " — Enlarge " + alt,
+          "aria-label": "Enlarge " + alt,
           "aria-haspopup": enabled ? "dialog" : void 0,
+          "aria-controls": enabled && current && active === index2 ? "gallery-dialog" : void 0,
           onClick: (event) => {
             if (!enabled || !plainClick(event)) return;
             event.preventDefault();
             event.currentTarget.focus({ preventScroll: true });
             setActive(index2);
           },
-          children: [
-            /* @__PURE__ */ jsx(
-              Media,
-              {
-                file,
-                alt,
-                sizes: wide ? "(min-width: 1600px) 1456px, 92vw" : "(max-width: 767px) 92vw, (min-width: 1600px) 708px, 45vw",
-                fallback: /* @__PURE__ */ jsxs("span", { children: [
-                  "Image unavailable — ",
-                  alt
-                ] })
-              }
-            ),
-            /* @__PURE__ */ jsx("span", { className: "type-meta", "aria-hidden": "true", children: /* @__PURE__ */ jsxs("span", { children: [
-              "Fig. ",
-              number(index2 + 1)
-            ] }) })
-          ]
+          children: /* @__PURE__ */ jsx(
+            Media,
+            {
+              file,
+              alt,
+              sizes: wide ? "(min-width: 100rem) 1472px, 92vw" : "(min-width: 100rem) 712px, (min-width: 48rem) 45vw, 92vw",
+              fallback: /* @__PURE__ */ jsxs("span", { children: [
+                "Image unavailable — ",
+                alt
+              ] })
+            }
+          )
         }
       ) }, file);
     }) }),
@@ -1470,43 +1482,40 @@ function ProjectGallery({ project: project2, files }) {
         title: project2.title,
         open: Boolean(current),
         onClose: close,
-        onNavigate: step,
+        onNavigate: count > 1 ? step : void 0,
         children: current && active !== null && /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(GalleryImage, { photo: current, onNavigate: step }, current.file),
-          /* @__PURE__ */ jsxs("div", { className: "lightbox-toolbar", children: [
-            /* @__PURE__ */ jsxs("div", { className: "gallery-controls", children: [
-              count > 1 && /* @__PURE__ */ jsx(
-                "button",
-                {
-                  className: "icon-button",
-                  type: "button",
-                  "aria-label": "Previous image",
-                  onClick: () => step(-1),
-                  children: /* @__PURE__ */ jsx(CaretLeft, { "aria-hidden": true, size: 20 })
-                }
-              ),
-              /* @__PURE__ */ jsxs("p", { className: "type-meta", role: "status", "aria-label": "Image", "aria-atomic": "true", children: [
-                active + 1,
-                " / ",
-                count,
-                /* @__PURE__ */ jsxs("span", { className: "sr-only", children: [
-                  " — ",
-                  current.alt
-                ] })
-              ] }),
-              count > 1 && /* @__PURE__ */ jsx(
-                "button",
-                {
-                  className: "icon-button",
-                  type: "button",
-                  "aria-label": "Next image",
-                  onClick: () => step(1),
-                  children: /* @__PURE__ */ jsx(CaretRight, { "aria-hidden": true, size: 20 })
-                }
-              )
+          /* @__PURE__ */ jsx("div", { className: "lightbox-toolbar", children: /* @__PURE__ */ jsxs("div", { className: "gallery-controls", children: [
+            count > 1 && /* @__PURE__ */ jsx(
+              "button",
+              {
+                className: "icon-button",
+                type: "button",
+                "aria-label": "Previous image",
+                onClick: () => step(-1),
+                children: /* @__PURE__ */ jsx(CaretLeft, { "aria-hidden": true, size: 20 })
+              }
+            ),
+            /* @__PURE__ */ jsxs("p", { className: "type-meta", role: "status", "aria-label": "Image", "aria-atomic": "true", children: [
+              active + 1,
+              " / ",
+              count,
+              /* @__PURE__ */ jsxs("span", { className: "sr-only", children: [
+                " — ",
+                current.alt
+              ] })
             ] }),
-            /* @__PURE__ */ jsx(ExternalLink, { href: current.src, className: "text-link", children: "Original file" })
-          ] })
+            count > 1 && /* @__PURE__ */ jsx(
+              "button",
+              {
+                className: "icon-button",
+                type: "button",
+                "aria-label": "Next image",
+                onClick: () => step(1),
+                children: /* @__PURE__ */ jsx(CaretRight, { "aria-hidden": true, size: 20 })
+              }
+            )
+          ] }) })
         ] })
       }
     )
@@ -1527,7 +1536,7 @@ const filters = [
   }))
 ];
 function selection(query) {
-  const current = filterOf(query);
+  const current = filterOf(query) || "";
   return {
     current,
     compact: query.get("view") === "list",
@@ -1547,15 +1556,21 @@ function archiveReturn(state) {
 }
 function relatedTo(project2) {
   const start = projects.findIndex((item) => item.slug === project2.slug) + 1;
-  const rest = projects.slice(start).concat(projects.slice(0, start)).filter((item) => item.slug !== project2.slug);
-  return [
-    ...rest.filter((item) => item.group === project2.group),
-    ...rest.filter((item) => item.group !== project2.group)
-  ].slice(0, 2);
+  const same = [];
+  const other = [];
+  for (let offset = 0; offset < projects.length; offset++) {
+    const item = projects[(start + offset) % projects.length];
+    if (!item || item.slug === project2.slug) continue;
+    if (item.group === project2.group) same.push(item);
+    else if (other.length < 2) other.push(item);
+    if (same.length === 2) return same;
+  }
+  return same.concat(other).slice(0, 2);
 }
-const gridSizes = "(max-width: 767px) 92vw, (min-width: 1600px) 708px, 45vw";
-const listSizes = "(max-width: 767px) 72px, 112px";
-const soloSizes = "(min-width: 1600px) 960px, (min-width: 768px) 60vw, 92vw";
+const gridSizes = "(min-width: 100rem) 712px, (min-width: 48rem) 45vw, 92vw";
+const listSizes = "(min-width: 48rem) clamp(80px, 8vw, 112px), clamp(60px, 17vw, 72px)";
+const soloSizes = "(min-width: 100rem) 1018px, (min-width: 48rem) 64vw, 92vw";
+const caseSizes = "(min-width: 100rem) 1072px, (min-width: 64rem) 67vw, (min-width: 48rem) 61vw, 92vw";
 function Cover({ project: project2, ...props }) {
   return /* @__PURE__ */ jsx(Media, { file: project2.image, fallback: /* @__PURE__ */ jsx(IndexArt, { project: project2 }), ...props });
 }
@@ -1572,34 +1587,42 @@ function ProjectCard({
   const Title = archive2 ? "h2" : "h3";
   const path = projectURL(project2);
   if (!internal(path)) return null;
-  return /* @__PURE__ */ jsx(Reveal, { as: "article", className: "studio-project-card", children: /* @__PURE__ */ jsxs(
-    Link,
+  return /* @__PURE__ */ jsx(
+    Reveal,
     {
-      to: path,
-      id: "card-" + project2.slug,
-      className: "studio-project-link",
-      state: { filter, view: returnView },
-      children: [
-        /* @__PURE__ */ jsx("div", { className: "project-cover", "data-cursor": compact ? void 0 : "View", children: /* @__PURE__ */ jsx(
-          Cover,
-          {
-            project: project2,
-            className: "project-image",
-            alt: "",
-            eager: archive2 && index2 < (compact ? 5 : 2) || featuredCard && index2 === 0,
-            sizes: compact ? listSizes : solo ? soloSizes : gridSizes
-          }
-        ) }),
-        /* @__PURE__ */ jsxs("div", { className: "studio-project-caption", children: [
-          /* @__PURE__ */ jsxs("div", { className: "project-label", children: [
-            /* @__PURE__ */ jsx(Title, { className: "type-project", children: project2.title }),
-            /* @__PURE__ */ jsx("p", { children: categoryOf(project2) })
-          ] }),
-          /* @__PURE__ */ jsx("span", { className: "project-open", "aria-hidden": "true", children: /* @__PURE__ */ jsx(ArrowUpRight, { size: 20 }) })
-        ] })
-      ]
+      as: "article",
+      className: solo ? "studio-project-card project-solo" : "studio-project-card",
+      delay: compact ? 0 : index2 % 2 * 0.045,
+      children: /* @__PURE__ */ jsxs(
+        Link,
+        {
+          to: path,
+          id: "card-" + project2.slug,
+          className: "studio-project-link",
+          state: { filter, view: returnView },
+          children: [
+            /* @__PURE__ */ jsx("div", { className: "project-cover", "data-cursor": compact ? void 0 : "View", children: /* @__PURE__ */ jsx(
+              Cover,
+              {
+                project: project2,
+                className: "project-image",
+                alt: "",
+                eager: archive2 && index2 < (compact ? 4 : 2) || featuredCard && index2 === 0,
+                sizes: compact ? listSizes : solo ? soloSizes : gridSizes
+              }
+            ) }),
+            /* @__PURE__ */ jsxs("div", { className: "studio-project-caption", children: [
+              /* @__PURE__ */ jsxs("div", { className: "project-label", children: [
+                /* @__PURE__ */ jsx(Title, { className: "type-project", children: project2.title }),
+                /* @__PURE__ */ jsx("p", { children: categoryOf(project2) })
+              ] }),
+              /* @__PURE__ */ jsx("span", { className: "project-open", "aria-hidden": "true", children: /* @__PURE__ */ jsx(ArrowUpRight, { size: 20 }) })
+            ] })
+          ]
+        }
+      )
     }
-  ) });
+  );
 }
 function SelectedWork() {
   const highlights2 = featured.length ? featured : projects.slice(0, 4);
@@ -1612,7 +1635,10 @@ function SelectedWork() {
       className: "site-container studio-section studio-selected",
       children: [
         /* @__PURE__ */ jsxs("div", { className: "split-heading selection-heading", children: [
-          /* @__PURE__ */ jsx("h2", { className: "type-section", id: "work-title", children: "Selected work" }),
+          /* @__PURE__ */ jsxs("h2", { className: "type-section", id: "work-title", children: [
+            "Selected works",
+            /* @__PURE__ */ jsx(Period, {})
+          ] }),
           /* @__PURE__ */ jsxs(Link, { to: "/projects/", className: "folio-link archive-link", children: [
             "All projects",
             /* @__PURE__ */ jsx(ArrowUpRight, { size: 18, "aria-hidden": true })
@@ -1696,22 +1722,30 @@ function Archive({ initialSearch = "" }) {
       tabIndex: -1,
       className: "site-container page-shell studio-archive",
       children: [
-        /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
+        /* @__PURE__ */ jsxs("header", { className: "archive-heading", children: [
           /* @__PURE__ */ jsxs("h1", { id: "work-title", className: "studio-page-title", children: [
             "Projects",
             /* @__PURE__ */ jsx(Period, {})
           ] }),
-          /* @__PURE__ */ jsxs("p", { className: "type-meta work-result", role: "status", "aria-atomic": "true", children: [
+          /* @__PURE__ */ jsxs("p", { className: "sr-only", role: "status", "aria-atomic": "true", children: [
             number(visible.length),
             " of ",
             number(projects.length),
             " ",
             projects.length === 1 ? "project" : "projects",
             current && " · " + filters.find((item) => item.id === current)?.label,
-            /* @__PURE__ */ jsx("span", { className: "sr-only", children: compact ? ", list view" : ", grid view" })
-          ] })
+            compact ? ", list view" : ", grid view"
+          ] }),
+          /* @__PURE__ */ jsx(
+            ArchiveControls,
+            {
+              current,
+              compact,
+              onChange: changeOption,
+              ready
+            }
+          )
         ] }),
-        /* @__PURE__ */ jsx(ArchiveControls, { current, compact, onChange: changeOption, ready }),
         /* @__PURE__ */ jsxs(
           "div",
           {
@@ -1763,63 +1797,76 @@ function ProjectDetail({ project: p }) {
       ["Outcome", p.outcome]
     ]
   );
-  return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell studio-case", children: [
-    /* @__PURE__ */ jsxs("nav", { className: "case-nav", "aria-label": "Project", children: [
-      /* @__PURE__ */ jsxs(Link, { to: back, className: "folio-link", children: [
-        /* @__PURE__ */ jsx(ArrowLeft, { size: 17, "aria-hidden": true }),
-        filter ? filter.label + " projects" : "All projects"
+  const hasBrief = Boolean(p.subtitle || roles.length || p.credit);
+  const narrative = sections2.filter(([, copy]) => Boolean(copy));
+  return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell studio-case", "aria-labelledby": "case-title", children: [
+    /* @__PURE__ */ jsxs("header", { className: "case-heading", children: [
+      /* @__PURE__ */ jsxs("nav", { className: "case-nav", "aria-label": "Project", children: [
+        /* @__PURE__ */ jsxs(Link, { to: back, className: "folio-link", children: [
+          /* @__PURE__ */ jsx(ArrowLeft, { size: 17, "aria-hidden": true }),
+          filter ? filter.label + " projects" : "All projects"
+        ] }),
+        files.length > 0 && /* @__PURE__ */ jsxs(
+          Link,
+          {
+            className: "folio-link case-jump",
+            to: { pathname, search, hash: "#project-gallery" },
+            state,
+            preventScrollReset: true,
+            onClick: (event) => {
+              if (!plainClick(event)) return;
+              const target = document.getElementById("project-gallery");
+              if (!target) return;
+              if (window.location.hash === "#project-gallery") event.preventDefault();
+              target.focus({ preventScroll: true });
+              target.scrollIntoView({ block: "start" });
+            },
+            children: [
+              "Project details ",
+              /* @__PURE__ */ jsx(ArrowDown, { size: 17, "aria-hidden": true })
+            ]
+          }
+        )
       ] }),
-      files.length > 0 && /* @__PURE__ */ jsxs(
-        Link,
-        {
-          className: "folio-link case-jump",
-          to: { pathname, search, hash: "#project-gallery" },
-          state,
-          preventScrollReset: true,
-          onClick: (event) => {
-            if (!plainClick(event) || window.location.hash !== "#project-gallery") return;
-            const target = document.getElementById("project-gallery");
-            target?.focus({ preventScroll: true });
-            target?.scrollIntoView({ block: "start" });
-          },
-          children: [
-            "Project details ",
-            /* @__PURE__ */ jsx(ArrowDown, { size: 17, "aria-hidden": true })
-          ]
-        }
-      )
-    ] }),
-    /* @__PURE__ */ jsx(Index, { name: "Case study", detail: categoryOf(p) }),
-    /* @__PURE__ */ jsxs("h1", { className: "studio-page-title studio-case-title", children: [
-      p.title,
-      !/[.!?…]$/.test(p.title) && /* @__PURE__ */ jsx(Period, {})
-    ] }),
-    (p.subtitle || roles.length > 0) && /* @__PURE__ */ jsxs("div", { className: "case-brief", children: [
-      p.subtitle && /* @__PURE__ */ jsx("p", { className: "case-intro", children: p.subtitle }),
-      roles.length > 0 && /* @__PURE__ */ jsxs("div", { className: "case-role", children: [
-        /* @__PURE__ */ jsx("h2", { className: "type-meta", children: "My role" }),
-        /* @__PURE__ */ jsx("p", { children: roles.join(" / ") })
+      /* @__PURE__ */ jsxs("div", { className: "case-title-row", children: [
+        /* @__PURE__ */ jsxs("h1", { className: "studio-page-title studio-case-title", id: "case-title", children: [
+          p.title,
+          !/[.!?…]$/.test(p.title) && /* @__PURE__ */ jsx(Period, {})
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "case-meta type-meta", children: [
+          /* @__PURE__ */ jsx("span", { className: "section-index", children: "Case study" }),
+          /* @__PURE__ */ jsx("span", { children: categoryOf(p) })
+        ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsx("figure", { className: "studio-case-cover", children: /* @__PURE__ */ jsx(
-      Cover,
-      {
-        project: p,
-        alt: asset(p.image)?.alt || [p.title, ...roles].join(", "),
-        eager: true,
-        sizes: "(min-width: 1600px) 1456px, 92vw"
-      }
-    ) }),
-    p.credit && /* @__PURE__ */ jsxs("section", { className: "case-section", children: [
-      /* @__PURE__ */ jsx("h2", { className: "type-meta", children: "Credits" }),
-      /* @__PURE__ */ jsx("div", { className: "reading-copy", children: p.credit })
+    /* @__PURE__ */ jsxs("div", { className: "case-lead", children: [
+      hasBrief && /* @__PURE__ */ jsxs("div", { className: "case-brief", children: [
+        p.subtitle && /* @__PURE__ */ jsx("p", { className: "case-intro", children: p.subtitle }),
+        (roles.length > 0 || p.credit) && /* @__PURE__ */ jsxs("div", { className: "case-facts", children: [
+          roles.length > 0 && /* @__PURE__ */ jsxs("section", { className: "case-role", children: [
+            /* @__PURE__ */ jsx("h2", { className: "type-meta", children: "My role" }),
+            /* @__PURE__ */ jsx("p", { children: roles.join(" / ") })
+          ] }),
+          p.credit && /* @__PURE__ */ jsxs("section", { className: "case-credit", children: [
+            /* @__PURE__ */ jsx("h2", { className: "type-meta", children: "Credits" }),
+            /* @__PURE__ */ jsx("div", { className: "reading-copy", children: p.credit })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsx("figure", { className: "studio-case-cover", children: /* @__PURE__ */ jsx(
+        Cover,
+        {
+          project: p,
+          alt: asset(p.image)?.alt || [p.title, ...roles].join(", "),
+          eager: true,
+          sizes: hasBrief ? caseSizes : "(min-width: 100rem) 1472px, 92vw"
+        }
+      ) })
     ] }),
-    sections2.map(
-      ([label, copy]) => copy && /* @__PURE__ */ jsxs(Reveal, { as: "section", className: "case-section", children: [
-        /* @__PURE__ */ jsx("h2", { className: "type-meta", children: label }),
-        /* @__PURE__ */ jsx("p", { children: copy })
-      ] }, label)
-    ),
+    narrative.length > 0 && /* @__PURE__ */ jsx("div", { className: "case-notes", children: narrative.map(([label, copy]) => /* @__PURE__ */ jsxs(Reveal, { as: "section", className: "case-note", children: [
+      /* @__PURE__ */ jsx("h2", { className: "type-meta", children: label }),
+      /* @__PURE__ */ jsx("p", { children: copy })
+    ] }, label)) }),
     /* @__PURE__ */ jsx(ProjectGallery, { project: p, files }, p.slug),
     /* @__PURE__ */ jsxs("section", { className: "studio-related", "aria-labelledby": "more-projects", children: [
       /* @__PURE__ */ jsxs("div", { className: "split-heading", children: [
@@ -1829,10 +1876,12 @@ function ProjectDetail({ project: p }) {
           /* @__PURE__ */ jsx(ArrowUpRight, { size: 18, "aria-hidden": true })
         ] })
       ] }),
-      related.length > 0 && /* @__PURE__ */ jsx("div", { className: "studio-project-grid", children: related.map((next) => /* @__PURE__ */ jsx(
+      related.length > 0 && /* @__PURE__ */ jsx("div", { className: "studio-project-grid", children: related.map((next, index2) => /* @__PURE__ */ jsx(
         ProjectCard,
         {
           project: next,
+          index: index2,
+          solo: related.length === 1,
           filter: filter?.id || "",
           returnView: list ? "list" : "grid"
         },
@@ -1851,7 +1900,7 @@ const highlights = [
 function Stats() {
   return /* @__PURE__ */ jsxs("section", { id: "experience", "aria-labelledby": "stats-title", children: [
     /* @__PURE__ */ jsx("h3", { id: "stats-title", className: "sr-only", children: "Experience" }),
-    /* @__PURE__ */ jsx("dl", { className: "stats-grid", children: highlights.map(({ value, label }) => /* @__PURE__ */ jsxs("div", { children: [
+    /* @__PURE__ */ jsx("dl", { className: "stats-grid", children: highlights.map(({ value, label }) => /* @__PURE__ */ jsxs("div", { className: "stat", children: [
       /* @__PURE__ */ jsx("dt", { children: label }),
       /* @__PURE__ */ jsxs("dd", { children: [
         value,
@@ -1875,7 +1924,7 @@ const clients = [
   { name: "Gyada Cosmetics S.r.l.", id: 13 }
 ];
 function ClientLogos({ duplicate = false }) {
-  return /* @__PURE__ */ jsx("ul", { "aria-hidden": duplicate || void 0, children: clients.map(({ id, name }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsx("ul", { role: "list", "aria-hidden": duplicate || void 0, children: clients.map(({ id, name }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(
     Media,
     {
       file: "Logo" + id + ".webp",
@@ -1904,14 +1953,15 @@ function ClientReel() {
     const node = viewport.current;
     if (!node) return;
     let visible = !window.IntersectionObserver;
-    const sync2 = () => node.classList.toggle("reel-paused", document.hidden || !visible);
+    const sync2 = () => {
+      node.classList.toggle("reel-paused", document.hidden || !visible);
+    };
+    const observer2 = window.IntersectionObserver ? new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      sync2();
+    }) : null;
     document.addEventListener("visibilitychange", sync2);
     sync2();
-    const observer2 = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      visible = entry.isIntersecting;
-      sync2();
-    });
     observer2?.observe(node);
     return () => {
       observer2?.disconnect();
@@ -1933,7 +1983,6 @@ function ClientReel() {
               type: "button",
               className: "reel-button",
               "aria-controls": "client-logos",
-              "aria-pressed": moving,
               onClick: () => setPlay((value) => !value),
               children: [
                 moving ? /* @__PURE__ */ jsx(Pause, { size: 17, weight: "fill", "aria-hidden": true }) : /* @__PURE__ */ jsx(Play, { size: 17, weight: "fill", "aria-hidden": true }),
@@ -1951,22 +2000,21 @@ function ClientReel() {
   );
 }
 function ClientsMarquee() {
-  const enquiries = intents.length ? intents.map(([key2, label]) => ({ label, to: "/contact/?intent=" + encodeURIComponent(key2) })) : [{ label: "Get in touch", to: "/contact/" }];
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     clients.length > 0 && /* @__PURE__ */ jsx(ClientReel, {}),
-    /* @__PURE__ */ jsx("section", { id: "enquiries", className: "cta-section on-accent", "aria-labelledby": "cta-title", children: /* @__PURE__ */ jsxs("div", { className: "site-container studio-section", children: [
-      /* @__PURE__ */ jsx("h2", { className: "type-display", id: "cta-title", children: "Let’s work together." }),
-      /* @__PURE__ */ jsx("nav", { className: "intent-links", "aria-label": "Contact by enquiry type", children: enquiries.map(({ label, to }) => /* @__PURE__ */ jsxs(Link, { className: "intent-link", to, children: [
-        label,
-        " ",
-        /* @__PURE__ */ jsx(ArrowUpRight, { size: "1em", "aria-hidden": true })
-      ] }, to)) })
-    ] }) })
+    /* @__PURE__ */ jsx("section", { id: "enquiries", className: "cta-section on-accent", "aria-labelledby": "cta-title", children: /* @__PURE__ */ jsx("div", { className: "site-container studio-section", children: /* @__PURE__ */ jsx("h2", { className: "type-display", id: "cta-title", children: /* @__PURE__ */ jsxs(Link, { className: "cta-link", to: "/contact/?intent=project", children: [
+      /* @__PURE__ */ jsx("span", { className: "cta-label", children: "Let’s work together." }),
+      /* @__PURE__ */ jsx(ArrowUpRight, { className: "cta-arrow", "aria-hidden": true })
+    ] }) }) }) })
   ] });
 }
-const coverOrder = ["editorial", "brand", "ui"];
+const coverOrder = /* @__PURE__ */ new Map([
+  ["editorial", 0],
+  ["brand", 1],
+  ["ui", 2]
+]);
 const coverItems = [...disciplines].sort(
-  (a, b) => coverOrder.indexOf(a.id) - coverOrder.indexOf(b.id)
+  (a, b) => (coverOrder.get(a.id) ?? coverOrder.size) - (coverOrder.get(b.id) ?? coverOrder.size)
 );
 function Home() {
   return /* @__PURE__ */ jsxs(Fragment, { children: [
@@ -1981,14 +2029,14 @@ function Home() {
 }
 function prepareStaticPage(requestPath, options) {
   if (!internal(requestPath)) return void 0;
-  const path = requestPath.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+  const path = requestPath.replace(/[?#].*$/, "").replace(/\/+$/, "") || "/";
   const page = lookup(path);
   if ("missing" in page) return void 0;
   const hints = [
     '<link rel="preload" href="' + config.base + 'generated/inter-latin.woff2" as="font" type="font/woff2" crossorigin>'
   ];
-  for (const src of new Set(options.modules)) {
-    if (!internal(src) || !/^\/[A-Za-z0-9._~\/-]+\.m?js$/.test(src) || src.includes("/../"))
+  for (const src of new Set(options.modules ?? [])) {
+    if (!internal(src) || !/^\/[A-Za-z0-9._~\/-]+\.m?js$/.test(src) || /\/\.{1,2}\//.test(src))
       throw new Error("Invalid module path");
     hints.push('<link rel="modulepreload" href="' + src + '">');
   }
@@ -2242,11 +2290,47 @@ const education = [
     ]
   }
 ];
+const cn = (...parts) => parts.filter(Boolean).join(" ");
+function Action({
+  to = void 0,
+  children,
+  primary = false,
+  icon: Icon = ArrowUpRight$1,
+  className = "",
+  ...props
+}) {
+  const Element2 = to ? Link : props.href ? "a" : "button";
+  return /* @__PURE__ */ jsxs(
+    Element2,
+    {
+      ...to ? { to } : {},
+      className: cn("site-action", primary ? "primary-action" : "studio-link", className),
+      ...props,
+      children: [
+        /* @__PURE__ */ jsx(RollText, { children }),
+        props.target === "_blank" && /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" }),
+        /* @__PURE__ */ jsx(Magnetic, { children: /* @__PURE__ */ jsx("span", { className: "action-icon", children: /* @__PURE__ */ jsx(Icon, { size: 20, weight: "bold", "aria-hidden": true }) }) })
+      ]
+    }
+  );
+}
+function Heading({ label, children, title }) {
+  return /* @__PURE__ */ jsxs("header", { className: "page-header", children: [
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("p", { className: "type-meta section-index", children: label }),
+      /* @__PURE__ */ jsxs("h1", { className: "studio-page-title", children: [
+        title,
+        /* @__PURE__ */ jsx("span", { "aria-hidden": true, className: "hero-period", children: "." })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "reading-copy", children })
+  ] });
+}
 function EntryDetails({ item }) {
   if (item.groups) {
     return item.groups.map(({ label, items }) => /* @__PURE__ */ jsxs("div", { children: [
       /* @__PURE__ */ jsx("h3", { className: "type-meta", children: label }),
-      /* @__PURE__ */ jsx("ul", { className: "skills", children: items.map((value) => /* @__PURE__ */ jsx("li", { children: value }, value)) })
+      /* @__PURE__ */ jsx("ul", { className: "skills", role: "list", children: items.map((value) => /* @__PURE__ */ jsx("li", { children: value }, value)) })
     ] }, label));
   }
   return /* @__PURE__ */ jsxs(Fragment, { children: [
@@ -2265,12 +2349,15 @@ function Entries({ id, items, title }) {
   if (!items.length) return null;
   const action = all ? "Collapse all" : "Expand all";
   function sync2() {
-    setAll(!container.current?.querySelector("details:not([open])"));
+    const root = container.current;
+    if (root) setAll(!root.querySelector("details:not([open])"));
   }
   function toggleAll() {
-    const next = !all;
-    container.current?.querySelectorAll("details").forEach((node) => {
-      node.open = next;
+    const root = container.current;
+    if (!root) return;
+    const next = Boolean(root.querySelector("details:not([open])"));
+    root.querySelectorAll("details").forEach((node) => {
+      if (node.open !== next) node.open = next;
     });
     setAll(next);
   }
@@ -2285,14 +2372,16 @@ function Entries({ id, items, title }) {
           onClick: toggleAll,
           "aria-label": action + " — " + title,
           "aria-controls": id + "-entries",
+          "aria-expanded": all,
           children: action
         }
       )
     ] }),
-    /* @__PURE__ */ jsx("div", { ref: container, id: id + "-entries", children: items.map((item, index2) => /* @__PURE__ */ jsxs(
+    /* @__PURE__ */ jsx("div", { ref: container, id: id + "-entries", className: "cv-entries", children: items.map((item, index2) => /* @__PURE__ */ jsxs(
       "details",
       {
         open: index2 === 0,
+        className: item.date ? "cv-dated" : void 0,
         onToggle: sync2,
         children: [
           /* @__PURE__ */ jsxs("summary", { children: [
@@ -2333,6 +2422,7 @@ function Bio() {
     return () => {
       window.removeEventListener("beforeprint", prepare);
       window.removeEventListener("afterprint", restore);
+      closed.clear();
     };
   }, []);
   return /* @__PURE__ */ jsxs("article", { className: "site-container page-shell bio-page", ref: page, children: [
@@ -2345,7 +2435,7 @@ function Bio() {
     ] }),
     /* @__PURE__ */ jsxs(Heading, { label: "Profile / Curriculum vitae", title: "About me", children: [
       /* @__PURE__ */ jsx("p", { children: "I’m Alberto Scalia, a visual designer based in Italy. I work with publishers, brands and design teams on print and digital projects." }),
-      cvLink ? /* @__PURE__ */ jsx(Action, { primary: true, href: cvLink, download: CV_FILE, icon: ArrowDown, children: "Download CV (PDF)" }) : ready && /* @__PURE__ */ jsx(Action, { type: "button", primary: true, icon: Printer, onClick: () => window.print(), children: "Print or save CV" })
+      cvLink ? /* @__PURE__ */ jsx(Action, { primary: true, href: cvLink, download: CV_FILE, children: "Download CV (PDF)" }) : ready && /* @__PURE__ */ jsx(Action, { type: "button", primary: true, icon: Printer, onClick: () => window.print(), children: "Print or save CV" })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "bio-grid", children: [
       skillCategories.length > 0 && /* @__PURE__ */ jsx("aside", { className: "bio-sidebar", "aria-label": "Skills and tools", children: /* @__PURE__ */ jsx(Entries, { items: skillCategories, id: "skills", title: "Skills & tools" }) }),
@@ -2383,16 +2473,23 @@ function validate(input) {
 }
 const draft = (v) => [v.subject, "", v.message, "", v.name, v.email].join("\n");
 function chooseDelivery() {
-  const keys = config.emailjs;
-  if (keys && keys.length === 3 && keys.every((k) => typeof k === "string" && k.trim()))
-    return { mode: "send", keys: [keys[0], keys[1], keys[2]] };
+  const keys = (
+    /** @type {readonly string[] | null | undefined} */
+    config.emailjs
+  );
+  if (Array.isArray(keys) && keys.length === 3) {
+    const [service, template, publicKey] = keys;
+    if (typeof service === "string" && service.trim() && typeof template === "string" && template.trim() && typeof publicKey === "string" && publicKey.trim()) {
+      return { mode: "send", keys: [service.trim(), template.trim(), publicKey.trim()] };
+    }
+  }
   return contactEmail ? { mode: "mail", email: contactEmail } : { mode: "draft" };
 }
 const delivery = chooseDelivery();
-const labels = { send: "Send message", mail: "Open email app", draft: "Prepare draft" };
+const labels = { send: "Send message", mail: "Continue to email", draft: "Prepare draft" };
 const explanations = {
   draft: "You can copy your draft here. Nothing is sent from this page.",
-  mail: "Review and send the draft in your email app.",
+  mail: "You’ll review and send your message in your email app.",
   send: "EmailJS processes your details to deliver your message. Please leave out sensitive information."
 };
 let client;
@@ -2407,7 +2504,8 @@ function loadClient() {
   return client;
 }
 function prepareClient() {
-  if (delivery.mode === "send") void loadClient().catch(() => void 0);
+  if (delivery.mode === "send" && !client) void loadClient().catch(() => {
+  });
 }
 async function sendMessage(keys, values) {
   const [service, template, publicKey] = keys;
@@ -2440,8 +2538,8 @@ function useContact() {
   const intent = ready ? intents.find(([value]) => value === requested) : void 0;
   const subject = intent?.[1] ?? "";
   const [form, setForm] = useState(
-    /** @type {()=>Values} */
-    (() => ({ ...empty }))
+    /** @type {Values} */
+    empty
   );
   const [custom, setCustom] = useState(false);
   const [result, setResult] = useState(
@@ -2537,7 +2635,7 @@ function useContact() {
     } catch {
       if (current === revision.current) setResult({ status: "error", copy: body });
     } finally {
-      locked.current = false;
+      if (current === revision.current) locked.current = false;
     }
   }
   const errors = result.status === "invalid" ? result.errors : {};
@@ -2575,6 +2673,7 @@ function CopyButton({ text, label, target }) {
     };
   }, [text]);
   async function copy() {
+    if (status === "copying") return;
     const current = ++operation.current;
     setStatus("copying");
     try {
@@ -2608,7 +2707,7 @@ function CopyButton({ text, label, target }) {
       /* @__PURE__ */ jsx(Icon, { size: 17, "aria-hidden": true }),
       label
     ] }),
-    /* @__PURE__ */ jsx("span", { className: "block text-sm", role: "status", children: messages[status] })
+    /* @__PURE__ */ jsx("span", { className: "block text-sm", role: "status", "aria-atomic": "true", children: messages[status] })
   ] });
 }
 function DirectChannels() {
@@ -2623,11 +2722,11 @@ function DirectChannels() {
       /* @__PURE__ */ jsx("a", { ref: address, className: "text-link contact-address", href: "mailto:" + contactEmail, children: contactEmail }),
       /* @__PURE__ */ jsx(CopyButton, { text: contactEmail, label: "Copy email address", target: address })
     ] }),
-    socials.map(({ name, href }) => /* @__PURE__ */ jsxs(ExternalLink, { href, className: "contact-social", children: [
+    socials.length > 0 && /* @__PURE__ */ jsx("ul", { className: "contact-socials", role: "list", children: socials.map(({ name, href }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(ExternalLink, { href, className: "contact-social", children: [
       name,
       " ",
       /* @__PURE__ */ jsx(ArrowUpRight, { size: 18, "aria-hidden": true })
-    ] }, href))
+    ] }) }, href)) })
   ] });
 }
 function ContactField({ field, index: index2, value, error, onChange }) {
@@ -2641,12 +2740,14 @@ function ContactField({ field, index: index2, value, error, onChange }) {
     required: true,
     maxLength: max > 0 ? max : void 0,
     autoComplete,
+    autoCapitalize: type === "email" ? "none" : void 0,
+    spellCheck: type === "email" ? false : void 0,
     value,
     onChange,
     "aria-invalid": Boolean(error),
     "aria-describedby": described || void 0
   };
-  return /* @__PURE__ */ jsxs("div", { className: index2 > 1 || multiline ? "wide" : void 0, children: [
+  return /* @__PURE__ */ jsxs("div", { className: index2 > 1 || multiline ? "form-field wide" : "form-field", children: [
     /* @__PURE__ */ jsxs("div", { className: "field-heading", children: [
       /* @__PURE__ */ jsx("label", { htmlFor: id, children: label }),
       multiline && max > 0 && /* @__PURE__ */ jsxs("span", { className: "type-meta field-count", id: id + "-count", children: [
@@ -2699,6 +2800,7 @@ function Contact() {
             method: "post",
             noValidate: true,
             "aria-busy": pending2,
+            "aria-labelledby": "form-heading",
             "aria-describedby": "form-info",
             children: [
               /* @__PURE__ */ jsxs("fieldset", { disabled: !ready || pending2, className: "form-grid", children: [
@@ -2734,7 +2836,7 @@ function Contact() {
                   id: "submit-btn",
                   type: "submit",
                   primary: true,
-                  "aria-disabled": pending2,
+                  "aria-disabled": !ready || pending2,
                   disabled: !ready || pending2,
                   children: pending2 ? "Sending…" : labels[mode]
                 }
@@ -2746,6 +2848,7 @@ function Contact() {
           "p",
           {
             role: "status",
+            "aria-atomic": "true",
             ref: statusRef,
             tabIndex: -1,
             className: "form-status",
@@ -2768,6 +2871,7 @@ function Contact() {
               className: "contact-field",
               id: "draft",
               readOnly: true,
+              spellCheck: false,
               wrap: "soft",
               rows: 8,
               value: copy
@@ -2814,7 +2918,7 @@ function Legal() {
     /* @__PURE__ */ jsx("nav", { className: "legal-index", "aria-label": "On this page", children: sections.map(([id, title]) => /* @__PURE__ */ jsxs("a", { href: "#" + id, children: [
       title,
       " ",
-      /* @__PURE__ */ jsx(ArrowDown, { size: 16, "aria-hidden": true })
+      /* @__PURE__ */ jsx(ArrowDown$1, { size: 16, "aria-hidden": true })
     ] }, id)) }),
     /* @__PURE__ */ jsxs(LegalSection, { index: 0, children: [
       /* @__PURE__ */ jsx("p", { children: "This portfolio uses no advertising or analytics cookies. It saves your theme choice and the “Reduce motion” setting in this browser when local storage is available. Turning “Reduce motion” off removes that preference. Your device’s motion setting still applies." }),
@@ -2835,6 +2939,7 @@ function Legal() {
   ] });
 }
 const storageKey = "portfolio-theme";
+const hasLegalLink = navLinks.some(([to]) => to.replace(/\/+$/, "") === "/legal");
 function ThemeToggle() {
   const [dark, setDark] = useState(false);
   const [temporary, setTemporary] = useState(false);
@@ -2845,12 +2950,14 @@ function ThemeToggle() {
   useEffect(() => {
     const initial = document.documentElement.dataset.theme;
     try {
-      apply((localStorage.getItem(storageKey) || initial) === "dark");
+      const saved = localStorage.getItem(storageKey);
+      apply(saved === "dark" || saved !== "light" && initial === "dark");
     } catch {
       apply(initial === "dark");
     }
     function sync2(event) {
       if (event.key !== storageKey && event.key !== null) return;
+      if (event.newValue && event.newValue !== "light" && event.newValue !== "dark") return;
       apply(event.newValue === "dark");
       setTemporary(false);
     }
@@ -2892,10 +2999,12 @@ function Footer() {
       ] }),
       /* @__PURE__ */ jsxs("nav", { "aria-labelledby": "footer-index", children: [
         /* @__PURE__ */ jsx("h2", { className: "type-meta", id: "footer-index", children: "Index" }),
-        navLinks.map(([to, label]) => /* @__PURE__ */ jsx(NavLink, { to, end: true, children: label }, to)),
-        !navLinks.some(([to]) => to.replace(/\/+$/, "") === "/legal") && /* @__PURE__ */ jsx(NavLink, { to: "/legal/", end: true, children: "Privacy & credits" })
+        /* @__PURE__ */ jsxs("ul", { children: [
+          navLinks.map(([to, label]) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(NavLink, { to, end: true, children: label }) }, to)),
+          !hasLegalLink && /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(NavLink, { to: "/legal/", end: true, children: "Privacy & credits" }) })
+        ] })
       ] }),
-      socials.length > 0 && /* @__PURE__ */ jsxs("div", { children: [
+      socials.length > 0 && /* @__PURE__ */ jsxs("div", { className: "footer-social", children: [
         /* @__PURE__ */ jsx("h2", { className: "type-meta", id: "footer-social", children: "Elsewhere" }),
         /* @__PURE__ */ jsx("ul", { "aria-labelledby": "footer-social", children: socials.map(({ name, href }) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(ExternalLink, { href, children: name }) }, href)) })
       ] })
@@ -2909,22 +3018,24 @@ function Footer() {
         " · P.IVA " + VAT
       ] }),
       ready && /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx(ThemeToggle, {}),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            className: "motion-toggle",
-            type: "button",
-            "aria-pressed": off2,
-            "aria-describedby": reduce && !off2 ? "system-motion" : void 0,
-            onClick: () => setMotionOff(!off2),
-            children: [
-              "Reduce motion ",
-              /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: off2 ? "On" : reduce ? "System" : "Off" })
-            ]
-          }
-        ),
-        reduce && !off2 && /* @__PURE__ */ jsx("span", { className: "sr-only", id: "system-motion", children: "Motion is already reduced by your device settings." }),
+        /* @__PURE__ */ jsxs("div", { className: "footer-preferences", children: [
+          /* @__PURE__ */ jsx(ThemeToggle, {}),
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              className: "motion-toggle",
+              type: "button",
+              "aria-pressed": off2,
+              "aria-describedby": reduce && !off2 ? "system-motion" : void 0,
+              onClick: () => setMotionOff(!off2),
+              children: [
+                "Reduce motion ",
+                /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: off2 ? "On" : reduce ? "System" : "Off" })
+              ]
+            }
+          ),
+          reduce && !off2 && /* @__PURE__ */ jsx("span", { className: "sr-only", id: "system-motion", children: "Motion is already reduced by your device settings." })
+        ] }),
         /* @__PURE__ */ jsx(Action, { type: "button", icon: ArrowUp, onClick: backToTop, children: "Back to top" })
       ] })
     ] })

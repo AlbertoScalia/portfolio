@@ -11,29 +11,36 @@ export default function Cursor() {
     const options = { signal: controller.signal, passive: true }
     let frame = 0
     let size = 0
+    let x = 0
+    let y = 0
+    let label = ''
 
-    function hide() {
-      cancelAnimationFrame(frame)
-      if (node) node.hidden = true
+    const hide = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+      if (!node.hidden) node.hidden = true
+    }
+    const paint = () => {
+      frame = 0
+      if (node.textContent !== label) node.textContent = label
+      if (node.hidden) {
+        node.hidden = false
+        size = node.offsetWidth
+      }
+      const left = x + size + 20 > window.innerWidth ? x - size - 14 : x + 14
+      const top = y + size + 20 > window.innerHeight ? y - size - 14 : y + 14
+      node.style.transform = `translate3d(${Math.max(left, 4)}px,${Math.max(top, 4)}px,0)`
     }
     /** @param {PointerEvent} event */
     function move(event) {
-      if (!node || event.buttons || event.pointerType !== 'mouse') return hide()
+      if (event.buttons || event.pointerType !== 'mouse') return hide()
       const target = event.target instanceof Element && event.target.closest('[data-cursor]')
       const text = target && target.getAttribute('data-cursor')
       if (!text) return hide()
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        if (node.textContent !== text) node.textContent = text
-        if (node.hidden) {
-          node.hidden = false
-          size = node.offsetWidth
-        }
-        const { clientX: x, clientY: y } = event
-        const left = x + size + 20 > innerWidth ? x - size - 14 : x + 14
-        const top = y + size + 20 > innerHeight ? y - size - 14 : y + 14
-        node.style.transform = `translate3d(${Math.max(left, 4)}px,${Math.max(top, 4)}px,0)`
-      })
+      x = event.clientX
+      y = event.clientY
+      label = text
+      if (!frame) frame = requestAnimationFrame(paint)
     }
     function sync() {
       hide()
@@ -41,11 +48,11 @@ export default function Cursor() {
       else window.removeEventListener('pointermove', move)
     }
     sync()
-    fine.addEventListener('change', sync, options)
+    fine.addEventListener?.('change', sync, options)
     document.documentElement.addEventListener('pointerleave', hide, options)
     document.addEventListener('visibilitychange', hide, options)
     window.addEventListener('scroll', hide, { ...options, capture: true })
-    for (const type of ['pointerdown', 'blur', 'resize'])
+    for (const type of ['pointerdown', 'pointercancel', 'keydown', 'blur', 'resize'])
       window.addEventListener(type, hide, options)
     return () => {
       controller.abort()

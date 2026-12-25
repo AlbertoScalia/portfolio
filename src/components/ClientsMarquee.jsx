@@ -1,16 +1,17 @@
 // @ts-check
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Pause, Play } from '@phosphor-icons/react'
+import { ArrowUpRight } from '@phosphor-icons/react/ArrowUpRight'
+import { Pause } from '@phosphor-icons/react/Pause'
+import { Play } from '@phosphor-icons/react/Play'
 import { clients } from '../data/clients'
-import { intents } from '../utils/site'
 import Media from './ui/Media'
 import useMotionPref from '../hooks/useMotionPref'
 import { useReady } from '../hooks/useReady'
 
 function ClientLogos({ duplicate = false }) {
   return (
-    <ul aria-hidden={duplicate || undefined}>
+    <ul role="list" aria-hidden={duplicate || undefined}>
       {clients.map(({ id, name }) => (
         <li key={id}>
           <Media
@@ -42,16 +43,17 @@ function ClientReel() {
     const node = viewport.current
     if (!node) return
     let visible = !window.IntersectionObserver
-    const sync = () => node.classList.toggle('reel-paused', document.hidden || !visible)
+    const sync = () => {
+      node.classList.toggle('reel-paused', document.hidden || !visible)
+    }
+    const observer = window.IntersectionObserver
+      ? new IntersectionObserver(([entry]) => {
+          visible = Boolean(entry?.isIntersecting)
+          sync()
+        })
+      : null
     document.addEventListener('visibilitychange', sync)
     sync()
-    const observer =
-      window.IntersectionObserver &&
-      new IntersectionObserver(([entry]) => {
-        if (!entry) return
-        visible = entry.isIntersecting
-        sync()
-      })
     observer?.observe(node)
     return () => {
       observer?.disconnect()
@@ -74,7 +76,6 @@ function ClientReel() {
             type="button"
             className="reel-button"
             aria-controls="client-logos"
-            aria-pressed={moving}
             onClick={() => setPlay((value) => !value)}
           >
             {moving ? (
@@ -97,24 +98,17 @@ function ClientReel() {
 }
 
 export default function ClientsMarquee() {
-  const enquiries = intents.length
-    ? intents.map(([key, label]) => ({ label, to: '/contact/?intent=' + encodeURIComponent(key) }))
-    : [{ label: 'Get in touch', to: '/contact/' }]
   return (
     <>
       {clients.length > 0 && <ClientReel />}
       <section id="enquiries" className="cta-section on-accent" aria-labelledby="cta-title">
         <div className="site-container studio-section">
           <h2 className="type-display" id="cta-title">
-            Let’s work together.
+            <Link className="cta-link" to="/contact/?intent=project">
+              <span className="cta-label">Let’s work together.</span>
+              <ArrowUpRight className="cta-arrow" aria-hidden />
+            </Link>
           </h2>
-          <nav className="intent-links" aria-label="Contact by enquiry type">
-            {enquiries.map(({ label, to }) => (
-              <Link className="intent-link" key={to} to={to}>
-                {label} <ArrowUpRight size="1em" aria-hidden />
-              </Link>
-            ))}
-          </nav>
         </div>
       </section>
     </>
